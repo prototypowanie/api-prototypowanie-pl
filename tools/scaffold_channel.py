@@ -214,6 +214,7 @@ final class ChannelAuth
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_FOLLOWLOCATION => false,
             CURLOPT_PROTOCOLS => CURLPROTO_HTTPS,
+            CURLOPT_IPRESOLVE => CURL_IPRESOLVE_V4,
             CURLOPT_SSL_VERIFYHOST => 2,
             CURLOPT_SSL_VERIFYPEER => true,
             CURLOPT_HTTPHEADER => $headers,
@@ -427,6 +428,7 @@ final class ChannelRouterClient
                         CURLOPT_CONNECTTIMEOUT => 3,
                         CURLOPT_TIMEOUT => 6,
                         CURLOPT_PROTOCOLS => $isLoop ? (CURLPROTO_HTTP | CURLPROTO_HTTPS) : CURLPROTO_HTTPS,
+                        CURLOPT_IPRESOLVE => CURL_IPRESOLVE_V4,
                         CURLOPT_SSL_VERIFYHOST => $isLoop ? 0 : 2,
                         CURLOPT_SSL_VERIFYPEER => !$isLoop,
                         CURLOPT_HTTPHEADER => [
@@ -1091,12 +1093,31 @@ ssh -o BatchMode=yes "${{PLESK_HOST}}" "mkdir -p ${{APP_LIB_DIR}} ${{HTTPDOCS_DI
 rsync "${{RSYNC_OPTS[@]}}" "${{ROOT_DIR}}/app/lib/" "${{PLESK_HOST}}:${{APP_LIB_DIR}}/"
 rsync "${{RSYNC_OPTS[@]}}" --exclude='.php-ini' --exclude='.php-version' --exclude='index.html' "${{ROOT_DIR}}/app/public/" "${{PLESK_HOST}}:${{HTTPDOCS_DIR}}/"
 
-ssh -o BatchMode=yes "${{PLESK_HOST}}" "
-  rm -f ${{HTTPDOCS_DIR}}/index.html
-  PHP_BIN=/opt/plesk/php/8.3/bin/php
-  for f in ${{APP_LIB_DIR}}/*.php ${{HTTPDOCS_DIR}}/*.php; do \"\\${{PHP_BIN}}\" -l \"\\$f\"; done
-"
-echo "Synced {domain} to Plesk."
+ssh -o BatchMode=yes "${{PLESK_HOST}}" bash -s -- "${{VHOST_ROOT}}" "${{APP_LIB_DIR}}" "${{HTTPDOCS_DIR}}" "${{PRIVATE_DIR}}" <<'EOF'
+set -euo pipefail
+VHOST_ROOT="$1"
+APP_LIB_DIR="$2"
+HTTPDOCS_DIR="$3"
+PRIVATE_DIR="$4"
+rm -f "${{HTTPDOCS_DIR}}/index.html"
+OWNER_USER="$(stat -c '%U' "${{VHOST_ROOT}}/httpdocs" 2>/dev/null || stat -c '%U' "${{HTTPDOCS_DIR}}" 2>/dev/null || true)"
+if [ -n "$OWNER_USER" ] && [ "$OWNER_USER" != "root" ]; then
+  chown -R "${{OWNER_USER}}:psacln" "${{APP_LIB_DIR}}" "${{PRIVATE_DIR}}"
+  chown -R "${{OWNER_USER}}:psacln" "${{HTTPDOCS_DIR}}"/*.php
+fi
+chmod 700 "${{PRIVATE_DIR}}"
+[ -f "${{PRIVATE_DIR}}/channel.config.php" ] && chmod 600 "${{PRIVATE_DIR}}/channel.config.php"
+[ -f "${{PRIVATE_DIR}}/channel.sqlite" ] && chmod 600 "${{PRIVATE_DIR}}/channel.sqlite"* || true
+PHP_BIN=/opt/plesk/php/8.3/bin/php
+for f in "${{APP_LIB_DIR}}"/*.php "${{HTTPDOCS_DIR}}"/*.php; do "$PHP_BIN" -l "$f"; done
+EOF
+curl -4 -fsS "https://{domain}/api.php?op=healthz" >/dev/null
+UNAUTH_CODE="$(curl -4 -s -o /dev/null -w '%{{http_code}}' "https://{domain}/")"
+if [ "$UNAUTH_CODE" != "401" ]; then
+  echo "Unexpected unauthenticated HTTP status for https://{domain}/: $UNAUTH_CODE (expected 401)" >&2
+  exit 1
+fi
+echo "Synced and verified https://{domain}/ (auth gate HTTP $UNAUTH_CODE)."
 """,
         executable=True,
     )
