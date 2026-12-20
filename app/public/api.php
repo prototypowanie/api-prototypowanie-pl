@@ -1,0 +1,181 @@
+<?php
+// SPDX-License-Identifier: Apache-2.0
+declare(strict_types=1);
+
+$libDir = getenv('PROTOTYPOWANIE_ROUTER_LIB_DIR') ?: (is_dir(dirname(__DIR__) . '/api-prototypowanie-app/lib')
+    ? dirname(__DIR__) . '/api-prototypowanie-app/lib'
+    : dirname(__DIR__) . '/lib');
+
+require_once $libDir . '/RouterConfig.php';
+require_once $libDir . '/GeoRouter.php';
+require_once $libDir . '/RouterStore.php';
+require_once $libDir . '/RouterCrypto.php';
+
+use Prototypowanie\PayRouter\GeoRouter;
+use Prototypowanie\PayRouter\RouterConfig;
+use Prototypowanie\PayRouter\RouterCrypto;
+use Prototypowanie\PayRouter\RouterStore;
+
+header('X-Content-Type-Options: nosniff');
+header('Referrer-Policy: no-referrer');
+header('Cache-Control: no-store');
+
+$sendJson = static function (int $status, array $payload): never {
+    http_response_code($status);
+    header('Content-Type: application/json; charset=utf-8');
+    echo json_encode($payload, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+    exit;
+};
+
+try {
+    $op = (string)($_GET['op'] ?? '');
+    $method = (string)($_SERVER['REQUEST_METHOD'] ?? 'GET');
+    $cfg = RouterConfig::load();
+
+    if ($op === 'healthz' && $method === 'GET') {
+        $sendJson(200, [
+            'ok' => true,
+            'service' => 'api-prototypowanie-pl',
+            'schema' => 'prototypowanie.pay-router/v1',
+            'entity' => 'prototypowanie.pl',
+            'registered_channels_count' => count(RouterConfig::registry($cfg)),
+        ]);
+    }
+
+    if ($op === 'channels' && $method === 'GET') {
+        $channels = [];
+        foreach (RouterConfig::registry($cfg) as $ch) {
+            $channels[] = [
+                'channel_id' => $ch['channel_id'],
+                'repo' => $ch['org'] . '/' . $ch['repo'],
+                'domain' => $ch['domain'],
+                'personauth_client_id' => $ch['personauth_client_id'],
+                'modes' => $ch['modes'],
+                'currency' => $ch['currency'],
+            ];
+        }
+        $sendJson(200, ['ok' => true, 'channels' => $channels]);
+    }
+
+    if ($op === 'openapi' && $method === 'GET') {
+        $sendJson(200, [
+            'openapi' => '3.1.0',
+            'info' => ['title' => 'api.prototypowanie.pl Geo-Router Payment API', 'version' => '1.0.0'],
+            'paths' => [
+                '/api.php?op=healthz' => ['get' => ['summary' => 'Router health & entity identity']],
+                '/api.php?op=channels' => ['get' => ['summary' => 'Registered pay-[domena]-com channels']],
+                '/api.php?op=route' => ['post' => ['summary' => 'Resolve geo-location entity, VAT, and PSP order']],
+                '/api.php?op=intents/create' => ['post' => ['summary' => 'Create routed payment or subscription intent (HMAC)']],
+                '/api.php?op=intents/status' => ['get' => ['summary' => 'Fetch routed intent status (HMAC)']],
+                '/api.php?op=subscriptions/cancel' => ['post' => ['summary' => 'Cancel routed subscription (HMAC)']],
+                '/api.php?op=webhooks/stripe' => ['post' => ['summary' => 'Stripe webhook verifier (raw body)']],
+                '/api.php?op=webhooks/przelewy24' => ['post' => ['summary' => 'Przelewy24 webhook verifier (SHA-384)']],
+            ],
+        ]);
+    }
+
+    if ($op === 'route') {
+        if ($method !== 'POST' && $method !== 'GET') {
+            $sendJson(405, ['ok' => false, 'error' => 'Wymagana metoda POST lub GET.']);
+        }
+        $body = [];
+        if ($method === 'POST') {
+            $raw = (string)file_get_contents('php://input', false, null, 0, 32768);
+            $decoded = json_decode($raw, true);
+            $body = is_array($decoded) ? $decoded : [];
+        } else {
+            $body = $_GET;
+        }
+        $country = (string)($body['country'] ?? '');
+        $mode = (string)($body['mode'] ?? 'payment');
+        $currency = (string)($body['currency'] ?? '');
+        $vatId = (string)($body['vat_id'] ?? '');
+        $route = GeoRouter::resolve($country, $mode, $currency, $vatId, $cfg, $_SERVER);
+        $sendJson(200, ['ok' => true, 'route' => $route]);
+    }
+
+    $store = new RouterStore((string)$cfg['db_path']);
+
+    if ($op === 'intents/create') {
+        if ($method !== 'POST') {
+            $sendJson(405, ['ok' => false, 'error' => 'Wymagana metoda POST.']);
+        }
+        $raw = (string)file_get_contents('php://input', false, null, 0, 131072);
+        $channel = RouterCrypto::verifyChannelRequest($_SERVER, $raw, $cfg['channels']);
+        $body = json_decode($raw, true);
+        if (!is_array($body)) {
+            $sendJson(400, ['ok' => false, 'error' => 'Wymagane poprawne ciało JSON.']);
+        }
+        $route = GeoRouter::resolve(
+            (string)($body['buyer_country'] ?? ''),
+            (string)($body['mode'] ?? 'payment'),
+            (string)($body['currency'] ?? ''),
+            (string)($body['buyer_vat_id'] ?? ''),
+            $cfg,
+            $_SERVER
+        );
+        $intent = $store->createIntent($body, $channel, $route);
+        $sendJson(200, ['ok' => true, 'intent' => $intent, 'route' => $route]);
+    }
+
+    if ($op === 'intents/status') {
+        if ($method !== 'GET') {
+            $sendJson(405, ['ok' => false, 'error' => 'Wymagana metoda GET.']);
+        }
+        $id = trim((string)($_GET['id'] ?? ''));
+        $channel = RouterCrypto::verifyChannelRequest($_SERVER, 'GET:' . $id, $cfg['channels']);
+        $intent = $store->getIntent($id);
+        if ($intent === null || (string)$intent['channel_id'] !== (string)$channel['channel_id']) {
+            $sendJson(404, ['ok' => false, 'error' => 'Nie znaleziono intencji płatności.']);
+        }
+        $sendJson(200, ['ok' => true, 'intent' => $intent]);
+    }
+
+    if ($op === 'subscriptions/cancel') {
+        if ($method !== 'POST') {
+            $sendJson(405, ['ok' => false, 'error' => 'Wymagana metoda POST.']);
+        }
+        $raw = (string)file_get_contents('php://input', false, null, 0, 32768);
+        $channel = RouterCrypto::verifyChannelRequest($_SERVER, $raw, $cfg['channels']);
+        $body = json_decode($raw, true);
+        if (!is_array($body) || empty($body['intent_id'])) {
+            $sendJson(400, ['ok' => false, 'error' => 'Wymagany intent_id.']);
+        }
+        $updated = $store->cancelSubscription((string)$channel['channel_id'], (string)$body['intent_id']);
+        $sendJson(200, ['ok' => true, 'intent' => $updated]);
+    }
+
+    if ($op === 'webhooks/stripe' && $method === 'POST') {
+        $raw = (string)file_get_contents('php://input', false, null, 0, 262144);
+        $secret = (string)($cfg['providers']['stripe']['webhook_secret'] ?? '');
+        if (!RouterCrypto::verifyStripeSignature($raw, (string)($_SERVER['HTTP_STRIPE_SIGNATURE'] ?? ''), $secret)) {
+            $sendJson(403, ['ok' => false, 'error' => 'Nieprawidłowy podpis Stripe.']);
+        }
+        $ev = json_decode($raw, true);
+        $obj = is_array($ev['data']['object'] ?? null) ? $ev['data']['object'] : [];
+        $intentId = (string)($obj['metadata']['router_intent_id'] ?? $obj['client_reference_id'] ?? '');
+        if ($intentId === '') {
+            $sendJson(200, ['ok' => true, 'ignored' => true]);
+        }
+        $updated = $store->markSettled($intentId, 'stripe', !empty($ev['livemode']), (string)($obj['id'] ?? 'stripe'), 'stripe:' . (string)($ev['id'] ?? $intentId), $ev);
+        $sendJson(200, ['ok' => true, 'intent' => $updated]);
+    }
+
+    if ($op === 'webhooks/przelewy24' && $method === 'POST') {
+        $raw = (string)file_get_contents('php://input', false, null, 0, 262144);
+        $payload = json_decode($raw, true);
+        $crc = (string)($cfg['providers']['przelewy24']['crc'] ?? '');
+        if (!is_array($payload) || !RouterCrypto::verifyP24Signature($payload, $crc)) {
+            $sendJson(403, ['ok' => false, 'error' => 'Nieprawidłowy podpis P24.']);
+        }
+        $intentId = (string)($payload['sessionId'] ?? '');
+        $updated = $store->markSettled($intentId, 'przelewy24', empty($cfg['providers']['przelewy24']['sandbox']), 'P24-' . (string)($payload['orderId'] ?? ''), 'p24:' . (string)($payload['orderId'] ?? $intentId), $payload);
+        $sendJson(200, ['ok' => true, 'intent' => $updated]);
+    }
+
+    $sendJson(404, ['ok' => false, 'error' => 'Nieznana operacja API routera.']);
+} catch (\Throwable $e) {
+    $code = $e->getCode();
+    $status = (is_int($code) && $code >= 400 && $code < 600) ? $code : 500;
+    $sendJson($status, ['ok' => false, 'error' => $e->getMessage()]);
+}

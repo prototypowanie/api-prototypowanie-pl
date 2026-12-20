@@ -1,0 +1,69 @@
+{
+  "schema": "prototypowanie.pay-router/rules-v1",
+  "version": "1.0.0",
+  "default_entity": {
+    "id": "prototypowanie-pl",
+    "legal_name": "Softreck / Prototypowanie Sp. / prototypowanie.pl",
+    "country": "PL",
+    "tax_jurisdiction": "PL",
+    "email": "info@prototypowanie.pl"
+  },
+  "regions": [
+    {
+      "id": "PL",
+      "match_countries": ["PL"],
+      "billing_entity": {
+        "id": "prototypowanie-pl",
+        "legal_name": "prototypowanie.pl (Polska)",
+        "country": "PL",
+        "tax_jurisdiction": "PL"
+      },
+      "default_currency": "PLN",
+      "vat_rule": "PL VAT 23%",
+      "vat_bps": 2300,
+      "provider_order": {
+        "payment": ["przelewy24", "tpay", "payu", "stripe", "bank_transfer", "sandbox"],
+        "subscription": ["stripe", "przelewy24", "tpay", "payu", "bank_transfer", "sandbox"]
+      }
+    },
+    {
+      "id": "EU",
+      "match_countries": [
+        "AT", "BE", "BG", "HR", "CY", "CZ", "DK", "EE", "FI", "FR",
+        "DE", "GR", "HU", "IE", "IT", "LV", "LT", "LU", "MT", "NL",
+        "PT", "RO", "SK", "SI", "ES", "SE"
+      ],
+      "billing_entity": {
+        "id": "prototypowanie-pl-eu",
+        "legal_name": "prototypowanie.pl (EU B2B)",
+        "country": "PL",
+        "tax_jurisdiction": "EU"
+      },
+      "default_currency": "EUR",
+      "vat_rule": "EU Reverse Charge 0% (VAT-UE) / 23% bez VAT-UE",
+      "vat_bps_with_vat_id": 0,
+      "vat_bps_without_vat_id": 2300,
+      "provider_order": {
+        "payment": ["stripe", "paypal", "bank_transfer", "sandbox"],
+        "subscription": ["stripe", "paypal", "bank_transfer", "sandbox"]
+      }
+    },
+    {
+      "id": "GLOBAL",
+      "match_countries": ["*"],
+      "billing_entity": {
+        "id": "prototypowanie-pl-global",
+        "legal_name": "prototypowanie.pl (Global Export)",
+        "country": "PL",
+        "tax_jurisdiction": "NON_EU"
+      },
+      "default_currency": "USD",
+      "vat_rule": "Eksport usług poza UE (0%)",
+      "vat_bps": 0,
+      "provider_order": {
+        "payment": ["stripe", "paypal", "bank_transfer", "sandbox"],
+        "subscription": ["stripe", "paypal", "bank_transfer", "sandbox"]
+      }
+    }
+  ]
+}

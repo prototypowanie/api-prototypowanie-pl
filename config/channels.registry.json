@@ -1,0 +1,186 @@
+{
+  "schema": "prototypowanie.pay-channels/v1",
+  "router_api_url": "https://api.prototypowanie.pl",
+  "personauth_issuer": "https://personauth.com",
+  "channels": [
+    {
+      "channel_id": "pay-onitok-com",
+      "org": "onitok-com",
+      "repo": "pay",
+      "domain": "pay.onitok.com",
+      "parent_domain": "onitok.com",
+      "brand": "Onitok",
+      "personauth_client_id": "pay-onitok-com",
+      "currency": "PLN",
+      "modes": ["payment", "subscription"],
+      "plans": [
+        {"id": "start", "name": "Onitok Start (VM / Docker)", "mode": "payment", "interval": "one_time", "net_minor": 490000, "currency": "PLN"},
+        {"id": "local-box", "name": "Onitok Local Box (Appliance)", "mode": "payment", "interval": "one_time", "net_minor": 890000, "currency": "PLN"},
+        {"id": "autonomous-pro", "name": "Onitok Autonomous Pro", "mode": "payment", "interval": "one_time", "net_minor": 1690000, "currency": "PLN"},
+        {"id": "start-support", "name": "Onitok Start — Wsparcie i aktualizacje", "mode": "subscription", "interval": "year", "net_minor": 240000, "currency": "PLN"}
+      ],
+      "managed": "existing-custom"
+    },
+    {
+      "channel_id": "pay-clonerd-com",
+      "org": "clonerd-com",
+      "repo": "pay-clonerd-com",
+      "domain": "pay.clonerd.com",
+      "parent_domain": "clonerd.com",
+      "brand": "Clonerd",
+      "personauth_client_id": "user-clonerd-com",
+      "currency": "PLN",
+      "modes": ["payment", "subscription"],
+      "plans": [
+        {"id": "pro", "name": "Clonerd Pro Plan", "mode": "subscription", "interval": "month", "net_minor": 9900, "currency": "PLN"},
+        {"id": "max", "name": "Clonerd Max Plan", "mode": "subscription", "interval": "month", "net_minor": 19900, "currency": "PLN"},
+        {"id": "partner", "name": "Clonerd Partner Plan", "mode": "subscription", "interval": "month", "net_minor": 49900, "currency": "PLN"}
+      ],
+      "managed": "existing-protected"
+    },
+    {
+      "channel_id": "pay-lockerless-com",
+      "org": "lockerless",
+      "repo": "pay-lockerless-com",
+      "domain": "pay.lockerless.com",
+      "parent_domain": "lockerless.com",
+      "brand": "Lockerless",
+      "personauth_client_id": "pay-lockerless-com",
+      "currency": "PLN",
+      "modes": ["payment", "subscription"],
+      "plans": [
+        {"id": "lockerless-key", "name": "Lockerless Key (Physical / USB)", "mode": "payment", "interval": "one_time", "net_minor": 9900, "currency": "PLN"},
+        {"id": "vault-team", "name": "Lockerless Vault Team", "mode": "subscription", "interval": "month", "net_minor": 14900, "currency": "PLN"}
+      ],
+      "managed": "scaffold"
+    },
+    {
+      "channel_id": "pay-oqllm-com",
+      "org": "oqllm",
+      "repo": "pay-oqllm-com",
+      "domain": "pay.oqllm.com",
+      "parent_domain": "oqllm.com",
+      "brand": "OQLLM",
+      "personauth_client_id": "pay-oqllm-com",
+      "currency": "PLN",
+      "modes": ["subscription", "payment"],
+      "plans": [
+        {"id": "pro-tier", "name": "OQLLM Pro Tier (API & Quota)", "mode": "subscription", "interval": "month", "net_minor": 19900, "currency": "PLN"},
+        {"id": "enterprise-tier", "name": "OQLLM Enterprise Node Pack", "mode": "subscription", "interval": "month", "net_minor": 99000, "currency": "PLN"}
+      ],
+      "managed": "scaffold"
+    },
+    {
+      "channel_id": "pay-subactor-com",
+      "org": "subactor",
+      "repo": "pay-subactor-com",
+      "domain": "pay.subactor.com",
+      "parent_domain": "subactor.com",
+      "brand": "Subactor",
+      "personauth_client_id": "pay-subactor-com",
+      "currency": "EUR",
+      "modes": ["subscription", "payment"],
+      "plans": [
+        {"id": "starter", "name": "Subactor Starter (po 30 dniach trial)", "mode": "subscription", "interval": "month", "net_minor": 4900, "currency": "EUR"},
+        {"id": "fleet-pro", "name": "Subactor Fleet Pro", "mode": "subscription", "interval": "month", "net_minor": 19900, "currency": "EUR"}
+      ],
+      "managed": "scaffold"
+    },
+    {
+      "channel_id": "pay-cotermin-com",
+      "org": "cotermin",
+      "repo": "pay-cotermin-com",
+      "domain": "pay.cotermin.com",
+      "parent_domain": "cotermin.com",
+      "brand": "CoTermin",
+      "personauth_client_id": "pay-cotermin-com",
+      "currency": "PLN",
+      "modes": ["subscription", "payment"],
+      "plans": [
+        {"id": "coterm-pro", "name": "CoTermin Pro (Subskrypcje i odnowienia)", "mode": "subscription", "interval": "month", "net_minor": 14900, "currency": "PLN"},
+        {"id": "coterm-org", "name": "CoTermin Org Alignment", "mode": "subscription", "interval": "year", "net_minor": 149000, "currency": "PLN"}
+      ],
+      "managed": "scaffold"
+    },
+    {
+      "channel_id": "pay-personauth-com",
+      "org": "personauth",
+      "repo": "pay-personauth-com",
+      "domain": "pay.personauth.com",
+      "parent_domain": "personauth.com",
+      "brand": "PersonAuth",
+      "personauth_client_id": "pay-personauth-com",
+      "currency": "PLN",
+      "modes": ["subscription", "payment"],
+      "plans": [
+        {"id": "auth-org", "name": "PersonAuth Organization SSO", "mode": "subscription", "interval": "month", "net_minor": 19900, "currency": "PLN"},
+        {"id": "auth-idcard", "name": "PersonAuth IDCard Enterprise", "mode": "subscription", "interval": "year", "net_minor": 199000, "currency": "PLN"}
+      ],
+      "managed": "scaffold"
+    },
+    {
+      "channel_id": "pay-oqlos-com",
+      "org": "oqlos",
+      "repo": "pay-oqlos-com",
+      "domain": "pay.oqlos.com",
+      "parent_domain": "oqlos.com",
+      "brand": "OqlOS",
+      "personauth_client_id": "pay-oqlos-com",
+      "currency": "PLN",
+      "modes": ["payment", "subscription"],
+      "plans": [
+        {"id": "dsllm-lab", "name": "OqlOS / DSLLM Lab License", "mode": "payment", "interval": "one_time", "net_minor": 290000, "currency": "PLN"},
+        {"id": "dsllm-sub", "name": "OqlOS Cloud Scenario Support", "mode": "subscription", "interval": "month", "net_minor": 29900, "currency": "PLN"}
+      ],
+      "managed": "scaffold"
+    },
+    {
+      "channel_id": "pay-cotutorial-com",
+      "org": "cotutorial",
+      "repo": "pay-cotutorial-com",
+      "domain": "pay.cotutorial.com",
+      "parent_domain": "cotutorial.com",
+      "brand": "Cotutorial",
+      "personauth_client_id": "pay-cotutorial-com",
+      "currency": "PLN",
+      "modes": ["subscription", "payment"],
+      "plans": [
+        {"id": "runner-pro", "name": "Cotutorial Hybrid Runner Pro", "mode": "subscription", "interval": "month", "net_minor": 12900, "currency": "PLN"},
+        {"id": "team-pack", "name": "Cotutorial Team Scenarios", "mode": "subscription", "interval": "year", "net_minor": 119000, "currency": "PLN"}
+      ],
+      "managed": "scaffold"
+    },
+    {
+      "channel_id": "pay-twinerd-com",
+      "org": "twinerd",
+      "repo": "pay-twinerd-com",
+      "domain": "pay.twinerd.com",
+      "parent_domain": "twinerd.com",
+      "brand": "Twinerd",
+      "personauth_client_id": "pay-twinerd-com",
+      "currency": "PLN",
+      "modes": ["subscription", "payment"],
+      "plans": [
+        {"id": "twin-session", "name": "Twinerd Session Node", "mode": "subscription", "interval": "month", "net_minor": 24900, "currency": "PLN"},
+        {"id": "twin-cluster", "name": "Twinerd Cluster Edition", "mode": "subscription", "interval": "year", "net_minor": 249000, "currency": "PLN"}
+      ],
+      "managed": "scaffold"
+    },
+    {
+      "channel_id": "pay-dockuri-com",
+      "org": "dockuri",
+      "repo": "pay-dockuri-com",
+      "domain": "pay.dockuri.com",
+      "parent_domain": "dockuri.com",
+      "brand": "Dockuri",
+      "personauth_client_id": "pay-dockuri-com",
+      "currency": "PLN",
+      "modes": ["subscription", "payment"],
+      "plans": [
+        {"id": "dockuri-pro", "name": "Dockuri Mesh Pro", "mode": "subscription", "interval": "month", "net_minor": 19900, "currency": "PLN"},
+        {"id": "dockuri-fleet", "name": "Dockuri Registry Fleet", "mode": "subscription", "interval": "year", "net_minor": 199000, "currency": "PLN"}
+      ],
+      "managed": "scaffold"
+    }
+  ]
+}

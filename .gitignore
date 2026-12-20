@@ -1,0 +1,6 @@
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+api.config.php
+.DS_Store
+__pycache__/
