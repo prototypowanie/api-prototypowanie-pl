@@ -466,14 +466,14 @@ final class ChannelRouterClient
         $routerUrl = rtrim((string)($cfg['router_api_url'] ?? ''), '/');
         $secret = (string)($cfg['channel_secret'] ?? '');
         if ($routerUrl === '' || $secret === '' || !extension_loaded('curl')) {
-            throw new \RuntimeException('Brak skonfigurowanego połączenia z centralnym routerem api.prototypowanie.pl.', 503);
+            throw new \\RuntimeException('Brak skonfigurowanego połączenia z centralnym routerem api.prototypowanie.pl.', 503);
         }
         $url = $routerUrl . '/api.php?op=company/lookup';
         $parts = parse_url($url);
         $host = strtolower((string)($parts['host'] ?? ''));
         $isLoop = in_array($host, ['127.0.0.1', 'localhost', '::1'], true);
         if (!$isLoop && ($parts['scheme'] ?? '') !== 'https') {
-            throw new \RuntimeException('Wymagany adres HTTPS routera firm.', 503);
+            throw new \\RuntimeException('Wymagany adres HTTPS routera firm.', 503);
         }
         $raw = json_encode([
             'nip' => trim($nip),
@@ -483,7 +483,7 @@ final class ChannelRouterClient
         $sig = self::sign($ts, $raw, $secret);
         $ch = curl_init($url);
         if ($ch === false) {
-            throw new \RuntimeException('Nie można zainicjalizować zapytania cURL.', 503);
+            throw new \\RuntimeException('Nie można zainicjalizować zapytania cURL.', 503);
         }
         curl_setopt_array($ch, [
             CURLOPT_POST => true,
@@ -513,7 +513,7 @@ final class ChannelRouterClient
         $err = (is_array($decoded) && !empty($decoded['error']))
             ? (string)$decoded['error']
             : ('Błąd wyszukiwania danych firmy (HTTP ' . $code . ').');
-        throw new \RuntimeException($err, ($code >= 400 && $code < 600) ? $code : 502);
+        throw new \\RuntimeException($err, ($code >= 400 && $code < 600) ? $code : 502);
     }
 }
 """,
@@ -822,10 +822,10 @@ HTML;
         vatStatus.textContent = text;
       }
       function cleanVat(v) {
-        return String(v || '').trim().replace(/^(NIP|VAT)\s*:\s*/i, '').replace(/[\s.-]+/g, '').toUpperCase();
+        return String(v || '').trim().replace(/^(NIP|VAT)\\s*:\\s*/i, '').replace(/[\\s.-]+/g, '').toUpperCase();
       }
       function readyVat(v) {
-        return /^\d{10}$/.test(v) || /^[A-Z]{2}[A-Z0-9]{6,14}$/.test(v);
+        return /^\\d{10}$/.test(v) || /^[A-Z]{2}[A-Z0-9]{6,14}$/.test(v);
       }
       async function runLookup(force) {
         var c = cleanVat(vatIn.value);
@@ -1310,8 +1310,13 @@ chmod 700 "${{PRIVATE_DIR}}"
 PHP_BIN=/opt/plesk/php/8.3/bin/php
 for f in "${{APP_LIB_DIR}}"/*.php "${{HTTPDOCS_DIR}}"/*.php; do "$PHP_BIN" -l "$f"; done
 EOF
-curl -4 -fsS "https://{domain}/api.php?op=healthz" >/dev/null
-UNAUTH_CODE="$(curl -4 -s -o /dev/null -w '%{{http_code}}' "https://{domain}/")"
+RESOLVED_IP="$(dig +short @1.1.1.1 A "{domain}" | tail -n1 || true)"
+CURL_RESOLVE=()
+if [ -n "$RESOLVED_IP" ]; then
+  CURL_RESOLVE=(--resolve "{domain}:443:$RESOLVED_IP")
+fi
+curl -4 "${{CURL_RESOLVE[@]}}" -fsS "https://{domain}/api.php?op=healthz" >/dev/null
+UNAUTH_CODE="$(curl -4 "${{CURL_RESOLVE[@]}}" -s -o /dev/null -w '%{{http_code}}' "https://{domain}/")"
 if [ "$UNAUTH_CODE" != "401" ]; then
   echo "Unexpected unauthenticated HTTP status for https://{domain}/: $UNAUTH_CODE (expected 401)" >&2
   exit 1
