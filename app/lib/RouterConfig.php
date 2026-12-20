@@ -11,6 +11,7 @@ final class RouterConfig
 {
     public const DEFAULT_CONFIG_FILE = '/var/www/vhosts/prototypowanie.pl/api-prototypowanie-private/api.config.php';
     public const DEFAULT_DB_FILE = '/var/www/vhosts/prototypowanie.pl/api-prototypowanie-private/router.sqlite';
+    public const DEFAULT_COMPANY_DB_FILE = '/var/www/vhosts/prototypowanie.pl/api-prototypowanie-private/company-cache.sqlite';
 
     public static function load(): array
     {
@@ -35,14 +36,37 @@ final class RouterConfig
             $registryFile = dirname(__DIR__) . '/config/channels.registry.json';
         }
 
+        $envCompanyDb = getenv('PROTOTYPOWANIE_COMPANY_CACHE_DB');
+        $companyDbPath = (is_string($envCompanyDb) && $envCompanyDb !== '')
+            ? $envCompanyDb
+            : (string)($loaded['company_db_path'] ?? (dirname($dbPath) . '/company-cache.sqlite'));
+
+        $companyProviders = is_array($loaded['company_providers'] ?? null) ? $loaded['company_providers'] : [];
+        $companyCache = is_array($loaded['company_cache'] ?? null) ? $loaded['company_cache'] : [];
+
         $providers = is_array($loaded['providers'] ?? null) ? $loaded['providers'] : [];
         return [
             'base_url' => rtrim((string)($loaded['base_url'] ?? 'https://api.prototypowanie.pl'), '/'),
             'db_path' => $dbPath,
+            'company_db_path' => $companyDbPath,
             'routing_rules_file' => $rulesFile,
             'channels_registry_file' => $registryFile,
             'allow_loopback_urls' => (bool)($loaded['allow_loopback_urls'] ?? (getenv('PROTOTYPOWANIE_PAY_ALLOW_LOOPBACK') === '1')),
             'channels' => is_array($loaded['channels'] ?? null) ? $loaded['channels'] : [],
+            'company_providers' => [
+                'mf_wykaz' => array_merge(['enabled' => true, 'daily_limit' => 90, 'base_url' => 'https://wykazpodatnikowvat.mf.gov.pl/api/search/nip/'], (array)($companyProviders['mf_wykaz'] ?? [])),
+                'gus_bir1' => array_merge(['enabled' => false, 'api_key' => '', 'sandbox' => false, 'endpoint' => 'https://wyszukiwarkaregon.stat.gov.pl/wsBIR/UslugaBIRzewnPubl.svc'], (array)($companyProviders['gus_bir1'] ?? [])),
+                'ceidg_v3' => array_merge(['enabled' => false, 'token' => '', 'base_url' => 'https://dane.biznes.gov.pl/api/ceidg/v3/firmy'], (array)($companyProviders['ceidg_v3'] ?? [])),
+                'eu_vies' => array_merge(['enabled' => true, 'base_url' => 'https://ec.europa.eu/taxation_customs/vies/rest-api/ms/'], (array)($companyProviders['eu_vies'] ?? [])),
+                'krs_api' => array_merge(['enabled' => true, 'base_url' => 'https://api-krs.ms.gov.pl/api/krs/OdpisAktualny/'], (array)($companyProviders['krs_api'] ?? [])),
+            ],
+            'company_cache' => array_merge([
+                'fresh_ttl_sec' => 86400,
+                'stale_ttl_sec' => 2592000,
+                'negative_ttl_sec' => 1800,
+                'circuit_fail_threshold' => 3,
+                'circuit_cooldown_sec' => 300,
+            ], $companyCache),
             'providers' => [
                 'przelewy24' => array_merge(['merchant_id' => '', 'pos_id' => '', 'crc' => '', 'api_key' => '', 'sandbox' => false], (array)($providers['przelewy24'] ?? [])),
                 'tpay' => array_merge(['client_id' => '', 'client_secret' => '', 'security_code' => '', 'sandbox' => false], (array)($providers['tpay'] ?? [])),

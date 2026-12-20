@@ -41,6 +41,7 @@ AUTH_IP="$(dig +short @apollo.ns.cloudflare.com A api.prototypowanie.pl | head -
 if [ "${AUTH_IP}" = "217.160.250.222" ]; then
   curl -4 --resolve "api.prototypowanie.pl:443:217.160.250.222" --max-time 10 -sf "https://api.prototypowanie.pl/api.php?op=healthz"
   echo ""
+  curl -4 --resolve "api.prototypowanie.pl:443:217.160.250.222" --max-time 10 -sf "https://api.prototypowanie.pl/api.php?op=company/providers" | python3 -c "import sys,json; d=json.load(sys.stdin); assert d['ok'] and len(d['providers'])>=5; print('company_providers:', [p['id'] for p in d['providers']])"
 else
   echo "NOTICE: api.prototypowanie.pl lacks Cloudflare DNS A=217.160.250.222; verifying vhost via --resolve -k (Plesk default cert):"
   curl -4 -k --resolve "api.prototypowanie.pl:443:217.160.250.222" --max-time 10 -sf "https://api.prototypowanie.pl/api.php?op=healthz"

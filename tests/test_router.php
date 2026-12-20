@@ -6,7 +6,11 @@ require_once dirname(__DIR__) . '/app/lib/RouterConfig.php';
 require_once dirname(__DIR__) . '/app/lib/GeoRouter.php';
 require_once dirname(__DIR__) . '/app/lib/RouterStore.php';
 require_once dirname(__DIR__) . '/app/lib/RouterCrypto.php';
+require_once dirname(__DIR__) . '/app/lib/CompanyCacheStore.php';
+require_once dirname(__DIR__) . '/app/lib/CompanyLookupRouter.php';
 
+use Prototypowanie\PayRouter\CompanyCacheStore;
+use Prototypowanie\PayRouter\CompanyLookupRouter;
 use Prototypowanie\PayRouter\GeoRouter;
 use Prototypowanie\PayRouter\RouterConfig;
 use Prototypowanie\PayRouter\RouterCrypto;
@@ -152,13 +156,155 @@ try {
         ]);
         @file_get_contents("http://127.0.0.1:{$port}/api.php?op=intents/create", false, $badCtx);
         assertRouter(str_contains($http_response_header[0] ?? '', '403'), 'Tampered HMAC rejected with 403');
+
+        // 4. Multi-source NIP/VAT-UE router & SQLite WAL cache tests
+        $companyDb = $tmp . '/company-cache.sqlite';
+        $cfg['company_db_path'] = $companyDb;
+        $cache = new CompanyCacheStore($companyDb);
+        $t0 = 1766270000;
+
+        // 4a. Cache hit on 2nd lookup (fetcher invoked once)
+        $mfCalls = 0;
+        $mfFetcher = function (string $method, string $url) use (&$mfCalls): array {
+            $mfCalls++;
+            return [
+                'status' => 200,
+                'body' => json_encode([
+                    'result' => [
+                        'subject' => [
+                            'name' => 'MINISTERSTWO FINANSÓW',
+                            'nip' => '5260250274',
+                            'statusVat' => 'Czynny',
+                            'regon' => '000002217',
+                            'krs' => '',
+                            'residenceAddress' => 'ŚWIĘTOKRZYSKA 12, 00-916 WARSZAWA',
+                        ],
+                    ],
+                ]),
+                'error' => '',
+            ];
+        };
+        $c1 = CompanyLookupRouter::lookup('5260250274', 'PL', $cfg, $cache, false, $mfFetcher, $t0);
+        $c2 = CompanyLookupRouter::lookup('PL 526-025-02-74', 'PL', $cfg, $cache, false, $mfFetcher, $t0 + 60);
+        assertRouter($mfCalls === 1 && $c1['cache']['hit'] === false && $c2['cache']['hit'] === true, 'Central cache HIT avoids duplicate upstream fetch');
+
+        // 4b. Daily quota reached -> routes to eu_vies without calling MF
+        $qCfg = $cfg;
+        $qCfg['company_providers']['mf_wykaz']['daily_limit'] = 1;
+        $seenUrls = [];
+        $quotaFetcher = function (string $method, string $url) use (&$seenUrls): array {
+            $seenUrls[] = $url;
+            return [
+                'status' => 200,
+                'body' => json_encode(['isValid' => true, 'name' => 'VIES SP. Z O.O.', 'address' => 'UL. TESTOWA 2, WARSZAWA']),
+                'error' => '',
+            ];
+        };
+        $cQuota = CompanyLookupRouter::lookup('5261040828', 'PL', $qCfg, $cache, false, $quotaFetcher, $t0 + 65);
+        assertRouter(count($seenUrls) === 1 && str_contains($seenUrls[0], 'ec.europa.eu') && $cQuota['source'] === 'eu-vies', 'MF daily quota routes PL lookup to EU VIES');
+
+        // 4c. MF 429 WL-191 opens circuit immediately and fails over to EU VIES
+        $freshCache = new CompanyCacheStore($tmp . '/company-cache-wl191.sqlite');
+        $wlFetcher = function (string $method, string $url): array {
+            if (str_contains($url, 'wykazpodatnikowvat.mf.gov.pl')) {
+                return ['status' => 429, 'body' => json_encode(['code' => 'WL-191', 'message' => 'Przekroczony limit']), 'error' => ''];
+            }
+            return [
+                'status' => 200,
+                'body' => json_encode(['isValid' => true, 'name' => 'VIES FALLBACK', 'address' => 'KRAKÓW']),
+                'error' => '',
+            ];
+        };
+        $wlRes = CompanyLookupRouter::lookup('5260250274', 'PL', $cfg, $freshCache, false, $wlFetcher, $t0);
+        assertRouter($wlRes['source'] === 'eu-vies', 'MF 429/WL-191 triggers failover to VIES');
+        $mfGate = $freshCache->canQueryProvider('mf_wykaz', $t0 + 5, 90);
+        assertRouter($mfGate['allowed'] === false && $mfGate['reason'] === 'circuit_open', 'MF WL-191 opens circuit breaker');
+
+        // 4d. GUS BIR1 SOAP/MTOM & CEIDG v3 adapters
+        $birCache = new CompanyCacheStore($tmp . '/company-cache-bir.sqlite');
+        $birCfg = $cfg;
+        $birCfg['company_providers']['mf_wykaz']['enabled'] = false;
+        $birCfg['company_providers']['gus_bir1'] = ['enabled' => true, 'api_key' => 'test_gus_key', 'endpoint' => 'https://bir.test/svc'];
+        $birFetcher = function (string $method, string $url, array $headers, ?string $reqBody): array {
+            $b = (string)$reqBody;
+            if (str_contains($b, 'Zaloguj')) {
+                return ['status' => 200, 'body' => "--uuid:1\r\n<s:Envelope><s:Body><ZalogujResponse><ZalogujResult>SID123</ZalogujResult></ZalogujResponse></s:Body></s:Envelope>\r\n--uuid:1--", 'error' => ''];
+            }
+            if (str_contains($b, 'DaneSzukajPodmioty')) {
+                return ['status' => 200, 'body' => '<s:Envelope><s:Body><DaneSzukajPodmiotyResponse><DaneSzukajPodmiotyResult>&lt;root&gt;&lt;dane&gt;&lt;Regon&gt;012345678&lt;/Regon&gt;&lt;Nazwa&gt;LAB OQLOS SP. Z O.O.&lt;/Nazwa&gt;&lt;Ulica&gt;UL. POMIAROWA&lt;/Ulica&gt;&lt;NrNieruchomosci&gt;5&lt;/NrNieruchomosci&gt;&lt;NrLokalu&gt;2&lt;/NrLokalu&gt;&lt;KodPocztowy&gt;80-001&lt;/KodPocztowy&gt;&lt;Miejscowosc&gt;GDAŃSK&lt;/Miejscowosc&gt;&lt;Typ&gt;P&lt;/Typ&gt;&lt;/dane&gt;&lt;/root&gt;</DaneSzukajPodmiotyResult></DaneSzukajPodmiotyResponse></s:Body></s:Envelope>', 'error' => ''];
+            }
+            return ['status' => 200, 'body' => '<s:Envelope><s:Body><WylogujResponse/></s:Body></s:Envelope>', 'error' => ''];
+        };
+        $birRes = CompanyLookupRouter::lookup('5260250274', 'PL', $birCfg, $birCache, false, $birFetcher, $t0);
+        assertRouter($birRes['source'] === 'gus-bir1' && $birRes['name'] === 'LAB OQLOS SP. Z O.O.' && str_contains($birRes['address'], 'GDAŃSK'), 'GUS BIR1 SOAP/MTOM parsed cleanly');
+
+        $ceidgCache = new CompanyCacheStore($tmp . '/company-cache-ceidg.sqlite');
+        $ceidgCfg = $cfg;
+        $ceidgCfg['company_providers']['mf_wykaz']['enabled'] = false;
+        $ceidgCfg['company_providers']['ceidg_v3'] = ['enabled' => true, 'token' => 'tok_abc', 'base_url' => 'https://ceidg.test/v3/firmy'];
+        $ceidgFetcher = function (string $method, string $url, array $headers): array {
+            assertRouter(in_array('Authorization: Bearer tok_abc', $headers, true), 'CEIDG v3 sends Bearer token');
+            return ['status' => 200, 'body' => json_encode(['firmy' => [['nazwa' => 'JAN KOWALSKI OQL', 'status' => 'AKTYWNY', 'adresDzialalnosci' => ['ulica' => 'LEŚNA', 'budynek' => '10', 'kod' => '00-001', 'miasto' => 'WARSZAWA']]]]), 'error' => ''];
+        };
+        $ceidgRes = CompanyLookupRouter::lookup('5260250274', 'PL', $ceidgCfg, $ceidgCache, false, $ceidgFetcher, $t0);
+        assertRouter($ceidgRes['source'] === 'ceidg-v3' && $ceidgRes['name'] === 'JAN KOWALSKI OQL', 'CEIDG v3 parsed cleanly');
+
+        // 4e. Per-country EU VIES circuit breaker + stale-if-error + negative cache
+        $viesCache = new CompanyCacheStore($tmp . '/company-cache-vies.sqlite');
+        $failVies = fn (string $m, string $u): array => ['status' => 0, 'body' => '', 'error' => 'timeout'];
+        for ($k = 0; $k < 3; $k++) {
+            $threw = false;
+            try {
+                CompanyLookupRouter::lookup('DE129274202', 'DE', $cfg, $viesCache, false, $failVies, $t0 + $k);
+            } catch (\RuntimeException) {
+                $threw = true;
+            }
+            assertRouter($threw, 'VIES DE failure throws 502');
+        }
+        assertRouter($viesCache->canQueryProvider('eu_vies:DE', $t0 + 10)['allowed'] === false, 'eu_vies:DE circuit opens after 3 errors');
+        assertRouter($viesCache->canQueryProvider('eu_vies:FR', $t0 + 10)['allowed'] === true, 'eu_vies:FR stays isolated and allowed');
+
+        $viesCache->putPositive('PL:5260250274', ['found' => true, 'valid' => true, 'source' => 'mf-wykaz-vat', 'country' => 'PL', 'nip' => '5260250274', 'vat_id' => 'PL5260250274', 'name' => 'STALE CO', 'address' => 'WAW'], $t0 - 100000, 60, 2592000);
+        $staleRes = CompanyLookupRouter::lookup('5260250274', 'PL', $cfg, $viesCache, false, $failVies, $t0);
+        assertRouter($staleRes['cache']['hit'] === true && $staleRes['cache']['stale'] === true && $staleRes['name'] === 'STALE CO', 'stale-if-error returns cached company on upstream outage');
+
+        $negNotFound = fn (string $m, string $u): array => str_contains($u, 'mf.gov.pl')
+            ? ['status' => 200, 'body' => json_encode(['result' => ['subject' => null]]), 'error' => '']
+            : ['status' => 200, 'body' => json_encode(['isValid' => false]), 'error' => ''];
+        $negCaught = 0;
+        for ($k = 0; $k < 2; $k++) {
+            try {
+                CompanyLookupRouter::lookup('5252445767', 'PL', $cfg, $birCache, false, $negNotFound, $t0 + $k);
+            } catch (\RuntimeException $e) {
+                if ($e->getCode() === 404) $negCaught++;
+            }
+        }
+        assertRouter($negCaught === 2, 'Negative cache preserves 404 without repeated upstream error');
+
+        // 4f. HTTP /api.php?op=company/providers and signed /api.php?op=company/lookup validation + tamper rejection
+        $provHttp = json_decode((string)@file_get_contents("http://127.0.0.1:{$port}/api.php?op=company/providers"), true);
+        assertRouter(($provHttp['ok'] ?? false) === true && count($provHttp['providers'] ?? []) >= 5, 'HTTP company/providers ok');
+
+        $coBody = json_encode(['nip' => '1234567890', 'country' => 'PL']);
+        $coTs = (string)time();
+        $coSig = RouterCrypto::sign($coTs, $coBody, $secret);
+        $coCtx = stream_context_create([
+            'http' => [
+                'method' => 'POST',
+                'ignore_errors' => true,
+                'header' => "Content-Type: application/json\r\nX-Channel-Id: pay-onitok-com\r\nX-Router-Timestamp: {$coTs}\r\nX-Router-Signature: {$coSig}\r\n",
+                'content' => $coBody,
+            ],
+        ]);
+        @file_get_contents("http://127.0.0.1:{$port}/api.php?op=company/lookup", false, $coCtx);
+        assertRouter(str_contains($http_response_header[0] ?? '', '422'), 'HTTP company/lookup validates PL NIP checksum (422)');
     } finally {
         if ($pid > 0) {
             shell_exec("kill {$pid} 2>/dev/null || true");
         }
     }
 
-    echo "PASS api-prototypowanie-pl geo-router, subscriptions, HMAC intents, and HTTP endpoints\n";
+    echo "PASS api-prototypowanie-pl geo-router, subscriptions, HMAC intents, central NIP cache/router, and HTTP endpoints\n";
 } finally {
     array_map('unlink', glob($tmp . '/*') ?: []);
     @rmdir($tmp);

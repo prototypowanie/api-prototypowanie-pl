@@ -10,7 +10,11 @@ require_once $libDir . '/RouterConfig.php';
 require_once $libDir . '/GeoRouter.php';
 require_once $libDir . '/RouterStore.php';
 require_once $libDir . '/RouterCrypto.php';
+require_once $libDir . '/CompanyCacheStore.php';
+require_once $libDir . '/CompanyLookupRouter.php';
 
+use Prototypowanie\PayRouter\CompanyCacheStore;
+use Prototypowanie\PayRouter\CompanyLookupRouter;
 use Prototypowanie\PayRouter\GeoRouter;
 use Prototypowanie\PayRouter\RouterConfig;
 use Prototypowanie\PayRouter\RouterCrypto;
@@ -65,6 +69,8 @@ try {
                 '/api.php?op=healthz' => ['get' => ['summary' => 'Router health & entity identity']],
                 '/api.php?op=channels' => ['get' => ['summary' => 'Registered pay-[domena]-com channels']],
                 '/api.php?op=route' => ['post' => ['summary' => 'Resolve geo-location entity, VAT, and PSP order']],
+                '/api.php?op=company/providers' => ['get' => ['summary' => 'Inspect NIP/VAT-UE source quotas and circuit-breaker health']],
+                '/api.php?op=company/lookup' => ['post' => ['summary' => 'Cached multi-source NIP / VAT-UE lookup (HMAC)']],
                 '/api.php?op=intents/create' => ['post' => ['summary' => 'Create routed payment or subscription intent (HMAC)']],
                 '/api.php?op=intents/status' => ['get' => ['summary' => 'Fetch routed intent status (HMAC)']],
                 '/api.php?op=subscriptions/cancel' => ['post' => ['summary' => 'Cancel routed subscription (HMAC)']],
@@ -92,6 +98,32 @@ try {
         $vatId = (string)($body['vat_id'] ?? '');
         $route = GeoRouter::resolve($country, $mode, $currency, $vatId, $cfg, $_SERVER);
         $sendJson(200, ['ok' => true, 'route' => $route]);
+    }
+
+    if ($op === 'company/providers' && $method === 'GET') {
+        $companyCache = new CompanyCacheStore((string)$cfg['company_db_path']);
+        $sendJson(200, ['ok' => true, 'providers' => CompanyLookupRouter::providerStatuses($cfg, $companyCache)]);
+    }
+
+    if ($op === 'company/lookup') {
+        if ($method !== 'POST') {
+            $sendJson(405, ['ok' => false, 'error' => 'Wymagana metoda POST.']);
+        }
+        $raw = (string)file_get_contents('php://input', false, null, 0, 32768);
+        RouterCrypto::verifyChannelRequest($_SERVER, $raw, $cfg['channels']);
+        $body = json_decode($raw, true);
+        if (!is_array($body)) {
+            $sendJson(400, ['ok' => false, 'error' => 'Wymagane poprawne ciało JSON.']);
+        }
+        $companyCache = new CompanyCacheStore((string)$cfg['company_db_path']);
+        $company = CompanyLookupRouter::lookup(
+            (string)($body['nip'] ?? ''),
+            (string)($body['country'] ?? 'PL'),
+            $cfg,
+            $companyCache,
+            !empty($body['refresh'])
+        );
+        $sendJson(200, ['ok' => true, 'company' => $company]);
     }
 
     $store = new RouterStore((string)$cfg['db_path']);
