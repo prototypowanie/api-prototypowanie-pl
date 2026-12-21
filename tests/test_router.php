@@ -120,7 +120,7 @@ try {
 
         $chRaw = @file_get_contents("http://127.0.0.1:{$port}/api.php?op=channels");
         $chData = is_string($chRaw) ? json_decode($chRaw, true) : null;
-        assertRouter(is_array($chData) && count($chData['channels'] ?? []) >= 22, 'channels registry serves >= 22 channels');
+        assertRouter(is_array($chData) && count($chData['channels'] ?? []) >= 25, 'channels registry serves >= 25 channels');
 
         $body = json_encode([
             'external_order_id' => 'http_ord_002',

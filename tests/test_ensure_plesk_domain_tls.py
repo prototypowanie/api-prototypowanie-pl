@@ -1,0 +1,142 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
+"""Mocked unit tests for tools/ensure_plesk_domain_tls.py."""
+
+from __future__ import annotations
+
+import sys
+import unittest
+from pathlib import Path
+from unittest import mock
+
+TOOLS_DIR = Path(__file__).resolve().parent.parent / "tools"
+if str(TOOLS_DIR) not in sys.path:
+    sys.path.insert(0, str(TOOLS_DIR))
+
+from cotutorial.plesk_panel import PleskPanelError  # noqa: E402
+import ensure_plesk_domain_tls as healer  # noqa: E402
+
+
+class EnsurePleskDomainTlsTests(unittest.TestCase):
+    def test_top_level_domain_dry_run_and_create(self) -> None:
+        client = mock.MagicMock()
+        client.get_domain.return_value = None
+
+        dry = healer._ensure_top_level_domain(client, "example.com", "217.160.250.222", apply=False)
+        self.assertEqual(dry["action"], "would_create")
+        client.request_json.assert_not_called()
+
+        client.request_json.return_value = (201, {"id": 77})
+        created = healer._ensure_top_level_domain(client, "example.com", "217.160.250.222", apply=True)
+        self.assertEqual(created["action"], "created")
+        self.assertEqual(created["id"], 77)
+        client.request_json.assert_called_once()
+        method, path, payload = client.request_json.call_args.args
+        self.assertEqual((method, path), ("POST", "/domains"))
+        self.assertEqual(payload["ipv4"], ["217.160.250.222"])
+
+    @mock.patch.object(healer, "ensure_subdomain")
+    def test_subdomain_409_retries_once_idempotently(self, mock_ensure: mock.Mock) -> None:
+        client = mock.MagicMock()
+        mock_ensure.side_effect = [
+            PleskPanelError("DNS A exists", code="PLS-HTTP-409"),
+            {"ok": True, "action": "unchanged"},
+        ]
+
+        res = healer._ensure_subdomain_idempotent(
+            client,
+            subdomain="pay.example.com",
+            parent_domain="example.com",
+            docroot="pay.example.com",
+            expected_ip="87.106.87.183",
+            apply=True,
+        )
+        self.assertTrue(res["ok"])
+        self.assertEqual(mock_ensure.call_count, 2)
+
+    @mock.patch.object(healer, "query_dns_a", return_value=["87.106.87.183"])
+    @mock.patch.object(healer, "query_delegated_ns", return_value=["hans.ns.cloudflare.com"])
+    @mock.patch.object(healer, "_ensure_subdomain_idempotent", return_value={"ok": True})
+    @mock.patch.object(healer, "_extract_cf_csrf", return_value="csrf-token")
+    @mock.patch.object(healer, "_cf_api_request")
+    def test_cloudflaredns_sync_sequence_when_unsynced(
+        self,
+        mock_cf: mock.Mock,
+        _mock_csrf: mock.Mock,
+        mock_sub: mock.Mock,
+        _mock_ns: mock.Mock,
+        _mock_dns: mock.Mock,
+    ) -> None:
+        client = mock.MagicMock()
+        client.base_url = "https://subactor.com:8443"
+        mock_cf.side_effect = [
+            (200, [{"name": "example.com", "isSyncEnabled": False, "lastOperationStatus": 3}]),
+            (201, {}),
+            (202, {}),
+            (201, {}),
+        ]
+
+        res = healer._sync_cloudflaredns(
+            client,
+            zone_domain="example.com",
+            target_domain="pay.example.com",
+            parent_domain="example.com",
+            docroot="pay.example.com",
+            expected_ip="87.106.87.183",
+        )
+        self.assertTrue(res["dns_synced"])
+        self.assertEqual(res["actions"], ["import", "readd_subdomain_a", "autosync_enable", "export"])
+        mock_sub.assert_called_once()
+
+    @mock.patch.object(healer.time, "sleep")
+    @mock.patch.object(healer, "issue_letsencrypt", return_value={"ok": True, "applied": True})
+    @mock.patch.object(healer, "probe_tls")
+    @mock.patch.object(healer, "query_dns_a", return_value=["217.160.250.222"])
+    @mock.patch.object(healer, "_ensure_subdomain_idempotent", return_value={"ok": True})
+    @mock.patch.object(healer, "_ensure_top_level_domain", return_value={"action": "unchanged"})
+    def test_ensure_single_target_issues_cert_only_when_needed(
+        self,
+        _mock_top: mock.Mock,
+        _mock_sub: mock.Mock,
+        _mock_dns: mock.Mock,
+        mock_probe: mock.Mock,
+        mock_le: mock.Mock,
+        _mock_sleep: mock.Mock,
+    ) -> None:
+        client = mock.MagicMock()
+
+        # Healthy cert -> skips issue_letsencrypt
+        mock_probe.return_value = {"host": "pay.example.com", "covers_host": True, "days_remaining": 60}
+        healthy = healer.ensure_single_target(
+            client,
+            domain="pay.example.com",
+            parent="example.com",
+            docroot="pay.example.com",
+            expected_ip="217.160.250.222",
+            min_days=21,
+            apply=True,
+        )
+        self.assertTrue(healthy["healthy"])
+        mock_le.assert_not_called()
+
+        # Failing TLS probe -> issues Let's Encrypt and re-probes until valid
+        mock_probe.side_effect = [
+            OSError("self-signed certificate"),
+            {"host": "pay.example.com", "covers_host": True, "days_remaining": 89},
+        ]
+        healed = healer.ensure_single_target(
+            client,
+            domain="pay.example.com",
+            parent="example.com",
+            docroot="pay.example.com",
+            expected_ip="217.160.250.222",
+            min_days=21,
+            apply=True,
+        )
+        self.assertTrue(healed["healthy"])
+        self.assertEqual(healed["tls"]["days_remaining"], 89)
+        mock_le.assert_called_once()
+
+
+if __name__ == "__main__":
+    unittest.main()

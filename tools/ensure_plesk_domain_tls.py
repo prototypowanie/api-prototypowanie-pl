@@ -296,13 +296,16 @@ def ensure_single_target(
     if needs_le:
         if apply:
             le_res = issue_letsencrypt(client, domain=fqdn, origin_ip=expected_ip, apply=True)
-            time.sleep(3.0)
-            try:
-                tls_after = probe_tls(fqdn)
-                tls_err = None
-            except OSError as exc:
-                tls_after = {"host": fqdn, "error": str(exc)}
-                tls_err = str(exc)
+            for attempt in range(5):
+                time.sleep(3.0)
+                try:
+                    tls_after = probe_tls(fqdn)
+                    tls_err = None
+                    if not _tls_needs_issue(tls_after, tls_err, min_days):
+                        break
+                except OSError as exc:
+                    tls_after = {"host": fqdn, "error": str(exc)}
+                    tls_err = str(exc)
         else:
             le_res = {"action": "would_issue_letsencrypt", "reason": tls_err or "missing_or_expiring"}
 

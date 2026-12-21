@@ -385,6 +385,57 @@
         {"id": "clikvm-fleet", "name": "cliKVM Fleet", "mode": "subscription", "interval": "month", "net_minor": 14900, "currency": "PLN"}
       ],
       "managed": "scaffold"
+    },
+    {
+      "channel_id": "pay-broxeen-com",
+      "org": "broxeen",
+      "repo": "pay-broxeen-com",
+      "domain": "pay.broxeen.com",
+      "parent_domain": "broxeen.com",
+      "plesk_host": "subactor",
+      "brand": "Broxeen",
+      "personauth_client_id": "pay-broxeen-com",
+      "currency": "PLN",
+      "modes": ["subscription", "payment"],
+      "plans": [
+        {"id": "broxeen-pro", "name": "Broxeen Pro", "mode": "subscription", "interval": "month", "net_minor": 14900, "currency": "PLN"},
+        {"id": "broxeen-org", "name": "Broxeen Org", "mode": "subscription", "interval": "year", "net_minor": 149000, "currency": "PLN"}
+      ],
+      "managed": "scaffold"
+    },
+    {
+      "channel_id": "pay-semcod-com",
+      "org": "semcod",
+      "repo": "pay-semcod-com",
+      "domain": "pay.semcod.com",
+      "parent_domain": "semcod.com",
+      "plesk_host": "subactor",
+      "brand": "Semcod",
+      "personauth_client_id": "pay-semcod-com",
+      "currency": "PLN",
+      "modes": ["subscription", "payment"],
+      "plans": [
+        {"id": "semcod-pro", "name": "Semcod Pro", "mode": "subscription", "interval": "month", "net_minor": 19900, "currency": "PLN"},
+        {"id": "semcod-fleet", "name": "Semcod Fleet", "mode": "subscription", "interval": "year", "net_minor": 199000, "currency": "PLN"}
+      ],
+      "managed": "scaffold"
+    },
+    {
+      "channel_id": "pay-mask-services",
+      "org": "maskservice",
+      "repo": "pay-mask-services",
+      "domain": "pay.mask.services",
+      "parent_domain": "mask.services",
+      "plesk_host": "subactor",
+      "brand": "MaskService",
+      "personauth_client_id": "pay-mask-services",
+      "currency": "PLN",
+      "modes": ["subscription", "payment"],
+      "plans": [
+        {"id": "mask-fleet", "name": "MaskService Fleet", "mode": "subscription", "interval": "month", "net_minor": 29900, "currency": "PLN"},
+        {"id": "mask-enterprise", "name": "MaskService Enterprise", "mode": "subscription", "interval": "year", "net_minor": 299000, "currency": "PLN"}
+      ],
+      "managed": "scaffold"
     }
   ]
 }

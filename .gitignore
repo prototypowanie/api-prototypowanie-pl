@@ -5,5 +5,6 @@ api.config.php
 .DS_Store
 __pycache__/
 .subactor/recovery/
+.subactor/cache/
 .planfile/
 .koru/
