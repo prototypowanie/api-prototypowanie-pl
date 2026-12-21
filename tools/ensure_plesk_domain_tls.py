@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import argparse
 import html as html_lib
+import importlib.util
 import json
 import os
 import re
@@ -27,6 +28,25 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
+
+
+def _ensure_cotutorial_on_path() -> None:
+    """Locate sibling cotutorial source or user venv when running outside cotutorial's venv."""
+    if importlib.util.find_spec("cotutorial") is not None:
+        return
+    candidates: List[Path] = []
+    env_src = os.environ.get("COTUTORIAL_SRC", "").strip()
+    if env_src:
+        candidates.append(Path(env_src))
+    candidates.append(Path(__file__).resolve().parents[3] / "cotutorial" / "cotutorial" / "src")
+    candidates.extend(sorted((Path.home() / ".local" / "share" / "cotutorial" / "venv" / "lib").glob("python*/site-packages")))
+    for cand in candidates:
+        if cand.is_dir() and (cand / "cotutorial" / "__init__.py").is_file():
+            sys.path.insert(0, str(cand))
+            return
+
+
+_ensure_cotutorial_on_path()
 
 from cotutorial.plesk_panel import (
     PleskClient,

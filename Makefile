@@ -6,6 +6,7 @@ validate:
 
 test: validate
 	php tests/test_router.php
+	python3 -m unittest discover -s tests -p 'test_*.py'
 
 publish:
 	bash deploy/publish-plesk.sh

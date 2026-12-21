@@ -606,6 +606,125 @@
         {"id": "wellmanifest-enterprise", "name": "WellManifest Enterprise", "mode": "subscription", "interval": "year", "net_minor": 199000, "currency": "PLN"}
       ],
       "managed": "scaffold"
+    },
+    {
+      "channel_id": "pay-ifuri-com",
+      "org": "if-uri",
+      "repo": "pay-ifuri-com",
+      "domain": "pay.ifuri.com",
+      "parent_domain": "ifuri.com",
+      "plesk_host": "subactor",
+      "brand": "IfURI",
+      "personauth_client_id": "pay-ifuri-com",
+      "currency": "PLN",
+      "modes": ["subscription", "payment"],
+      "plans": [
+        {"id": "ifuri-pro", "name": "IfURI Pro", "mode": "subscription", "interval": "month", "net_minor": 19900, "currency": "PLN"},
+        {"id": "ifuri-fleet", "name": "IfURI Fleet", "mode": "subscription", "interval": "year", "net_minor": 199000, "currency": "PLN"}
+      ],
+      "managed": "scaffold"
+    },
+    {
+      "channel_id": "pay-uripot-com",
+      "org": "uri-pot",
+      "repo": "pay-uripot-com",
+      "domain": "pay.uripot.com",
+      "parent_domain": "uripot.com",
+      "plesk_host": "plesk",
+      "brand": "UriPot",
+      "personauth_client_id": "pay-uripot-com",
+      "currency": "PLN",
+      "modes": ["subscription", "payment"],
+      "plans": [
+        {"id": "uripot-pro", "name": "UriPot Pro", "mode": "subscription", "interval": "month", "net_minor": 14900, "currency": "PLN"},
+        {"id": "uripot-team", "name": "UriPot Team", "mode": "subscription", "interval": "year", "net_minor": 149000, "currency": "PLN"}
+      ],
+      "managed": "scaffold"
+    },
+    {
+      "channel_id": "pay-detax-pl",
+      "org": "founder-pl",
+      "repo": "pay-detax-pl",
+      "domain": "pay.detax.pl",
+      "parent_domain": "detax.pl",
+      "plesk_host": "subactor",
+      "brand": "DeTax",
+      "personauth_client_id": "pay-detax-pl",
+      "currency": "PLN",
+      "modes": ["subscription", "payment"],
+      "plans": [
+        {"id": "detax-pro", "name": "DeTax Pro", "mode": "subscription", "interval": "month", "net_minor": 14900, "currency": "PLN"},
+        {"id": "detax-biuro", "name": "DeTax Biuro", "mode": "subscription", "interval": "year", "net_minor": 149000, "currency": "PLN"}
+      ],
+      "managed": "scaffold"
+    },
+    {
+      "channel_id": "pay-persony-pl",
+      "org": "uri-twin",
+      "repo": "pay-persony-pl",
+      "domain": "pay.persony.pl",
+      "parent_domain": "persony.pl",
+      "plesk_host": "subactor",
+      "brand": "Persony",
+      "personauth_client_id": "pay-persony-pl",
+      "currency": "PLN",
+      "modes": ["subscription", "payment"],
+      "plans": [
+        {"id": "persony-pro", "name": "Persony Pro", "mode": "subscription", "interval": "month", "net_minor": 14900, "currency": "PLN"},
+        {"id": "persony-org", "name": "Persony Org", "mode": "subscription", "interval": "year", "net_minor": 149000, "currency": "PLN"}
+      ],
+      "managed": "scaffold"
+    },
+    {
+      "channel_id": "pay-idcard-pl",
+      "org": "personauth",
+      "repo": "pay-idcard-pl",
+      "domain": "pay.idcard.pl",
+      "parent_domain": "idcard.pl",
+      "plesk_host": "subactor",
+      "brand": "IDCard",
+      "personauth_client_id": "pay-idcard-pl",
+      "currency": "PLN",
+      "modes": ["subscription", "payment"],
+      "plans": [
+        {"id": "idcard-pro", "name": "IDCard Pro", "mode": "subscription", "interval": "month", "net_minor": 12900, "currency": "PLN"},
+        {"id": "idcard-org", "name": "IDCard Org", "mode": "subscription", "interval": "year", "net_minor": 129000, "currency": "PLN"}
+      ],
+      "managed": "scaffold"
+    },
+    {
+      "channel_id": "pay-prototypowy-pl",
+      "org": "prototypowanie",
+      "repo": "pay-prototypowy-pl",
+      "domain": "pay.prototypowy.pl",
+      "parent_domain": "prototypowy.pl",
+      "plesk_host": "subactor",
+      "brand": "Prototypowy",
+      "personauth_client_id": "pay-prototypowy-pl",
+      "currency": "PLN",
+      "modes": ["payment", "subscription"],
+      "plans": [
+        {"id": "prototypowy-sprint", "name": "Prototypowy Sprint", "mode": "payment", "interval": "one_time", "net_minor": 290000, "currency": "PLN"},
+        {"id": "prototypowy-care", "name": "Prototypowy Care", "mode": "subscription", "interval": "month", "net_minor": 24900, "currency": "PLN"}
+      ],
+      "managed": "scaffold"
+    },
+    {
+      "channel_id": "pay-szybkawycena-pl",
+      "org": "prototypowanie",
+      "repo": "pay-szybkawycena-pl",
+      "domain": "pay.szybkawycena.pl",
+      "parent_domain": "szybkawycena.pl",
+      "plesk_host": "plesk",
+      "brand": "SzybkaWycena",
+      "personauth_client_id": "pay-szybkawycena-pl",
+      "currency": "PLN",
+      "modes": ["subscription", "payment"],
+      "plans": [
+        {"id": "wycena-pro", "name": "SzybkaWycena Pro", "mode": "subscription", "interval": "month", "net_minor": 14900, "currency": "PLN"},
+        {"id": "wycena-firma", "name": "SzybkaWycena Firma", "mode": "subscription", "interval": "year", "net_minor": 149000, "currency": "PLN"}
+      ],
+      "managed": "scaffold"
     }
   ]
 }
