@@ -98,6 +98,14 @@ SQL);
         foreach ($this->pdo->query('SELECT channel_id FROM offer_channels')->fetchAll() as $row) {
             $existingIds[(string)($row['channel_id'] ?? '')] = true;
         }
+        $existingPlans = [];
+        foreach ($this->pdo->query('SELECT channel_id, plan_id FROM offer_plans')->fetchAll() as $row) {
+            $existingPlans[(string)($row['channel_id'] ?? '') . '|' . (string)($row['plan_id'] ?? '')] = true;
+        }
+        $auditedPlans = [];
+        foreach ($this->pdo->query("SELECT DISTINCT channel_id, plan_id FROM offer_audit_log WHERE plan_id != ''")->fetchAll() as $row) {
+            $auditedPlans[(string)($row['channel_id'] ?? '') . '|' . (string)($row['plan_id'] ?? '')] = true;
+        }
         $now = gmdate('c');
         $this->pdo->beginTransaction();
         try {
@@ -115,32 +123,39 @@ VALUES
 SQL);
             foreach ($channels as $ch) {
                 $cid = trim((string)($ch['channel_id'] ?? ''));
-                if ($cid === '' || isset($existingIds[$cid])) {
+                if ($cid === '') {
                     continue;
                 }
-                $domain = trim((string)($ch['domain'] ?? ''));
-                $saasUrl = trim((string)($ch['saas_catalog_url'] ?? ''));
-                if ($saasUrl === '' && $domain !== '') {
-                    $saasUrl = $cid === 'pay-onitok-com'
-                        ? 'https://user.onitok.com/api.php?op=catalog'
-                        : ('https://' . $domain . '/api.php?op=catalog');
+                if (!isset($existingIds[$cid])) {
+                    $domain = trim((string)($ch['domain'] ?? ''));
+                    $saasUrl = trim((string)($ch['saas_catalog_url'] ?? ''));
+                    if ($saasUrl === '' && $domain !== '') {
+                        $saasUrl = $cid === 'pay-onitok-com'
+                            ? 'https://user.onitok.com/api.php?op=catalog'
+                            : ('https://' . $domain . '/api.php?op=catalog');
+                    }
+                    $insCh->execute([
+                        ':cid' => $cid,
+                        ':org' => (string)($ch['org'] ?? ''),
+                        ':repo' => (string)($ch['repo'] ?? ''),
+                        ':domain' => $domain,
+                        ':parent' => (string)($ch['parent_domain'] ?? ''),
+                        ':brand' => (string)($ch['brand'] ?? $cid),
+                        ':curr' => strtoupper((string)($ch['currency'] ?? 'PLN')),
+                        ':modes' => json_encode(array_values((array)($ch['modes'] ?? ['payment'])), JSON_UNESCAPED_SLASHES),
+                        ':saas' => $saasUrl,
+                        ':managed' => (string)($ch['managed'] ?? 'scaffold'),
+                        ':now' => $now,
+                    ]);
+                    $existingIds[$cid] = true;
                 }
-                $insCh->execute([
-                    ':cid' => $cid,
-                    ':org' => (string)($ch['org'] ?? ''),
-                    ':repo' => (string)($ch['repo'] ?? ''),
-                    ':domain' => $domain,
-                    ':parent' => (string)($ch['parent_domain'] ?? ''),
-                    ':brand' => (string)($ch['brand'] ?? $cid),
-                    ':curr' => strtoupper((string)($ch['currency'] ?? 'PLN')),
-                    ':modes' => json_encode(array_values((array)($ch['modes'] ?? ['payment'])), JSON_UNESCAPED_SLASHES),
-                    ':saas' => $saasUrl,
-                    ':managed' => (string)($ch['managed'] ?? 'scaffold'),
-                    ':now' => $now,
-                ]);
                 foreach ((array)($ch['plans'] ?? []) as $p) {
                     $pid = trim((string)($p['id'] ?? ''));
                     if ($pid === '') {
+                        continue;
+                    }
+                    $key = $cid . '|' . $pid;
+                    if (isset($existingPlans[$key]) || isset($auditedPlans[$key])) {
                         continue;
                     }
                     $insPlan->execute([
@@ -156,6 +171,7 @@ SQL);
                         ':feat' => !empty($p['featured']) ? 1 : 0,
                         ':now' => $now,
                     ]);
+                    $existingPlans[$key] = true;
                 }
             }
             $this->pdo->commit();

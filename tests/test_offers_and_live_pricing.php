@@ -148,6 +148,10 @@ try {
     assertOffer(httpCallOffer("http://127.0.0.1:{$publicPort}/api.php?op=offers/channel&channel=pay-personauth-com", 'GET', null, [], $chRaw) === 200, 'public offers/channel returns 200');
     assertOffer(str_contains($chRaw, '"net_minor":9900'), 'public offers/channel serves overridden price');
     assertOffer(httpCallOffer("http://127.0.0.1:{$publicPort}/client/payment-form.js") === 200, 'central /client/payment-form.js served with 200');
+    $lpJs = '';
+    assertOffer(httpCallOffer("http://127.0.0.1:{$publicPort}/client/live-prices.js", 'GET', null, [], $lpJs) === 200 && str_contains($lpJs, 'PrototypowanieLivePrices'), 'central /client/live-prices.js served with 200');
+    $emptyCentral = array_values(array_filter($listJson['channels'] ?? [], static fn(array $c): bool => empty($c['plans'])));
+    assertOffer($emptyCentral === [], 'all 65 central channels have non-empty plans');
 
     // Security gates on admin/offers/*
     assertOffer(httpCallOffer("http://127.0.0.1:{$unauthPort}/api.php?op=admin/offers/list") === 401, 'unauth admin/offers/list -> 401');
@@ -197,6 +201,9 @@ try {
     $driftRaw = '';
     assertOffer(httpCallOffer("http://127.0.0.1:{$adminPort}/api.php?op=admin/offers/sync-from-saas", 'POST', json_encode(['channel_id' => 'pay-new-wave-test', 'apply' => false]), $hdrs, $driftRaw) === 200, 'sync-from-saas returns 200');
     assertOffer(httpCallOffer("http://127.0.0.1:{$adminPort}/api.php?op=admin/offers/delete", 'POST', json_encode(['channel_id' => 'pay-new-wave-test', 'plan_id' => 'basic']), $hdrs) === 200, 'admin/offers/delete returns 200');
+    $offers->ensureSeeded($extraSeed);
+    $nwAfter = $offers->getChannel('pay-new-wave-test');
+    assertOffer($nwAfter !== null && $nwAfter['plans'] === [], 'ensureSeeded does not re-activate admin-deactivated plans');
 
     echo "PASS prototypowanie/api-prototypowanie-pl OfferRegistryStore, public offers API, thin client & admin pricing tests\n";
 } finally {
