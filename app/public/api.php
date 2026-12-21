@@ -13,10 +13,12 @@ require_once $libDir . '/RouterCrypto.php';
 require_once $libDir . '/RouterCheckout.php';
 require_once $libDir . '/CompanyCacheStore.php';
 require_once $libDir . '/CompanyLookupRouter.php';
+require_once $libDir . '/OfferRegistryStore.php';
 
 use Prototypowanie\PayRouter\CompanyCacheStore;
 use Prototypowanie\PayRouter\CompanyLookupRouter;
 use Prototypowanie\PayRouter\GeoRouter;
+use Prototypowanie\PayRouter\OfferRegistryStore;
 use Prototypowanie\PayRouter\RouterCheckout;
 use Prototypowanie\PayRouter\RouterConfig;
 use Prototypowanie\PayRouter\RouterCrypto;
@@ -73,6 +75,9 @@ try {
                 '/api.php?op=route' => ['post' => ['summary' => 'Resolve geo-location entity, VAT, and PSP order']],
                 '/api.php?op=company/providers' => ['get' => ['summary' => 'Inspect NIP/VAT-UE source quotas and circuit-breaker health']],
                 '/api.php?op=company/lookup' => ['post' => ['summary' => 'Cached multi-source NIP / VAT-UE lookup (HMAC)']],
+                '/api.php?op=offers/list' => ['get' => ['summary' => 'Central registry of all channel offers and prices']],
+                '/api.php?op=offers/channel' => ['get' => ['summary' => 'Single channel offers and prices for live channels and thin client']],
+                '/client/payment-form.js' => ['get' => ['summary' => 'Central browser thin payment & NIP autocomplete client']],
                 '/api.php?op=intents/create' => ['post' => ['summary' => 'Create routed payment or subscription intent with checkout_url (HMAC)']],
                 '/api.php?op=intents/status' => ['get' => ['summary' => 'Fetch routed intent status (HMAC)']],
                 '/checkout.php' => ['get' => ['summary' => 'Hosted fallback / proforma / sandbox checkout page for a routed intent']],
@@ -110,6 +115,33 @@ try {
             'providers' => CompanyLookupRouter::providerStatuses($cfg, $companyCache),
             'cache_stats' => $companyCache->cacheStats(time()),
         ]);
+    }
+
+    if ($op === 'offers/list' && $method === 'GET') {
+        header('Access-Control-Allow-Origin: *');
+        $offers = new OfferRegistryStore((string)$cfg['offers_db_path'], RouterConfig::registry($cfg));
+        $chFilter = trim((string)($_GET['channel'] ?? ''));
+        $items = $offers->listChannels($chFilter !== '' ? $chFilter : null, false);
+        $sendJson(200, [
+            'ok' => true,
+            'schema' => 'prototypowanie.offer-registry/v1',
+            'channels_count' => count($items),
+            'channels' => $items,
+        ]);
+    }
+
+    if ($op === 'offers/channel' && $method === 'GET') {
+        header('Access-Control-Allow-Origin: *');
+        $cid = trim((string)($_GET['channel'] ?? ''));
+        if ($cid === '') {
+            $sendJson(422, ['ok' => false, 'error' => 'Wymagany parametr channel.']);
+        }
+        $offers = new OfferRegistryStore((string)$cfg['offers_db_path'], RouterConfig::registry($cfg));
+        $ch = $offers->getChannel($cid, false);
+        if ($ch === null) {
+            $sendJson(404, ['ok' => false, 'error' => 'Nie znaleziono kanału ofertowego.']);
+        }
+        $sendJson(200, ['ok' => true, 'channel' => $ch]);
     }
 
     if ($op === 'company/lookup') {

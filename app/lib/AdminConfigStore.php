@@ -132,9 +132,14 @@ final class AdminConfigStore
         return $out;
     }
 
-    public static function publicState(array $cfg, RouterStore $store, ?LogisticsStore $logistics = null): array
-    {
+    public static function publicState(
+        array $cfg,
+        RouterStore $store,
+        ?LogisticsStore $logistics = null,
+        ?OfferRegistryStore $offers = null
+    ): array {
         $logStore = $logistics ?? new LogisticsStore((string)$cfg['db_path']);
+        $offersStore = $offers ?? new OfferRegistryStore((string)$cfg['offers_db_path'], RouterConfig::registry($cfg));
         $providersOut = self::buildMaskedSection(
             self::PROVIDER_SCHEMA,
             (array)($cfg['providers'] ?? []),
@@ -190,6 +195,8 @@ final class AdminConfigStore
             'intents' => $store->listRecentIntents(50),
             'shipments' => $logStore->listShipments(50),
             'marketplace_orders' => $logStore->listMarketplaceOrders(50),
+            'offers_channels' => $offersStore->listChannels(null, true),
+            'offers_audit' => $offersStore->auditLog(30),
         ];
     }
 
