@@ -23,6 +23,7 @@ import subprocess
 import sys
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
@@ -130,6 +131,33 @@ def _ensure_top_level_domain(
     return {"domain": norm, "action": "created", "id": (created or {}).get("id")}
 
 
+def _ensure_dns_a_record(
+    client: PleskClient,
+    parent_domain: str,
+    subdomain_fqdn: str,
+    expected_ip: str,
+) -> str:
+    parent = validate_domain(parent_domain)
+    fqdn = validate_domain(subdomain_fqdn)
+    suffix = "." + parent
+    rel = fqdn[:-len(suffix)] if fqdn.endswith(suffix) else fqdn
+    _, dns_records = client.request_json("GET", f"/dns/records?domain={urllib.parse.quote(parent, safe='')}")
+    fqdn_dot = fqdn + "."
+    for rec in (dns_records if isinstance(dns_records, list) else []):
+        if (
+            str(rec.get("type", "")).upper() == "A"
+            and str(rec.get("host", "")).lower() in (fqdn, fqdn_dot, rel)
+            and str(rec.get("value", "")).strip() == expected_ip
+        ):
+            return "unchanged"
+    client.request_json(
+        "POST",
+        f"/dns/records?domain={urllib.parse.quote(parent, safe='')}",
+        {"type": "A", "host": rel, "value": expected_ip, "ttl": 300},
+    )
+    return "created"
+
+
 def _ensure_subdomain_idempotent(
     client: PleskClient,
     *,
@@ -150,17 +178,43 @@ def _ensure_subdomain_idempotent(
             apply=apply,
         )
     except PleskPanelError as exc:
-        if apply and exc.code == "PLS-HTTP-409":
-            return ensure_subdomain(
+        if not (apply and exc.code == "PLS-HTTP-409"):
+            raise
+        msg = str(exc)
+        if "resolves to another server" in msg or "1007" in msg:
+            _ensure_dns_a_record(client, parent_domain, subdomain, expected_ip)
+            _sync_cloudflaredns(
                 client,
-                subdomain=subdomain,
+                zone_domain=parent_domain,
+                target_domain=subdomain,
                 parent_domain=parent_domain,
                 docroot=docroot,
-                origin_ip=expected_ip,
-                ensure_dns=True,
-                apply=True,
+                expected_ip=expected_ip,
+                readd_mode="dns_only",
             )
-        raise
+            time.sleep(5.0)
+            try:
+                return ensure_subdomain(
+                    client,
+                    subdomain=subdomain,
+                    parent_domain=parent_domain,
+                    docroot=docroot,
+                    origin_ip=expected_ip,
+                    ensure_dns=True,
+                    apply=True,
+                )
+            except PleskPanelError as exc2:
+                if exc2.code != "PLS-HTTP-409":
+                    raise
+        return ensure_subdomain(
+            client,
+            subdomain=subdomain,
+            parent_domain=parent_domain,
+            docroot=docroot,
+            origin_ip=expected_ip,
+            ensure_dns=True,
+            apply=True,
+        )
 
 
 def _sync_cloudflaredns(
@@ -171,6 +225,7 @@ def _sync_cloudflaredns(
     parent_domain: Optional[str],
     docroot: str,
     expected_ip: str,
+    readd_mode: str = "subdomain",
 ) -> Dict[str, Any]:
     opener = client.open_panel_opener()
     csrf = _extract_cf_csrf(opener, client.base_url)
@@ -191,14 +246,17 @@ def _sync_cloudflaredns(
         _cf_api_request(opener, client.base_url, csrf, "POST", "/api/domain/import", {"domainNameList": [zone_domain]})
         actions.append("import")
         if parent_domain:
-            _ensure_subdomain_idempotent(
-                client,
-                subdomain=target_domain,
-                parent_domain=parent_domain,
-                docroot=docroot,
-                expected_ip=expected_ip,
-                apply=True,
-            )
+            if readd_mode == "dns_only":
+                _ensure_dns_a_record(client, parent_domain, target_domain, expected_ip)
+            else:
+                _ensure_subdomain_idempotent(
+                    client,
+                    subdomain=target_domain,
+                    parent_domain=parent_domain,
+                    docroot=docroot,
+                    expected_ip=expected_ip,
+                    apply=True,
+                )
             actions.append("readd_subdomain_a")
         _cf_api_request(opener, client.base_url, csrf, "PUT", "/api/domain/autosync/enable", {"domainNameList": [zone_domain]})
         actions.append("autosync_enable")
@@ -240,8 +298,26 @@ def _tls_needs_issue(tls_info: Optional[Dict[str, Any]], tls_err: Optional[str],
     return False
 
 
+def fast_check_target(
+    domain: str,
+    expected_ip: str,
+    min_days: int,
+) -> Tuple[bool, List[str], Optional[Dict[str, Any]], Optional[str]]:
+    """Verify public DNS A and TLS locally without touching Plesk API."""
+    fqdn = validate_domain(domain)
+    public_a = query_dns_a(fqdn, nameserver="1.1.1.1")
+    tls_info: Optional[Dict[str, Any]] = None
+    tls_err: Optional[str] = None
+    try:
+        tls_info = probe_tls(fqdn)
+    except OSError as exc:
+        tls_err = str(exc)
+    healthy = (expected_ip in public_a) and (not _tls_needs_issue(tls_info, tls_err, min_days))
+    return healthy, public_a, tls_info, tls_err
+
+
 def ensure_single_target(
-    client: PleskClient,
+    client: Optional[PleskClient],
     *,
     domain: str,
     parent: Optional[str],
@@ -249,11 +325,34 @@ def ensure_single_target(
     expected_ip: str,
     min_days: int,
     apply: bool,
+    force_plesk: bool = False,
 ) -> Dict[str, Any]:
     fqdn = validate_domain(domain)
     parent_dom = validate_domain(parent) if parent else None
     rel_docroot = validate_relative_docroot(docroot or (fqdn if parent_dom else "httpdocs"))
     zone_dom = parent_dom or fqdn
+
+    fast_ok, public_a, tls_before, tls_err = fast_check_target(fqdn, expected_ip, min_days)
+    if not force_plesk and fast_ok:
+        return redact_plesk_output(
+            {
+                "ok": True,
+                "healthy": True,
+                "applied": False,
+                "fast_path": True,
+                "plesk_api_called": False,
+                "domain": fqdn,
+                "parent": parent_dom,
+                "expected_ip": expected_ip,
+                "public_a": public_a,
+                "cloudflaredns": None,
+                "letsencrypt": None,
+                "tls": tls_before,
+            }
+        )
+
+    if client is None:
+        raise PleskPanelError("PleskClient is required when DNS or TLS needs repair or force_plesk is set.", code="PLS-CLIENT-MISSING")
 
     top_res = _ensure_top_level_domain(client, zone_dom, expected_ip, apply=apply)
     sub_res: Optional[Dict[str, Any]] = None
@@ -267,7 +366,6 @@ def ensure_single_target(
             apply=apply,
         )
 
-    public_a = query_dns_a(fqdn, nameserver="1.1.1.1")
     cf_res: Optional[Dict[str, Any]] = None
     if expected_ip not in public_a:
         if apply:
@@ -283,20 +381,13 @@ def ensure_single_target(
         else:
             cf_res = {"zone_domain": zone_dom, "action": "would_sync_cloudflaredns", "public_a": public_a}
 
-    tls_before: Optional[Dict[str, Any]] = None
-    tls_err: Optional[str] = None
-    try:
-        tls_before = probe_tls(fqdn)
-    except OSError as exc:
-        tls_err = str(exc)
-
     tls_after = tls_before
     le_res: Optional[Dict[str, Any]] = None
     needs_le = _tls_needs_issue(tls_before, tls_err, min_days)
     if needs_le:
         if apply:
             le_res = issue_letsencrypt(client, domain=fqdn, origin_ip=expected_ip, apply=True)
-            for attempt in range(5):
+            for _attempt in range(5):
                 time.sleep(3.0)
                 try:
                     tls_after = probe_tls(fqdn)
@@ -309,12 +400,14 @@ def ensure_single_target(
         else:
             le_res = {"action": "would_issue_letsencrypt", "reason": tls_err or "missing_or_expiring"}
 
-    healthy = not _tls_needs_issue(tls_after, tls_err, min_days)
+    healthy = (expected_ip in public_a) and (not _tls_needs_issue(tls_after, tls_err, min_days))
     return redact_plesk_output(
         {
             "ok": healthy or (not apply),
             "healthy": healthy,
             "applied": apply,
+            "fast_path": False,
+            "plesk_api_called": True,
             "domain": fqdn,
             "parent": parent_dom,
             "expected_ip": expected_ip,
@@ -326,6 +419,62 @@ def ensure_single_target(
             "tls": tls_after if tls_after is not None else {"host": fqdn, "error": tls_err},
         }
     )
+
+
+def ensure_batch_targets(
+    client: PleskClient,
+    targets: List[Dict[str, Any]],
+    *,
+    expected_ip: str,
+    min_days: int,
+    apply: bool,
+    force_plesk: bool = False,
+    retry_delay: float = 3.0,
+) -> Tuple[bool, List[Dict[str, Any]]]:
+    """Process batch targets with per-target error isolation and 429/transient retry."""
+    results: List[Dict[str, Any]] = []
+    ok = True
+    for tgt in targets:
+        last_exc: Optional[Exception] = None
+        res: Optional[Dict[str, Any]] = None
+        for attempt in range(2):
+            try:
+                res = ensure_single_target(
+                    client,
+                    domain=tgt["domain"],
+                    parent=tgt.get("parent"),
+                    docroot=tgt.get("docroot"),
+                    expected_ip=expected_ip,
+                    min_days=min_days,
+                    apply=apply,
+                    force_plesk=force_plesk,
+                )
+                last_exc = None
+                break
+            except Exception as exc:  # noqa: BLE001
+                last_exc = exc
+                is_transient = isinstance(exc, (OSError, TimeoutError)) or (
+                    isinstance(exc, PleskPanelError) and exc.code in ("PLS-HTTP-429", "PLS-HTTP-502", "PLS-HTTP-503")
+                )
+                if attempt == 0 and is_transient:
+                    time.sleep(retry_delay)
+                    continue
+                break
+        if res is None:
+            res = redact_plesk_output(
+                {
+                    "ok": False,
+                    "healthy": False,
+                    "applied": apply,
+                    "domain": tgt.get("domain"),
+                    "error": str(last_exc),
+                    "error_code": getattr(last_exc, "code", None),
+                }
+            )
+        results.append(res)
+        if not res.get("ok"):
+            ok = False
+    return ok, results
 
 
 def _run_registry_mode(args: argparse.Namespace) -> int:
@@ -371,6 +520,39 @@ def _run_registry_mode(args: argparse.Namespace) -> int:
         if not targets:
             continue
         preset = HOST_PRESETS[phost]
+        expected_ip = preset["expected_ip"]
+
+        needs_plesk: List[Dict[str, Any]] = []
+        if args.force_plesk:
+            needs_plesk = list(targets)
+        else:
+            for tgt in targets:
+                fast_ok, public_a, tls_info, _tls_err = fast_check_target(
+                    tgt["domain"], expected_ip, args.min_days
+                )
+                if fast_ok:
+                    all_results.append(
+                        redact_plesk_output(
+                            {
+                                "ok": True,
+                                "healthy": True,
+                                "applied": False,
+                                "fast_path": True,
+                                "plesk_api_called": False,
+                                "domain": tgt["domain"],
+                                "parent": tgt.get("parent"),
+                                "expected_ip": expected_ip,
+                                "public_a": public_a,
+                                "tls": tls_info,
+                            }
+                        )
+                    )
+                else:
+                    needs_plesk.append(tgt)
+
+        if not needs_plesk:
+            continue
+
         cmd = [
             lockerless_bin,
             "exec",
@@ -393,10 +575,12 @@ def _run_registry_mode(args: argparse.Namespace) -> int:
         ]
         if args.apply:
             cmd.append("--apply")
+        if args.force_plesk:
+            cmd.append("--force-plesk")
 
         proc = subprocess.run(
             cmd,
-            input=json.dumps(targets),
+            input=json.dumps(needs_plesk),
             text=True,
             capture_output=True,
             timeout=600,
@@ -422,6 +606,7 @@ def _run_registry_mode(args: argparse.Namespace) -> int:
         "applied": bool(args.apply),
         "checked_count": len(all_results),
         "healthy_count": sum(1 for r in all_results if r.get("healthy") is True),
+        "fast_path_count": sum(1 for r in all_results if r.get("fast_path") is True),
         "skipped": skipped,
         "results": all_results,
     }
@@ -438,6 +623,7 @@ def main() -> int:
     parser.add_argument("--expected-ip", help="Override expected IPv4 address")
     parser.add_argument("--min-days", type=int, default=21, help="Re-issue cert if remaining days < min-days")
     parser.add_argument("--apply", action="store_true", help="Apply missing domain, DNS sync, and Let's Encrypt cert")
+    parser.add_argument("--force-plesk", action="store_true", help="Bypass fast-path and query Plesk API even when DNS+TLS are healthy")
     parser.add_argument("--registry", help="Audit/heal all managed channels in channels.registry.json via Lockerless")
     parser.add_argument("--batch-stdin", action="store_true", help="Read JSON array of {domain,parent,docroot} from stdin")
     args = parser.parse_args()
@@ -447,31 +633,25 @@ def main() -> int:
 
     preset = HOST_PRESETS[args.plesk_host]
     expected_ip = args.expected_ip or preset["expected_ip"]
-    client = PleskClient(preset["plesk_domain"])
 
     if args.batch_stdin:
+        client = PleskClient(preset["plesk_domain"])
         targets = json.loads(sys.stdin.read() or "[]")
-        results = []
-        ok = True
-        for tgt in targets:
-            res = ensure_single_target(
-                client,
-                domain=tgt["domain"],
-                parent=tgt.get("parent"),
-                docroot=tgt.get("docroot"),
-                expected_ip=expected_ip,
-                min_days=args.min_days,
-                apply=bool(args.apply),
-            )
-            results.append(res)
-            if not res.get("ok"):
-                ok = False
+        ok, results = ensure_batch_targets(
+            client,
+            targets,
+            expected_ip=expected_ip,
+            min_days=args.min_days,
+            apply=bool(args.apply),
+            force_plesk=bool(args.force_plesk),
+        )
         print(json.dumps({"ok": ok, "plesk_host": args.plesk_host, "results": results}, indent=2, ensure_ascii=False))
         return 0 if ok else 1
 
     if not args.domain:
         parser.error("Provide --domain, --registry, or --batch-stdin.")
 
+    client = PleskClient(preset["plesk_domain"])
     res = ensure_single_target(
         client,
         domain=args.domain,
@@ -480,6 +660,7 @@ def main() -> int:
         expected_ip=expected_ip,
         min_days=args.min_days,
         apply=bool(args.apply),
+        force_plesk=bool(args.force_plesk),
     )
     print(json.dumps(res, indent=2, ensure_ascii=False))
     return 0 if res.get("ok") else 1

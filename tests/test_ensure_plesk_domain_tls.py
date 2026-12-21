@@ -105,8 +105,25 @@ class EnsurePleskDomainTlsTests(unittest.TestCase):
     ) -> None:
         client = mock.MagicMock()
 
-        # Healthy cert -> skips issue_letsencrypt
+        # Healthy DNS + TLS with force_plesk=False -> fast-path skips Plesk API completely
         mock_probe.return_value = {"host": "pay.example.com", "covers_host": True, "days_remaining": 60}
+        fast = healer.ensure_single_target(
+            client,
+            domain="pay.example.com",
+            parent="example.com",
+            docroot="pay.example.com",
+            expected_ip="217.160.250.222",
+            min_days=21,
+            apply=True,
+            force_plesk=False,
+        )
+        self.assertTrue(fast["healthy"])
+        self.assertTrue(fast["fast_path"])
+        self.assertFalse(fast["plesk_api_called"])
+        client.get_domain.assert_not_called()
+        mock_le.assert_not_called()
+
+        # Healthy cert with force_plesk=True -> audits Plesk API but skips issue_letsencrypt
         healthy = healer.ensure_single_target(
             client,
             domain="pay.example.com",
@@ -115,8 +132,11 @@ class EnsurePleskDomainTlsTests(unittest.TestCase):
             expected_ip="217.160.250.222",
             min_days=21,
             apply=True,
+            force_plesk=True,
         )
         self.assertTrue(healthy["healthy"])
+        self.assertFalse(healthy["fast_path"])
+        self.assertTrue(healthy["plesk_api_called"])
         mock_le.assert_not_called()
 
         # Failing TLS probe -> issues Let's Encrypt and re-probes until valid
@@ -136,6 +156,64 @@ class EnsurePleskDomainTlsTests(unittest.TestCase):
         self.assertTrue(healed["healthy"])
         self.assertEqual(healed["tls"]["days_remaining"], 89)
         mock_le.assert_called_once()
+
+    @mock.patch.object(healer.time, "sleep")
+    @mock.patch.object(healer, "ensure_single_target")
+    def test_batch_isolates_errors_and_retries_429(
+        self,
+        mock_single: mock.Mock,
+        mock_sleep: mock.Mock,
+    ) -> None:
+        client = mock.MagicMock()
+        mock_single.side_effect = [
+            PleskPanelError("rate limit", code="PLS-HTTP-429"),
+            {"ok": True, "healthy": True, "domain": "a.example.com"},
+            RuntimeError("unexpected failure"),
+        ]
+        ok, results = healer.ensure_batch_targets(
+            client,
+            [{"domain": "a.example.com"}, {"domain": "b.example.com"}],
+            expected_ip="217.160.250.222",
+            min_days=21,
+            apply=True,
+            retry_delay=0.01,
+        )
+        self.assertFalse(ok)
+        self.assertEqual(len(results), 2)
+        self.assertTrue(results[0]["ok"])
+        self.assertFalse(results[1]["ok"])
+        self.assertEqual(results[1]["domain"], "b.example.com")
+        mock_sleep.assert_called_once()
+
+    @mock.patch.object(healer.time, "sleep")
+    @mock.patch.object(healer, "_sync_cloudflaredns", return_value={"dns_synced": True})
+    @mock.patch.object(healer, "_ensure_dns_a_record", return_value="created")
+    @mock.patch.object(healer, "ensure_subdomain")
+    def test_subdomain_1007_resolves_to_another_server_precreates_dns(
+        self,
+        mock_ensure: mock.Mock,
+        mock_dns_rec: mock.Mock,
+        mock_cf_sync: mock.Mock,
+        _mock_sleep: mock.Mock,
+    ) -> None:
+        client = mock.MagicMock()
+        mock_ensure.side_effect = [
+            PleskPanelError("Incorrect name pay.nonflow.com. Cannot use the domain name because it resolves to another server. code 1007", code="PLS-HTTP-409"),
+            {"ok": True, "action": "created"},
+        ]
+        res = healer._ensure_subdomain_idempotent(
+            client,
+            subdomain="pay.nonflow.com",
+            parent_domain="nonflow.com",
+            docroot="pay.nonflow.com",
+            expected_ip="87.106.87.183",
+            apply=True,
+        )
+        self.assertTrue(res["ok"])
+        mock_dns_rec.assert_called_once_with(client, "nonflow.com", "pay.nonflow.com", "87.106.87.183")
+        mock_cf_sync.assert_called_once()
+        self.assertEqual(mock_cf_sync.call_args.kwargs["readd_mode"], "dns_only")
+        self.assertEqual(mock_ensure.call_count, 2)
 
 
 if __name__ == "__main__":

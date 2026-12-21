@@ -102,7 +102,11 @@ try {
 
     if ($op === 'company/providers' && $method === 'GET') {
         $companyCache = new CompanyCacheStore((string)$cfg['company_db_path']);
-        $sendJson(200, ['ok' => true, 'providers' => CompanyLookupRouter::providerStatuses($cfg, $companyCache)]);
+        $sendJson(200, [
+            'ok' => true,
+            'providers' => CompanyLookupRouter::providerStatuses($cfg, $companyCache),
+            'cache_stats' => $companyCache->cacheStats(time()),
+        ]);
     }
 
     if ($op === 'company/lookup') {

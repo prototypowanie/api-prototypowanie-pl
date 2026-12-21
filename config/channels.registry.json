@@ -436,6 +436,57 @@
         {"id": "mask-enterprise", "name": "MaskService Enterprise", "mode": "subscription", "interval": "year", "net_minor": 299000, "currency": "PLN"}
       ],
       "managed": "scaffold"
+    },
+    {
+      "channel_id": "pay-exef-pl",
+      "org": "exef-pl",
+      "repo": "pay-exef-pl",
+      "domain": "pay.exef.pl",
+      "parent_domain": "exef.pl",
+      "plesk_host": "subactor",
+      "brand": "Exef",
+      "personauth_client_id": "pay-exef-pl",
+      "currency": "PLN",
+      "modes": ["subscription", "payment"],
+      "plans": [
+        {"id": "exef-pro", "name": "Exef Pro", "mode": "subscription", "interval": "month", "net_minor": 14900, "currency": "PLN"},
+        {"id": "exef-org", "name": "Exef Org", "mode": "subscription", "interval": "year", "net_minor": 149000, "currency": "PLN"}
+      ],
+      "managed": "scaffold"
+    },
+    {
+      "channel_id": "pay-urirun-com",
+      "org": "urirun-connectors",
+      "repo": "pay-urirun-com",
+      "domain": "pay.urirun.com",
+      "parent_domain": "urirun.com",
+      "plesk_host": "subactor",
+      "brand": "UriRun",
+      "personauth_client_id": "pay-urirun-com",
+      "currency": "PLN",
+      "modes": ["subscription", "payment"],
+      "plans": [
+        {"id": "urirun-pro", "name": "UriRun Pro", "mode": "subscription", "interval": "month", "net_minor": 19900, "currency": "PLN"},
+        {"id": "urirun-fleet", "name": "UriRun Fleet", "mode": "subscription", "interval": "year", "net_minor": 199000, "currency": "PLN"}
+      ],
+      "managed": "scaffold"
+    },
+    {
+      "channel_id": "pay-nonflow-com",
+      "org": "anonflow-com",
+      "repo": "pay-nonflow-com",
+      "domain": "pay.nonflow.com",
+      "parent_domain": "nonflow.com",
+      "plesk_host": "subactor",
+      "brand": "NonFlow",
+      "personauth_client_id": "pay-nonflow-com",
+      "currency": "PLN",
+      "modes": ["subscription", "payment"],
+      "plans": [
+        {"id": "nonflow-pro", "name": "NonFlow Pro", "mode": "subscription", "interval": "month", "net_minor": 12900, "currency": "PLN"},
+        {"id": "nonflow-team", "name": "NonFlow Team", "mode": "subscription", "interval": "year", "net_minor": 129000, "currency": "PLN"}
+      ],
+      "managed": "scaffold"
     }
   ]
 }

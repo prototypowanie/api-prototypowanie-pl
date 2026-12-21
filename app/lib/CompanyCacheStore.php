@@ -297,4 +297,30 @@ SQL);
         }
         return $out;
     }
+
+    public function cacheStats(int $now): array
+    {
+        $stmt = $this->pdo->prepare(<<<SQL
+SELECT
+    COUNT(*) AS entries_total,
+    COALESCE(SUM(CASE WHEN is_negative = 0 THEN 1 ELSE 0 END), 0) AS positive_entries,
+    COALESCE(SUM(CASE WHEN is_negative = 1 THEN 1 ELSE 0 END), 0) AS negative_entries,
+    COALESCE(SUM(CASE WHEN expires_at >= :now THEN 1 ELSE 0 END), 0) AS fresh_entries,
+    COALESCE(SUM(CASE WHEN expires_at < :now AND stale_until >= :now THEN 1 ELSE 0 END), 0) AS stale_entries,
+    COALESCE(SUM(hit_count), 0) AS total_cache_hits,
+    MAX(updated_at) AS last_lookup_at
+FROM company_cache
+SQL);
+        $stmt->execute([':now' => $now]);
+        $row = $stmt->fetch() ?: [];
+        return [
+            'entries_total' => (int)($row['entries_total'] ?? 0),
+            'positive_entries' => (int)($row['positive_entries'] ?? 0),
+            'negative_entries' => (int)($row['negative_entries'] ?? 0),
+            'fresh_entries' => (int)($row['fresh_entries'] ?? 0),
+            'stale_entries' => (int)($row['stale_entries'] ?? 0),
+            'total_cache_hits' => (int)($row['total_cache_hits'] ?? 0),
+            'last_lookup_at' => $row['last_lookup_at'] !== null && $row['last_lookup_at'] !== '' ? (string)$row['last_lookup_at'] : null,
+        ];
+    }
 }

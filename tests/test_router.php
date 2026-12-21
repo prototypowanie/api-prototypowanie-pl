@@ -120,7 +120,7 @@ try {
 
         $chRaw = @file_get_contents("http://127.0.0.1:{$port}/api.php?op=channels");
         $chData = is_string($chRaw) ? json_decode($chRaw, true) : null;
-        assertRouter(is_array($chData) && count($chData['channels'] ?? []) >= 25, 'channels registry serves >= 25 channels');
+        assertRouter(is_array($chData) && count($chData['channels'] ?? []) >= 28, 'channels registry serves >= 28 channels');
 
         $body = json_encode([
             'external_order_id' => 'http_ord_002',
@@ -187,6 +187,14 @@ try {
         $c1 = CompanyLookupRouter::lookup('5260250274', 'PL', $cfg, $cache, false, $mfFetcher, $t0);
         $c2 = CompanyLookupRouter::lookup('PL 526-025-02-74', 'PL', $cfg, $cache, false, $mfFetcher, $t0 + 60);
         assertRouter($mfCalls === 1 && $c1['cache']['hit'] === false && $c2['cache']['hit'] === true, 'Central cache HIT avoids duplicate upstream fetch');
+        $cStats = $cache->cacheStats($t0 + 60);
+        assertRouter(
+            $cStats['entries_total'] >= 1
+            && $cStats['positive_entries'] >= 1
+            && $cStats['total_cache_hits'] >= 1
+            && is_string($cStats['last_lookup_at']),
+            'CompanyCacheStore::cacheStats tracks aggregate counts & hits without PII'
+        );
 
         // 4b. Daily quota reached -> routes to eu_vies without calling MF
         $qCfg = $cfg;
@@ -281,9 +289,23 @@ try {
         }
         assertRouter($negCaught === 2, 'Negative cache preserves 404 without repeated upstream error');
 
-        // 4f. HTTP /api.php?op=company/providers and signed /api.php?op=company/lookup validation + tamper rejection
+        // 4f. HTTP /api.php?op=company/providers (including cache_stats telemetry) and signed /api.php?op=company/lookup validation + tamper rejection
         $provHttp = json_decode((string)@file_get_contents("http://127.0.0.1:{$port}/api.php?op=company/providers"), true);
-        assertRouter(($provHttp['ok'] ?? false) === true && count($provHttp['providers'] ?? []) >= 5, 'HTTP company/providers ok');
+        $stats = $provHttp['cache_stats'] ?? null;
+        assertRouter(
+            ($provHttp['ok'] ?? false) === true
+            && count($provHttp['providers'] ?? []) >= 5
+            && is_array($stats)
+            && array_key_exists('entries_total', $stats)
+            && array_key_exists('positive_entries', $stats)
+            && array_key_exists('negative_entries', $stats)
+            && array_key_exists('fresh_entries', $stats)
+            && array_key_exists('stale_entries', $stats)
+            && array_key_exists('total_cache_hits', $stats)
+            && array_key_exists('last_lookup_at', $stats)
+            && !isset($stats['nip'], $stats['vat_id'], $stats['name'], $stats['address']),
+            'HTTP company/providers exposes aggregate cache_stats without taxpayer PII'
+        );
 
         $coBody = json_encode(['nip' => '1234567890', 'country' => 'PL']);
         $coTs = (string)time();
@@ -298,6 +320,41 @@ try {
         ]);
         @file_get_contents("http://127.0.0.1:{$port}/api.php?op=company/lookup", false, $coCtx);
         assertRouter(str_contains($http_response_header[0] ?? '', '422'), 'HTTP company/lookup validates PL NIP checksum (422)');
+
+        // 5. Offline PSP webhook & adapter contract tests (Stripe, Przelewy24, unconfigured live fallback)
+        $whSecret = 'whsec_test_123';
+        $whBody = '{"id":"evt_test_1","livemode":false}';
+        $whTs = (string)time();
+        $whSig = 't=' . $whTs . ',v1=' . RouterCrypto::sign($whTs, $whBody, $whSecret);
+        assertRouter(RouterCrypto::verifyStripeSignature($whBody, $whSig, $whSecret), 'Valid Stripe signature verifies');
+        assertRouter(!RouterCrypto::verifyStripeSignature($whBody . 'x', $whSig, $whSecret), 'Tampered Stripe body fails verification');
+        $oldTs = (string)(time() - 900);
+        $expiredSig = 't=' . $oldTs . ',v1=' . RouterCrypto::sign($oldTs, $whBody, $whSecret);
+        assertRouter(!RouterCrypto::verifyStripeSignature($whBody, $expiredSig, $whSecret), 'Expired Stripe signature fails verification');
+
+        $p24Crc = 'crc123';
+        $p24Payload = [
+            'merchantId' => 100,
+            'posId' => 100,
+            'sessionId' => 'sess_001',
+            'amount' => 19900,
+            'originAmount' => 19900,
+            'currency' => 'PLN',
+            'orderId' => 55501,
+            'methodId' => 25,
+            'statement' => 'p24-55501',
+        ];
+        $p24SignJson = json_encode($p24Payload + ['crc' => $p24Crc], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        $p24Payload['sign'] = hash('sha384', (string)$p24SignJson);
+        assertRouter(RouterCrypto::verifyP24Signature($p24Payload, $p24Crc), 'Valid Przelewy24 SHA-384 signature verifies');
+        $badP24 = $p24Payload;
+        $badP24['amount'] = 1;
+        assertRouter(!RouterCrypto::verifyP24Signature($badP24, $p24Crc), 'Tampered Przelewy24 payload fails verification');
+
+        $noLiveCfg = $cfg;
+        $noLiveCfg['providers'] = ['bank_transfer' => ['enabled' => true], 'sandbox' => ['enabled' => true]];
+        $noLiveRoute = GeoRouter::resolve('PL', 'payment', 'PLN', '', $noLiveCfg);
+        assertRouter($noLiveRoute['live_psp_available'] === false && $noLiveRoute['selected_provider'] === 'bank_transfer', 'Unconfigured live PSP falls back cleanly to bank_transfer');
     } finally {
         if ($pid > 0) {
             shell_exec("kill {$pid} 2>/dev/null || true");
