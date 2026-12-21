@@ -12,12 +12,43 @@
       "brand": "Onitok",
       "personauth_client_id": "pay-onitok-com",
       "currency": "PLN",
-      "modes": ["payment", "subscription"],
+      "modes": [
+        "payment",
+        "subscription"
+      ],
       "plans": [
-        {"id": "start", "name": "Onitok Start (VM / Docker)", "mode": "payment", "interval": "one_time", "net_minor": 490000, "currency": "PLN"},
-        {"id": "local-box", "name": "Onitok Local Box (Appliance)", "mode": "payment", "interval": "one_time", "net_minor": 890000, "currency": "PLN"},
-        {"id": "autonomous-pro", "name": "Onitok Autonomous Pro", "mode": "payment", "interval": "one_time", "net_minor": 1690000, "currency": "PLN"},
-        {"id": "start-support", "name": "Onitok Start — Wsparcie i aktualizacje", "mode": "subscription", "interval": "year", "net_minor": 240000, "currency": "PLN"}
+        {
+          "id": "start",
+          "name": "Onitok Start (VM / Docker)",
+          "mode": "payment",
+          "interval": "one_time",
+          "net_minor": 490000,
+          "currency": "PLN"
+        },
+        {
+          "id": "local-box",
+          "name": "Onitok Local Box (Appliance)",
+          "mode": "payment",
+          "interval": "one_time",
+          "net_minor": 890000,
+          "currency": "PLN"
+        },
+        {
+          "id": "autonomous-pro",
+          "name": "Onitok Autonomous Pro",
+          "mode": "payment",
+          "interval": "one_time",
+          "net_minor": 1690000,
+          "currency": "PLN"
+        },
+        {
+          "id": "start-support",
+          "name": "Onitok Start — Wsparcie i aktualizacje",
+          "mode": "subscription",
+          "interval": "year",
+          "net_minor": 240000,
+          "currency": "PLN"
+        }
       ],
       "managed": "existing-custom"
     },
@@ -31,11 +62,35 @@
       "brand": "Clonerd",
       "personauth_client_id": "user-clonerd-com",
       "currency": "PLN",
-      "modes": ["payment", "subscription"],
+      "modes": [
+        "payment",
+        "subscription"
+      ],
       "plans": [
-        {"id": "pro", "name": "Clonerd Pro Plan", "mode": "subscription", "interval": "month", "net_minor": 9900, "currency": "PLN"},
-        {"id": "max", "name": "Clonerd Max Plan", "mode": "subscription", "interval": "month", "net_minor": 19900, "currency": "PLN"},
-        {"id": "partner", "name": "Clonerd Partner Plan", "mode": "subscription", "interval": "month", "net_minor": 49900, "currency": "PLN"}
+        {
+          "id": "pro",
+          "name": "Clonerd Pro Plan",
+          "mode": "subscription",
+          "interval": "month",
+          "net_minor": 9900,
+          "currency": "PLN"
+        },
+        {
+          "id": "max",
+          "name": "Clonerd Max Plan",
+          "mode": "subscription",
+          "interval": "month",
+          "net_minor": 19900,
+          "currency": "PLN"
+        },
+        {
+          "id": "partner",
+          "name": "Clonerd Partner Plan",
+          "mode": "subscription",
+          "interval": "month",
+          "net_minor": 49900,
+          "currency": "PLN"
+        }
       ],
       "managed": "existing-protected"
     },
@@ -48,10 +103,27 @@
       "brand": "Lockerless",
       "personauth_client_id": "pay-lockerless-com",
       "currency": "PLN",
-      "modes": ["payment", "subscription"],
+      "modes": [
+        "payment",
+        "subscription"
+      ],
       "plans": [
-        {"id": "lockerless-key", "name": "Lockerless Key (Physical / USB)", "mode": "payment", "interval": "one_time", "net_minor": 9900, "currency": "PLN"},
-        {"id": "vault-team", "name": "Lockerless Vault Team", "mode": "subscription", "interval": "month", "net_minor": 14900, "currency": "PLN"}
+        {
+          "id": "lockerless-key",
+          "name": "Lockerless Key (Physical / USB)",
+          "mode": "payment",
+          "interval": "one_time",
+          "net_minor": 9900,
+          "currency": "PLN"
+        },
+        {
+          "id": "vault-team",
+          "name": "Lockerless Vault Team",
+          "mode": "subscription",
+          "interval": "month",
+          "net_minor": 14900,
+          "currency": "PLN"
+        }
       ],
       "managed": "scaffold"
     },
@@ -64,10 +136,27 @@
       "brand": "OQLLM",
       "personauth_client_id": "pay-oqllm-com",
       "currency": "PLN",
-      "modes": ["subscription", "payment"],
+      "modes": [
+        "subscription",
+        "payment"
+      ],
       "plans": [
-        {"id": "pro-tier", "name": "OQLLM Pro Tier (API & Quota)", "mode": "subscription", "interval": "month", "net_minor": 19900, "currency": "PLN"},
-        {"id": "enterprise-tier", "name": "OQLLM Enterprise Node Pack", "mode": "subscription", "interval": "month", "net_minor": 99000, "currency": "PLN"}
+        {
+          "id": "pro-tier",
+          "name": "OQLLM Pro Tier (API & Quota)",
+          "mode": "subscription",
+          "interval": "month",
+          "net_minor": 19900,
+          "currency": "PLN"
+        },
+        {
+          "id": "enterprise-tier",
+          "name": "OQLLM Enterprise Node Pack",
+          "mode": "subscription",
+          "interval": "month",
+          "net_minor": 99000,
+          "currency": "PLN"
+        }
       ],
       "managed": "scaffold"
     },
@@ -81,10 +170,27 @@
       "brand": "Subactor",
       "personauth_client_id": "pay-subactor-com",
       "currency": "EUR",
-      "modes": ["subscription", "payment"],
+      "modes": [
+        "subscription",
+        "payment"
+      ],
       "plans": [
-        {"id": "starter", "name": "Subactor Starter (po 30 dniach trial)", "mode": "subscription", "interval": "month", "net_minor": 4900, "currency": "EUR"},
-        {"id": "fleet-pro", "name": "Subactor Fleet Pro", "mode": "subscription", "interval": "month", "net_minor": 19900, "currency": "EUR"}
+        {
+          "id": "starter",
+          "name": "Subactor Starter (po 30 dniach trial)",
+          "mode": "subscription",
+          "interval": "month",
+          "net_minor": 4900,
+          "currency": "EUR"
+        },
+        {
+          "id": "fleet-pro",
+          "name": "Subactor Fleet Pro",
+          "mode": "subscription",
+          "interval": "month",
+          "net_minor": 19900,
+          "currency": "EUR"
+        }
       ],
       "managed": "scaffold"
     },
@@ -97,10 +203,27 @@
       "brand": "CoTermin",
       "personauth_client_id": "pay-cotermin-com",
       "currency": "PLN",
-      "modes": ["subscription", "payment"],
+      "modes": [
+        "subscription",
+        "payment"
+      ],
       "plans": [
-        {"id": "coterm-pro", "name": "CoTermin Pro (Subskrypcje i odnowienia)", "mode": "subscription", "interval": "month", "net_minor": 14900, "currency": "PLN"},
-        {"id": "coterm-org", "name": "CoTermin Org Alignment", "mode": "subscription", "interval": "year", "net_minor": 149000, "currency": "PLN"}
+        {
+          "id": "coterm-pro",
+          "name": "CoTermin Pro (Subskrypcje i odnowienia)",
+          "mode": "subscription",
+          "interval": "month",
+          "net_minor": 14900,
+          "currency": "PLN"
+        },
+        {
+          "id": "coterm-org",
+          "name": "CoTermin Org Alignment",
+          "mode": "subscription",
+          "interval": "year",
+          "net_minor": 149000,
+          "currency": "PLN"
+        }
       ],
       "managed": "scaffold"
     },
@@ -113,10 +236,27 @@
       "brand": "PersonAuth",
       "personauth_client_id": "pay-personauth-com",
       "currency": "PLN",
-      "modes": ["subscription", "payment"],
+      "modes": [
+        "subscription",
+        "payment"
+      ],
       "plans": [
-        {"id": "auth-org", "name": "PersonAuth Organization SSO", "mode": "subscription", "interval": "month", "net_minor": 19900, "currency": "PLN"},
-        {"id": "auth-idcard", "name": "PersonAuth IDCard Enterprise", "mode": "subscription", "interval": "year", "net_minor": 199000, "currency": "PLN"}
+        {
+          "id": "auth-org",
+          "name": "PersonAuth Organization SSO",
+          "mode": "subscription",
+          "interval": "month",
+          "net_minor": 19900,
+          "currency": "PLN"
+        },
+        {
+          "id": "auth-idcard",
+          "name": "PersonAuth IDCard Enterprise",
+          "mode": "subscription",
+          "interval": "year",
+          "net_minor": 199000,
+          "currency": "PLN"
+        }
       ],
       "managed": "scaffold"
     },
@@ -129,10 +269,61 @@
       "brand": "OqlOS",
       "personauth_client_id": "pay-oqlos-com",
       "currency": "PLN",
-      "modes": ["payment", "subscription"],
+      "modes": [
+        "payment",
+        "subscription"
+      ],
       "plans": [
-        {"id": "dsllm-lab", "name": "OqlOS / DSLLM Lab License", "mode": "payment", "interval": "one_time", "net_minor": 290000, "currency": "PLN"},
-        {"id": "dsllm-sub", "name": "OqlOS Cloud Scenario Support", "mode": "subscription", "interval": "month", "net_minor": 29900, "currency": "PLN"}
+        {
+          "id": "dsllm-lab",
+          "name": "OqlOS / DSLLM Lab License",
+          "mode": "payment",
+          "interval": "one_time",
+          "net_minor": 290000,
+          "currency": "PLN"
+        },
+        {
+          "id": "dsllm-sub",
+          "name": "OqlOS Cloud Scenario Support",
+          "mode": "subscription",
+          "interval": "month",
+          "net_minor": 29900,
+          "currency": "PLN"
+        },
+        {
+          "id": "oqlos-lab-start",
+          "name": "OqlOS Lab Start",
+          "mode": "payment",
+          "interval": "one_time",
+          "net_minor": 390000,
+          "currency": "PLN"
+        },
+        {
+          "id": "oqlos-hardware-rig",
+          "name": "OqlOS Hardware Rig",
+          "mode": "payment",
+          "interval": "one_time",
+          "net_minor": 790000,
+          "currency": "PLN",
+          "featured": true
+        },
+        {
+          "id": "oqlos-dsllm-studio",
+          "name": "DSLLM Studio & Plesk",
+          "mode": "payment",
+          "interval": "one_time",
+          "net_minor": 1290000,
+          "currency": "PLN"
+        },
+        {
+          "id": "oqlos-enterprise-gxp",
+          "name": "Enterprise / ISO 17025 & GxP",
+          "mode": "payment",
+          "interval": "one_time",
+          "net_minor": 0,
+          "currency": "PLN",
+          "quote_only": true
+        }
       ],
       "managed": "scaffold"
     },
@@ -145,10 +336,27 @@
       "brand": "Cotutorial",
       "personauth_client_id": "pay-cotutorial-com",
       "currency": "PLN",
-      "modes": ["subscription", "payment"],
+      "modes": [
+        "subscription",
+        "payment"
+      ],
       "plans": [
-        {"id": "runner-pro", "name": "Cotutorial Hybrid Runner Pro", "mode": "subscription", "interval": "month", "net_minor": 12900, "currency": "PLN"},
-        {"id": "team-pack", "name": "Cotutorial Team Scenarios", "mode": "subscription", "interval": "year", "net_minor": 119000, "currency": "PLN"}
+        {
+          "id": "runner-pro",
+          "name": "Cotutorial Hybrid Runner Pro",
+          "mode": "subscription",
+          "interval": "month",
+          "net_minor": 12900,
+          "currency": "PLN"
+        },
+        {
+          "id": "team-pack",
+          "name": "Cotutorial Team Scenarios",
+          "mode": "subscription",
+          "interval": "year",
+          "net_minor": 119000,
+          "currency": "PLN"
+        }
       ],
       "managed": "scaffold"
     },
@@ -161,10 +369,27 @@
       "brand": "Twinerd",
       "personauth_client_id": "pay-twinerd-com",
       "currency": "PLN",
-      "modes": ["subscription", "payment"],
+      "modes": [
+        "subscription",
+        "payment"
+      ],
       "plans": [
-        {"id": "twin-session", "name": "Twinerd Session Node", "mode": "subscription", "interval": "month", "net_minor": 24900, "currency": "PLN"},
-        {"id": "twin-cluster", "name": "Twinerd Cluster Edition", "mode": "subscription", "interval": "year", "net_minor": 249000, "currency": "PLN"}
+        {
+          "id": "twin-session",
+          "name": "Twinerd Session Node",
+          "mode": "subscription",
+          "interval": "month",
+          "net_minor": 24900,
+          "currency": "PLN"
+        },
+        {
+          "id": "twin-cluster",
+          "name": "Twinerd Cluster Edition",
+          "mode": "subscription",
+          "interval": "year",
+          "net_minor": 249000,
+          "currency": "PLN"
+        }
       ],
       "managed": "scaffold"
     },
@@ -177,10 +402,27 @@
       "brand": "Dockuri",
       "personauth_client_id": "pay-dockuri-com",
       "currency": "PLN",
-      "modes": ["subscription", "payment"],
+      "modes": [
+        "subscription",
+        "payment"
+      ],
       "plans": [
-        {"id": "dockuri-pro", "name": "Dockuri Mesh Pro", "mode": "subscription", "interval": "month", "net_minor": 19900, "currency": "PLN"},
-        {"id": "dockuri-fleet", "name": "Dockuri Registry Fleet", "mode": "subscription", "interval": "year", "net_minor": 199000, "currency": "PLN"}
+        {
+          "id": "dockuri-pro",
+          "name": "Dockuri Mesh Pro",
+          "mode": "subscription",
+          "interval": "month",
+          "net_minor": 19900,
+          "currency": "PLN"
+        },
+        {
+          "id": "dockuri-fleet",
+          "name": "Dockuri Registry Fleet",
+          "mode": "subscription",
+          "interval": "year",
+          "net_minor": 199000,
+          "currency": "PLN"
+        }
       ],
       "managed": "scaffold"
     },
@@ -193,8 +435,30 @@
       "brand": "Prototypowanie",
       "personauth_client_id": "pay-prototypowanie-pl",
       "currency": "PLN",
-      "modes": ["subscription", "payment"],
-      "managed": "runtime"
+      "modes": [
+        "subscription",
+        "payment"
+      ],
+      "managed": "runtime",
+      "plans": [
+        {
+          "id": "prototyp-sprint",
+          "name": "Prototyp Sprint R&D",
+          "mode": "payment",
+          "interval": "one_time",
+          "net_minor": 240000,
+          "currency": "PLN"
+        },
+        {
+          "id": "prototyp-retainer",
+          "name": "Prototypowanie B2B Retainer",
+          "mode": "subscription",
+          "interval": "month",
+          "net_minor": 360000,
+          "currency": "PLN",
+          "featured": true
+        }
+      ]
     },
     {
       "channel_id": "user-onitok-com",
@@ -205,8 +469,47 @@
       "brand": "Onitok User",
       "personauth_client_id": "user-onitok-com",
       "currency": "PLN",
-      "modes": ["company-lookup", "checkout-merchant"],
-      "managed": "portal-client"
+      "modes": [
+        "company-lookup",
+        "checkout-merchant"
+      ],
+      "managed": "portal-client",
+      "plans": [
+        {
+          "id": "start",
+          "name": "Start (VM / Docker)",
+          "mode": "payment",
+          "interval": "one_time",
+          "net_minor": 490000,
+          "currency": "PLN"
+        },
+        {
+          "id": "local-box",
+          "name": "Local Box (Appliance)",
+          "mode": "payment",
+          "interval": "one_time",
+          "net_minor": 890000,
+          "currency": "PLN",
+          "featured": true
+        },
+        {
+          "id": "autonomous-pro",
+          "name": "Autonomous Pro (Cluster)",
+          "mode": "payment",
+          "interval": "one_time",
+          "net_minor": 1690000,
+          "currency": "PLN"
+        },
+        {
+          "id": "msp",
+          "name": "MSP / Enterprise Multi-Tenant",
+          "mode": "payment",
+          "interval": "one_time",
+          "net_minor": 0,
+          "currency": "PLN",
+          "quote_only": true
+        }
+      ]
     },
     {
       "channel_id": "pay-heyasa-com",
@@ -217,10 +520,27 @@
       "brand": "Heyasa",
       "personauth_client_id": "pay-heyasa-com",
       "currency": "PLN",
-      "modes": ["subscription", "payment"],
+      "modes": [
+        "subscription",
+        "payment"
+      ],
       "plans": [
-        {"id": "heyasa-pro", "name": "Heyasa Pro", "mode": "subscription", "interval": "month", "net_minor": 14900, "currency": "PLN"},
-        {"id": "heyasa-team", "name": "Heyasa Team", "mode": "subscription", "interval": "year", "net_minor": 149000, "currency": "PLN"}
+        {
+          "id": "heyasa-pro",
+          "name": "Heyasa Pro",
+          "mode": "subscription",
+          "interval": "month",
+          "net_minor": 14900,
+          "currency": "PLN"
+        },
+        {
+          "id": "heyasa-team",
+          "name": "Heyasa Team",
+          "mode": "subscription",
+          "interval": "year",
+          "net_minor": 149000,
+          "currency": "PLN"
+        }
       ],
       "managed": "scaffold"
     },
@@ -233,10 +553,27 @@
       "brand": "TellMesh",
       "personauth_client_id": "pay-tellmesh-com",
       "currency": "PLN",
-      "modes": ["subscription", "payment"],
+      "modes": [
+        "subscription",
+        "payment"
+      ],
       "plans": [
-        {"id": "tellmesh-relay", "name": "TellMesh Relay", "mode": "subscription", "interval": "month", "net_minor": 9900, "currency": "PLN"},
-        {"id": "tellmesh-org", "name": "TellMesh Org", "mode": "subscription", "interval": "year", "net_minor": 99000, "currency": "PLN"}
+        {
+          "id": "tellmesh-relay",
+          "name": "TellMesh Relay",
+          "mode": "subscription",
+          "interval": "month",
+          "net_minor": 9900,
+          "currency": "PLN"
+        },
+        {
+          "id": "tellmesh-org",
+          "name": "TellMesh Org",
+          "mode": "subscription",
+          "interval": "year",
+          "net_minor": 99000,
+          "currency": "PLN"
+        }
       ],
       "managed": "scaffold"
     },
@@ -249,10 +586,27 @@
       "brand": "DigitName",
       "personauth_client_id": "pay-digitname-com",
       "currency": "PLN",
-      "modes": ["subscription", "payment"],
+      "modes": [
+        "subscription",
+        "payment"
+      ],
       "plans": [
-        {"id": "digitname-pro", "name": "DigitName Pro", "mode": "subscription", "interval": "month", "net_minor": 9900, "currency": "PLN"},
-        {"id": "digitname-broker", "name": "DigitName Broker", "mode": "subscription", "interval": "year", "net_minor": 99000, "currency": "PLN"}
+        {
+          "id": "digitname-pro",
+          "name": "DigitName Pro",
+          "mode": "subscription",
+          "interval": "month",
+          "net_minor": 9900,
+          "currency": "PLN"
+        },
+        {
+          "id": "digitname-broker",
+          "name": "DigitName Broker",
+          "mode": "subscription",
+          "interval": "year",
+          "net_minor": 99000,
+          "currency": "PLN"
+        }
       ],
       "managed": "scaffold"
     },
@@ -265,10 +619,27 @@
       "brand": "KVMouse",
       "personauth_client_id": "pay-kvmouse-com",
       "currency": "PLN",
-      "modes": ["payment", "subscription"],
+      "modes": [
+        "payment",
+        "subscription"
+      ],
       "plans": [
-        {"id": "kvmouse-device", "name": "KVMouse Hardware", "mode": "payment", "interval": "one_time", "net_minor": 29900, "currency": "PLN"},
-        {"id": "kvmouse-fleet", "name": "KVMouse Fleet", "mode": "subscription", "interval": "month", "net_minor": 14900, "currency": "PLN"}
+        {
+          "id": "kvmouse-device",
+          "name": "KVMouse Hardware",
+          "mode": "payment",
+          "interval": "one_time",
+          "net_minor": 29900,
+          "currency": "PLN"
+        },
+        {
+          "id": "kvmouse-fleet",
+          "name": "KVMouse Fleet",
+          "mode": "subscription",
+          "interval": "month",
+          "net_minor": 14900,
+          "currency": "PLN"
+        }
       ],
       "managed": "scaffold"
     },
@@ -281,10 +652,27 @@
       "brand": "MeshMOS",
       "personauth_client_id": "pay-meshmos-com",
       "currency": "PLN",
-      "modes": ["subscription", "payment"],
+      "modes": [
+        "subscription",
+        "payment"
+      ],
       "plans": [
-        {"id": "meshmos-node", "name": "MeshMOS Node", "mode": "subscription", "interval": "month", "net_minor": 12900, "currency": "PLN"},
-        {"id": "meshmos-cluster", "name": "MeshMOS Cluster", "mode": "subscription", "interval": "year", "net_minor": 129000, "currency": "PLN"}
+        {
+          "id": "meshmos-node",
+          "name": "MeshMOS Node",
+          "mode": "subscription",
+          "interval": "month",
+          "net_minor": 12900,
+          "currency": "PLN"
+        },
+        {
+          "id": "meshmos-cluster",
+          "name": "MeshMOS Cluster",
+          "mode": "subscription",
+          "interval": "year",
+          "net_minor": 129000,
+          "currency": "PLN"
+        }
       ],
       "managed": "scaffold"
     },
@@ -297,10 +685,27 @@
       "brand": "MultiGit",
       "personauth_client_id": "pay-multigit-com",
       "currency": "PLN",
-      "modes": ["subscription", "payment"],
+      "modes": [
+        "subscription",
+        "payment"
+      ],
       "plans": [
-        {"id": "multigit-pro", "name": "MultiGit Pro", "mode": "subscription", "interval": "month", "net_minor": 11900, "currency": "PLN"},
-        {"id": "multigit-org", "name": "MultiGit Org", "mode": "subscription", "interval": "year", "net_minor": 119000, "currency": "PLN"}
+        {
+          "id": "multigit-pro",
+          "name": "MultiGit Pro",
+          "mode": "subscription",
+          "interval": "month",
+          "net_minor": 11900,
+          "currency": "PLN"
+        },
+        {
+          "id": "multigit-org",
+          "name": "MultiGit Org",
+          "mode": "subscription",
+          "interval": "year",
+          "net_minor": 119000,
+          "currency": "PLN"
+        }
       ],
       "managed": "scaffold"
     },
@@ -313,10 +718,27 @@
       "brand": "OnMyKey",
       "personauth_client_id": "pay-onmykey-com",
       "currency": "PLN",
-      "modes": ["payment", "subscription"],
+      "modes": [
+        "payment",
+        "subscription"
+      ],
       "plans": [
-        {"id": "onmykey-key", "name": "OnMyKey Device", "mode": "payment", "interval": "one_time", "net_minor": 19900, "currency": "PLN"},
-        {"id": "onmykey-vault", "name": "OnMyKey Vault", "mode": "subscription", "interval": "month", "net_minor": 9900, "currency": "PLN"}
+        {
+          "id": "onmykey-key",
+          "name": "OnMyKey Device",
+          "mode": "payment",
+          "interval": "one_time",
+          "net_minor": 19900,
+          "currency": "PLN"
+        },
+        {
+          "id": "onmykey-vault",
+          "name": "OnMyKey Vault",
+          "mode": "subscription",
+          "interval": "month",
+          "net_minor": 9900,
+          "currency": "PLN"
+        }
       ],
       "managed": "scaffold"
     },
@@ -329,10 +751,27 @@
       "brand": "Taskinity",
       "personauth_client_id": "pay-taskinity-com",
       "currency": "PLN",
-      "modes": ["subscription", "payment"],
+      "modes": [
+        "subscription",
+        "payment"
+      ],
       "plans": [
-        {"id": "taskinity-pro", "name": "Taskinity Pro", "mode": "subscription", "interval": "month", "net_minor": 12900, "currency": "PLN"},
-        {"id": "taskinity-team", "name": "Taskinity Team", "mode": "subscription", "interval": "year", "net_minor": 129000, "currency": "PLN"}
+        {
+          "id": "taskinity-pro",
+          "name": "Taskinity Pro",
+          "mode": "subscription",
+          "interval": "month",
+          "net_minor": 12900,
+          "currency": "PLN"
+        },
+        {
+          "id": "taskinity-team",
+          "name": "Taskinity Team",
+          "mode": "subscription",
+          "interval": "year",
+          "net_minor": 129000,
+          "currency": "PLN"
+        }
       ],
       "managed": "scaffold"
     },
@@ -345,10 +784,27 @@
       "brand": "MarkPact",
       "personauth_client_id": "pay-markpact-com",
       "currency": "PLN",
-      "modes": ["subscription", "payment"],
+      "modes": [
+        "subscription",
+        "payment"
+      ],
       "plans": [
-        {"id": "markpact-pro", "name": "MarkPact Pro", "mode": "subscription", "interval": "month", "net_minor": 11900, "currency": "PLN"},
-        {"id": "markpact-org", "name": "MarkPact Org", "mode": "subscription", "interval": "year", "net_minor": 119000, "currency": "PLN"}
+        {
+          "id": "markpact-pro",
+          "name": "MarkPact Pro",
+          "mode": "subscription",
+          "interval": "month",
+          "net_minor": 11900,
+          "currency": "PLN"
+        },
+        {
+          "id": "markpact-org",
+          "name": "MarkPact Org",
+          "mode": "subscription",
+          "interval": "year",
+          "net_minor": 119000,
+          "currency": "PLN"
+        }
       ],
       "managed": "scaffold"
     },
@@ -362,10 +818,27 @@
       "brand": "Founder",
       "personauth_client_id": "pay-founder-pl",
       "currency": "PLN",
-      "modes": ["subscription", "payment"],
+      "modes": [
+        "subscription",
+        "payment"
+      ],
       "plans": [
-        {"id": "founder-pro", "name": "Founder Pro", "mode": "subscription", "interval": "month", "net_minor": 14900, "currency": "PLN"},
-        {"id": "founder-team", "name": "Founder Team", "mode": "subscription", "interval": "year", "net_minor": 149000, "currency": "PLN"}
+        {
+          "id": "founder-pro",
+          "name": "Founder Pro",
+          "mode": "subscription",
+          "interval": "month",
+          "net_minor": 14900,
+          "currency": "PLN"
+        },
+        {
+          "id": "founder-team",
+          "name": "Founder Team",
+          "mode": "subscription",
+          "interval": "year",
+          "net_minor": 149000,
+          "currency": "PLN"
+        }
       ],
       "managed": "scaffold"
     },
@@ -379,10 +852,27 @@
       "brand": "cliKVM",
       "personauth_client_id": "pay-clikvm-com",
       "currency": "PLN",
-      "modes": ["payment", "subscription"],
+      "modes": [
+        "payment",
+        "subscription"
+      ],
       "plans": [
-        {"id": "clikvm-device", "name": "cliKVM Hardware", "mode": "payment", "interval": "one_time", "net_minor": 29900, "currency": "PLN"},
-        {"id": "clikvm-fleet", "name": "cliKVM Fleet", "mode": "subscription", "interval": "month", "net_minor": 14900, "currency": "PLN"}
+        {
+          "id": "clikvm-device",
+          "name": "cliKVM Hardware",
+          "mode": "payment",
+          "interval": "one_time",
+          "net_minor": 29900,
+          "currency": "PLN"
+        },
+        {
+          "id": "clikvm-fleet",
+          "name": "cliKVM Fleet",
+          "mode": "subscription",
+          "interval": "month",
+          "net_minor": 14900,
+          "currency": "PLN"
+        }
       ],
       "managed": "scaffold"
     },
@@ -396,10 +886,27 @@
       "brand": "Broxeen",
       "personauth_client_id": "pay-broxeen-com",
       "currency": "PLN",
-      "modes": ["subscription", "payment"],
+      "modes": [
+        "subscription",
+        "payment"
+      ],
       "plans": [
-        {"id": "broxeen-pro", "name": "Broxeen Pro", "mode": "subscription", "interval": "month", "net_minor": 14900, "currency": "PLN"},
-        {"id": "broxeen-org", "name": "Broxeen Org", "mode": "subscription", "interval": "year", "net_minor": 149000, "currency": "PLN"}
+        {
+          "id": "broxeen-pro",
+          "name": "Broxeen Pro",
+          "mode": "subscription",
+          "interval": "month",
+          "net_minor": 14900,
+          "currency": "PLN"
+        },
+        {
+          "id": "broxeen-org",
+          "name": "Broxeen Org",
+          "mode": "subscription",
+          "interval": "year",
+          "net_minor": 149000,
+          "currency": "PLN"
+        }
       ],
       "managed": "scaffold"
     },
@@ -413,10 +920,27 @@
       "brand": "Semcod",
       "personauth_client_id": "pay-semcod-com",
       "currency": "PLN",
-      "modes": ["subscription", "payment"],
+      "modes": [
+        "subscription",
+        "payment"
+      ],
       "plans": [
-        {"id": "semcod-pro", "name": "Semcod Pro", "mode": "subscription", "interval": "month", "net_minor": 19900, "currency": "PLN"},
-        {"id": "semcod-fleet", "name": "Semcod Fleet", "mode": "subscription", "interval": "year", "net_minor": 199000, "currency": "PLN"}
+        {
+          "id": "semcod-pro",
+          "name": "Semcod Pro",
+          "mode": "subscription",
+          "interval": "month",
+          "net_minor": 19900,
+          "currency": "PLN"
+        },
+        {
+          "id": "semcod-fleet",
+          "name": "Semcod Fleet",
+          "mode": "subscription",
+          "interval": "year",
+          "net_minor": 199000,
+          "currency": "PLN"
+        }
       ],
       "managed": "scaffold"
     },
@@ -430,10 +954,27 @@
       "brand": "MaskService",
       "personauth_client_id": "pay-mask-services",
       "currency": "PLN",
-      "modes": ["subscription", "payment"],
+      "modes": [
+        "subscription",
+        "payment"
+      ],
       "plans": [
-        {"id": "mask-fleet", "name": "MaskService Fleet", "mode": "subscription", "interval": "month", "net_minor": 29900, "currency": "PLN"},
-        {"id": "mask-enterprise", "name": "MaskService Enterprise", "mode": "subscription", "interval": "year", "net_minor": 299000, "currency": "PLN"}
+        {
+          "id": "mask-fleet",
+          "name": "MaskService Fleet",
+          "mode": "subscription",
+          "interval": "month",
+          "net_minor": 29900,
+          "currency": "PLN"
+        },
+        {
+          "id": "mask-enterprise",
+          "name": "MaskService Enterprise",
+          "mode": "subscription",
+          "interval": "year",
+          "net_minor": 299000,
+          "currency": "PLN"
+        }
       ],
       "managed": "scaffold"
     },
@@ -447,10 +988,27 @@
       "brand": "Exef",
       "personauth_client_id": "pay-exef-pl",
       "currency": "PLN",
-      "modes": ["subscription", "payment"],
+      "modes": [
+        "subscription",
+        "payment"
+      ],
       "plans": [
-        {"id": "exef-pro", "name": "Exef Pro", "mode": "subscription", "interval": "month", "net_minor": 14900, "currency": "PLN"},
-        {"id": "exef-org", "name": "Exef Org", "mode": "subscription", "interval": "year", "net_minor": 149000, "currency": "PLN"}
+        {
+          "id": "exef-pro",
+          "name": "Exef Pro",
+          "mode": "subscription",
+          "interval": "month",
+          "net_minor": 14900,
+          "currency": "PLN"
+        },
+        {
+          "id": "exef-org",
+          "name": "Exef Org",
+          "mode": "subscription",
+          "interval": "year",
+          "net_minor": 149000,
+          "currency": "PLN"
+        }
       ],
       "managed": "scaffold"
     },
@@ -464,10 +1022,27 @@
       "brand": "UriRun",
       "personauth_client_id": "pay-urirun-com",
       "currency": "PLN",
-      "modes": ["subscription", "payment"],
+      "modes": [
+        "subscription",
+        "payment"
+      ],
       "plans": [
-        {"id": "urirun-pro", "name": "UriRun Pro", "mode": "subscription", "interval": "month", "net_minor": 19900, "currency": "PLN"},
-        {"id": "urirun-fleet", "name": "UriRun Fleet", "mode": "subscription", "interval": "year", "net_minor": 199000, "currency": "PLN"}
+        {
+          "id": "urirun-pro",
+          "name": "UriRun Pro",
+          "mode": "subscription",
+          "interval": "month",
+          "net_minor": 19900,
+          "currency": "PLN"
+        },
+        {
+          "id": "urirun-fleet",
+          "name": "UriRun Fleet",
+          "mode": "subscription",
+          "interval": "year",
+          "net_minor": 199000,
+          "currency": "PLN"
+        }
       ],
       "managed": "scaffold"
     },
@@ -481,10 +1056,27 @@
       "brand": "NonFlow",
       "personauth_client_id": "pay-nonflow-com",
       "currency": "PLN",
-      "modes": ["subscription", "payment"],
+      "modes": [
+        "subscription",
+        "payment"
+      ],
       "plans": [
-        {"id": "nonflow-pro", "name": "NonFlow Pro", "mode": "subscription", "interval": "month", "net_minor": 12900, "currency": "PLN"},
-        {"id": "nonflow-team", "name": "NonFlow Team", "mode": "subscription", "interval": "year", "net_minor": 129000, "currency": "PLN"}
+        {
+          "id": "nonflow-pro",
+          "name": "NonFlow Pro",
+          "mode": "subscription",
+          "interval": "month",
+          "net_minor": 12900,
+          "currency": "PLN"
+        },
+        {
+          "id": "nonflow-team",
+          "name": "NonFlow Team",
+          "mode": "subscription",
+          "interval": "year",
+          "net_minor": 129000,
+          "currency": "PLN"
+        }
       ],
       "managed": "scaffold"
     },
@@ -498,10 +1090,27 @@
       "brand": "PageVM",
       "personauth_client_id": "pay-pagevm-com",
       "currency": "PLN",
-      "modes": ["subscription", "payment"],
+      "modes": [
+        "subscription",
+        "payment"
+      ],
       "plans": [
-        {"id": "pagevm-pro", "name": "PageVM Pro", "mode": "subscription", "interval": "month", "net_minor": 14900, "currency": "PLN"},
-        {"id": "pagevm-team", "name": "PageVM Team", "mode": "subscription", "interval": "year", "net_minor": 149000, "currency": "PLN"}
+        {
+          "id": "pagevm-pro",
+          "name": "PageVM Pro",
+          "mode": "subscription",
+          "interval": "month",
+          "net_minor": 14900,
+          "currency": "PLN"
+        },
+        {
+          "id": "pagevm-team",
+          "name": "PageVM Team",
+          "mode": "subscription",
+          "interval": "year",
+          "net_minor": 149000,
+          "currency": "PLN"
+        }
       ],
       "managed": "scaffold"
     },
@@ -515,10 +1124,27 @@
       "brand": "Broadcaster",
       "personauth_client_id": "pay-broadcaster-pl",
       "currency": "PLN",
-      "modes": ["subscription", "payment"],
+      "modes": [
+        "subscription",
+        "payment"
+      ],
       "plans": [
-        {"id": "broadcaster-pro", "name": "Broadcaster Pro", "mode": "subscription", "interval": "month", "net_minor": 19900, "currency": "PLN"},
-        {"id": "broadcaster-studio", "name": "Broadcaster Studio", "mode": "subscription", "interval": "year", "net_minor": 199000, "currency": "PLN"}
+        {
+          "id": "broadcaster-pro",
+          "name": "Broadcaster Pro",
+          "mode": "subscription",
+          "interval": "month",
+          "net_minor": 19900,
+          "currency": "PLN"
+        },
+        {
+          "id": "broadcaster-studio",
+          "name": "Broadcaster Studio",
+          "mode": "subscription",
+          "interval": "year",
+          "net_minor": 199000,
+          "currency": "PLN"
+        }
       ],
       "managed": "scaffold"
     },
@@ -532,10 +1158,27 @@
       "brand": "Biomatyk",
       "personauth_client_id": "pay-biomatyk-pl",
       "currency": "PLN",
-      "modes": ["subscription", "payment"],
+      "modes": [
+        "subscription",
+        "payment"
+      ],
       "plans": [
-        {"id": "biomatyk-lab", "name": "Biomatyk Lab", "mode": "subscription", "interval": "month", "net_minor": 19900, "currency": "PLN"},
-        {"id": "biomatyk-org", "name": "Biomatyk Org", "mode": "subscription", "interval": "year", "net_minor": 199000, "currency": "PLN"}
+        {
+          "id": "biomatyk-lab",
+          "name": "Biomatyk Lab",
+          "mode": "subscription",
+          "interval": "month",
+          "net_minor": 19900,
+          "currency": "PLN"
+        },
+        {
+          "id": "biomatyk-org",
+          "name": "Biomatyk Org",
+          "mode": "subscription",
+          "interval": "year",
+          "net_minor": 199000,
+          "currency": "PLN"
+        }
       ],
       "managed": "scaffold"
     },
@@ -549,10 +1192,27 @@
       "brand": "QuadArms",
       "personauth_client_id": "pay-quadarms-com",
       "currency": "PLN",
-      "modes": ["payment", "subscription"],
+      "modes": [
+        "payment",
+        "subscription"
+      ],
       "plans": [
-        {"id": "quadarms-kit", "name": "QuadArms Kit", "mode": "payment", "interval": "one_time", "net_minor": 49900, "currency": "PLN"},
-        {"id": "quadarms-support", "name": "QuadArms Support", "mode": "subscription", "interval": "month", "net_minor": 14900, "currency": "PLN"}
+        {
+          "id": "quadarms-kit",
+          "name": "QuadArms Kit",
+          "mode": "payment",
+          "interval": "one_time",
+          "net_minor": 49900,
+          "currency": "PLN"
+        },
+        {
+          "id": "quadarms-support",
+          "name": "QuadArms Support",
+          "mode": "subscription",
+          "interval": "month",
+          "net_minor": 14900,
+          "currency": "PLN"
+        }
       ],
       "managed": "scaffold"
     },
@@ -566,10 +1226,27 @@
       "brand": "2USBC",
       "personauth_client_id": "pay-2usbc-com",
       "currency": "PLN",
-      "modes": ["payment", "subscription"],
+      "modes": [
+        "payment",
+        "subscription"
+      ],
       "plans": [
-        {"id": "2usbc-device", "name": "2USBC Hardware", "mode": "payment", "interval": "one_time", "net_minor": 19900, "currency": "PLN"},
-        {"id": "2usbc-pro", "name": "2USBC Pro", "mode": "subscription", "interval": "month", "net_minor": 9900, "currency": "PLN"}
+        {
+          "id": "2usbc-device",
+          "name": "2USBC Hardware",
+          "mode": "payment",
+          "interval": "one_time",
+          "net_minor": 19900,
+          "currency": "PLN"
+        },
+        {
+          "id": "2usbc-pro",
+          "name": "2USBC Pro",
+          "mode": "subscription",
+          "interval": "month",
+          "net_minor": 9900,
+          "currency": "PLN"
+        }
       ],
       "managed": "scaffold"
     },
@@ -583,10 +1260,27 @@
       "brand": "TeleMonit",
       "personauth_client_id": "pay-telemonit-pl",
       "currency": "PLN",
-      "modes": ["subscription", "payment"],
+      "modes": [
+        "subscription",
+        "payment"
+      ],
       "plans": [
-        {"id": "telemonit-pro", "name": "TeleMonit Pro", "mode": "subscription", "interval": "month", "net_minor": 14900, "currency": "PLN"},
-        {"id": "telemonit-fleet", "name": "TeleMonit Fleet", "mode": "subscription", "interval": "year", "net_minor": 149000, "currency": "PLN"}
+        {
+          "id": "telemonit-pro",
+          "name": "TeleMonit Pro",
+          "mode": "subscription",
+          "interval": "month",
+          "net_minor": 14900,
+          "currency": "PLN"
+        },
+        {
+          "id": "telemonit-fleet",
+          "name": "TeleMonit Fleet",
+          "mode": "subscription",
+          "interval": "year",
+          "net_minor": 149000,
+          "currency": "PLN"
+        }
       ],
       "managed": "scaffold"
     },
@@ -600,10 +1294,27 @@
       "brand": "WellManifest",
       "personauth_client_id": "pay-wellmanifest-com",
       "currency": "PLN",
-      "modes": ["subscription", "payment"],
+      "modes": [
+        "subscription",
+        "payment"
+      ],
       "plans": [
-        {"id": "wellmanifest-org", "name": "WellManifest Org", "mode": "subscription", "interval": "month", "net_minor": 19900, "currency": "PLN"},
-        {"id": "wellmanifest-enterprise", "name": "WellManifest Enterprise", "mode": "subscription", "interval": "year", "net_minor": 199000, "currency": "PLN"}
+        {
+          "id": "wellmanifest-org",
+          "name": "WellManifest Org",
+          "mode": "subscription",
+          "interval": "month",
+          "net_minor": 19900,
+          "currency": "PLN"
+        },
+        {
+          "id": "wellmanifest-enterprise",
+          "name": "WellManifest Enterprise",
+          "mode": "subscription",
+          "interval": "year",
+          "net_minor": 199000,
+          "currency": "PLN"
+        }
       ],
       "managed": "scaffold"
     },
@@ -617,10 +1328,27 @@
       "brand": "IfURI",
       "personauth_client_id": "pay-ifuri-com",
       "currency": "PLN",
-      "modes": ["subscription", "payment"],
+      "modes": [
+        "subscription",
+        "payment"
+      ],
       "plans": [
-        {"id": "ifuri-pro", "name": "IfURI Pro", "mode": "subscription", "interval": "month", "net_minor": 19900, "currency": "PLN"},
-        {"id": "ifuri-fleet", "name": "IfURI Fleet", "mode": "subscription", "interval": "year", "net_minor": 199000, "currency": "PLN"}
+        {
+          "id": "ifuri-pro",
+          "name": "IfURI Pro",
+          "mode": "subscription",
+          "interval": "month",
+          "net_minor": 19900,
+          "currency": "PLN"
+        },
+        {
+          "id": "ifuri-fleet",
+          "name": "IfURI Fleet",
+          "mode": "subscription",
+          "interval": "year",
+          "net_minor": 199000,
+          "currency": "PLN"
+        }
       ],
       "managed": "scaffold"
     },
@@ -634,10 +1362,27 @@
       "brand": "UriPot",
       "personauth_client_id": "pay-uripot-com",
       "currency": "PLN",
-      "modes": ["subscription", "payment"],
+      "modes": [
+        "subscription",
+        "payment"
+      ],
       "plans": [
-        {"id": "uripot-pro", "name": "UriPot Pro", "mode": "subscription", "interval": "month", "net_minor": 14900, "currency": "PLN"},
-        {"id": "uripot-team", "name": "UriPot Team", "mode": "subscription", "interval": "year", "net_minor": 149000, "currency": "PLN"}
+        {
+          "id": "uripot-pro",
+          "name": "UriPot Pro",
+          "mode": "subscription",
+          "interval": "month",
+          "net_minor": 14900,
+          "currency": "PLN"
+        },
+        {
+          "id": "uripot-team",
+          "name": "UriPot Team",
+          "mode": "subscription",
+          "interval": "year",
+          "net_minor": 149000,
+          "currency": "PLN"
+        }
       ],
       "managed": "scaffold"
     },
@@ -651,10 +1396,27 @@
       "brand": "DeTax",
       "personauth_client_id": "pay-detax-pl",
       "currency": "PLN",
-      "modes": ["subscription", "payment"],
+      "modes": [
+        "subscription",
+        "payment"
+      ],
       "plans": [
-        {"id": "detax-pro", "name": "DeTax Pro", "mode": "subscription", "interval": "month", "net_minor": 14900, "currency": "PLN"},
-        {"id": "detax-biuro", "name": "DeTax Biuro", "mode": "subscription", "interval": "year", "net_minor": 149000, "currency": "PLN"}
+        {
+          "id": "detax-pro",
+          "name": "DeTax Pro",
+          "mode": "subscription",
+          "interval": "month",
+          "net_minor": 14900,
+          "currency": "PLN"
+        },
+        {
+          "id": "detax-biuro",
+          "name": "DeTax Biuro",
+          "mode": "subscription",
+          "interval": "year",
+          "net_minor": 149000,
+          "currency": "PLN"
+        }
       ],
       "managed": "scaffold"
     },
@@ -668,10 +1430,27 @@
       "brand": "Persony",
       "personauth_client_id": "pay-persony-pl",
       "currency": "PLN",
-      "modes": ["subscription", "payment"],
+      "modes": [
+        "subscription",
+        "payment"
+      ],
       "plans": [
-        {"id": "persony-pro", "name": "Persony Pro", "mode": "subscription", "interval": "month", "net_minor": 14900, "currency": "PLN"},
-        {"id": "persony-org", "name": "Persony Org", "mode": "subscription", "interval": "year", "net_minor": 149000, "currency": "PLN"}
+        {
+          "id": "persony-pro",
+          "name": "Persony Pro",
+          "mode": "subscription",
+          "interval": "month",
+          "net_minor": 14900,
+          "currency": "PLN"
+        },
+        {
+          "id": "persony-org",
+          "name": "Persony Org",
+          "mode": "subscription",
+          "interval": "year",
+          "net_minor": 149000,
+          "currency": "PLN"
+        }
       ],
       "managed": "scaffold"
     },
@@ -685,10 +1464,27 @@
       "brand": "IDCard",
       "personauth_client_id": "pay-idcard-pl",
       "currency": "PLN",
-      "modes": ["subscription", "payment"],
+      "modes": [
+        "subscription",
+        "payment"
+      ],
       "plans": [
-        {"id": "idcard-pro", "name": "IDCard Pro", "mode": "subscription", "interval": "month", "net_minor": 12900, "currency": "PLN"},
-        {"id": "idcard-org", "name": "IDCard Org", "mode": "subscription", "interval": "year", "net_minor": 129000, "currency": "PLN"}
+        {
+          "id": "idcard-pro",
+          "name": "IDCard Pro",
+          "mode": "subscription",
+          "interval": "month",
+          "net_minor": 12900,
+          "currency": "PLN"
+        },
+        {
+          "id": "idcard-org",
+          "name": "IDCard Org",
+          "mode": "subscription",
+          "interval": "year",
+          "net_minor": 129000,
+          "currency": "PLN"
+        }
       ],
       "managed": "scaffold"
     },
@@ -702,10 +1498,27 @@
       "brand": "Prototypowy",
       "personauth_client_id": "pay-prototypowy-pl",
       "currency": "PLN",
-      "modes": ["payment", "subscription"],
+      "modes": [
+        "payment",
+        "subscription"
+      ],
       "plans": [
-        {"id": "prototypowy-sprint", "name": "Prototypowy Sprint", "mode": "payment", "interval": "one_time", "net_minor": 290000, "currency": "PLN"},
-        {"id": "prototypowy-care", "name": "Prototypowy Care", "mode": "subscription", "interval": "month", "net_minor": 24900, "currency": "PLN"}
+        {
+          "id": "prototypowy-sprint",
+          "name": "Prototypowy Sprint",
+          "mode": "payment",
+          "interval": "one_time",
+          "net_minor": 290000,
+          "currency": "PLN"
+        },
+        {
+          "id": "prototypowy-care",
+          "name": "Prototypowy Care",
+          "mode": "subscription",
+          "interval": "month",
+          "net_minor": 24900,
+          "currency": "PLN"
+        }
       ],
       "managed": "scaffold"
     },
@@ -719,10 +1532,27 @@
       "brand": "SzybkaWycena",
       "personauth_client_id": "pay-szybkawycena-pl",
       "currency": "PLN",
-      "modes": ["subscription", "payment"],
+      "modes": [
+        "subscription",
+        "payment"
+      ],
       "plans": [
-        {"id": "wycena-pro", "name": "SzybkaWycena Pro", "mode": "subscription", "interval": "month", "net_minor": 14900, "currency": "PLN"},
-        {"id": "wycena-firma", "name": "SzybkaWycena Firma", "mode": "subscription", "interval": "year", "net_minor": 149000, "currency": "PLN"}
+        {
+          "id": "wycena-pro",
+          "name": "SzybkaWycena Pro",
+          "mode": "subscription",
+          "interval": "month",
+          "net_minor": 14900,
+          "currency": "PLN"
+        },
+        {
+          "id": "wycena-firma",
+          "name": "SzybkaWycena Firma",
+          "mode": "subscription",
+          "interval": "year",
+          "net_minor": 149000,
+          "currency": "PLN"
+        }
       ],
       "managed": "scaffold"
     },
@@ -736,10 +1566,27 @@
       "brand": "StreamWare",
       "personauth_client_id": "pay-streamware-pl",
       "currency": "PLN",
-      "modes": ["subscription", "payment"],
+      "modes": [
+        "subscription",
+        "payment"
+      ],
       "plans": [
-        {"id": "streamware-pro", "name": "StreamWare Pro", "mode": "subscription", "interval": "month", "net_minor": 14900, "currency": "PLN"},
-        {"id": "streamware-edge", "name": "StreamWare Edge", "mode": "subscription", "interval": "year", "net_minor": 149000, "currency": "PLN"}
+        {
+          "id": "streamware-pro",
+          "name": "StreamWare Pro",
+          "mode": "subscription",
+          "interval": "month",
+          "net_minor": 14900,
+          "currency": "PLN"
+        },
+        {
+          "id": "streamware-edge",
+          "name": "StreamWare Edge",
+          "mode": "subscription",
+          "interval": "year",
+          "net_minor": 149000,
+          "currency": "PLN"
+        }
       ],
       "managed": "scaffold"
     },
@@ -753,10 +1600,27 @@
       "brand": "Coru",
       "personauth_client_id": "pay-coru-dev",
       "currency": "PLN",
-      "modes": ["subscription", "payment"],
+      "modes": [
+        "subscription",
+        "payment"
+      ],
       "plans": [
-        {"id": "coru-pro", "name": "Coru Pro", "mode": "subscription", "interval": "month", "net_minor": 14900, "currency": "PLN"},
-        {"id": "coru-org", "name": "Coru Org", "mode": "subscription", "interval": "year", "net_minor": 149000, "currency": "PLN"}
+        {
+          "id": "coru-pro",
+          "name": "Coru Pro",
+          "mode": "subscription",
+          "interval": "month",
+          "net_minor": 14900,
+          "currency": "PLN"
+        },
+        {
+          "id": "coru-org",
+          "name": "Coru Org",
+          "mode": "subscription",
+          "interval": "year",
+          "net_minor": 149000,
+          "currency": "PLN"
+        }
       ],
       "managed": "scaffold"
     },
@@ -770,10 +1634,27 @@
       "brand": "AutomatyzacjaProcesow",
       "personauth_client_id": "pay-automatyzacjaprocesow-pl",
       "currency": "PLN",
-      "modes": ["subscription", "payment"],
+      "modes": [
+        "subscription",
+        "payment"
+      ],
       "plans": [
-        {"id": "auto-pro", "name": "AutomatyzacjaProcesow Pro", "mode": "subscription", "interval": "month", "net_minor": 19900, "currency": "PLN"},
-        {"id": "auto-firm", "name": "AutomatyzacjaProcesow Firma", "mode": "subscription", "interval": "year", "net_minor": 199000, "currency": "PLN"}
+        {
+          "id": "auto-pro",
+          "name": "AutomatyzacjaProcesow Pro",
+          "mode": "subscription",
+          "interval": "month",
+          "net_minor": 19900,
+          "currency": "PLN"
+        },
+        {
+          "id": "auto-firm",
+          "name": "AutomatyzacjaProcesow Firma",
+          "mode": "subscription",
+          "interval": "year",
+          "net_minor": 199000,
+          "currency": "PLN"
+        }
       ],
       "managed": "scaffold"
     },
@@ -787,10 +1668,27 @@
       "brand": "Autonomicznosc",
       "personauth_client_id": "pay-autonomicznosc-pl",
       "currency": "PLN",
-      "modes": ["subscription", "payment"],
+      "modes": [
+        "subscription",
+        "payment"
+      ],
       "plans": [
-        {"id": "autonom-pro", "name": "Autonomicznosc Pro", "mode": "subscription", "interval": "month", "net_minor": 19900, "currency": "PLN"},
-        {"id": "autonom-fleet", "name": "Autonomicznosc Fleet", "mode": "subscription", "interval": "year", "net_minor": 199000, "currency": "PLN"}
+        {
+          "id": "autonom-pro",
+          "name": "Autonomicznosc Pro",
+          "mode": "subscription",
+          "interval": "month",
+          "net_minor": 19900,
+          "currency": "PLN"
+        },
+        {
+          "id": "autonom-fleet",
+          "name": "Autonomicznosc Fleet",
+          "mode": "subscription",
+          "interval": "year",
+          "net_minor": 199000,
+          "currency": "PLN"
+        }
       ],
       "managed": "scaffold"
     },
@@ -804,10 +1702,27 @@
       "brand": "Maskuj",
       "personauth_client_id": "pay-maskuj-pl",
       "currency": "PLN",
-      "modes": ["subscription", "payment"],
+      "modes": [
+        "subscription",
+        "payment"
+      ],
       "plans": [
-        {"id": "maskuj-pro", "name": "Maskuj Pro", "mode": "subscription", "interval": "month", "net_minor": 12900, "currency": "PLN"},
-        {"id": "maskuj-org", "name": "Maskuj Org", "mode": "subscription", "interval": "year", "net_minor": 129000, "currency": "PLN"}
+        {
+          "id": "maskuj-pro",
+          "name": "Maskuj Pro",
+          "mode": "subscription",
+          "interval": "month",
+          "net_minor": 12900,
+          "currency": "PLN"
+        },
+        {
+          "id": "maskuj-org",
+          "name": "Maskuj Org",
+          "mode": "subscription",
+          "interval": "year",
+          "net_minor": 129000,
+          "currency": "PLN"
+        }
       ],
       "managed": "scaffold"
     },
@@ -821,10 +1736,27 @@
       "brand": "Prototyp3D",
       "personauth_client_id": "pay-prototyp3d-pl",
       "currency": "PLN",
-      "modes": ["payment", "subscription"],
+      "modes": [
+        "payment",
+        "subscription"
+      ],
       "plans": [
-        {"id": "prototyp3d-sprint", "name": "Prototyp3D Sprint", "mode": "payment", "interval": "one_time", "net_minor": 190000, "currency": "PLN"},
-        {"id": "prototyp3d-pro", "name": "Prototyp3D Pro", "mode": "subscription", "interval": "month", "net_minor": 19900, "currency": "PLN"}
+        {
+          "id": "prototyp3d-sprint",
+          "name": "Prototyp3D Sprint",
+          "mode": "payment",
+          "interval": "one_time",
+          "net_minor": 190000,
+          "currency": "PLN"
+        },
+        {
+          "id": "prototyp3d-pro",
+          "name": "Prototyp3D Pro",
+          "mode": "subscription",
+          "interval": "month",
+          "net_minor": 19900,
+          "currency": "PLN"
+        }
       ],
       "managed": "scaffold"
     },
@@ -838,10 +1770,27 @@
       "brand": "Dorywcze",
       "personauth_client_id": "pay-dorywcze-pl",
       "currency": "PLN",
-      "modes": ["subscription", "payment"],
+      "modes": [
+        "subscription",
+        "payment"
+      ],
       "plans": [
-        {"id": "dorywcze-pro", "name": "Dorywcze Pro", "mode": "subscription", "interval": "month", "net_minor": 9900, "currency": "PLN"},
-        {"id": "dorywcze-team", "name": "Dorywcze Team", "mode": "subscription", "interval": "year", "net_minor": 99000, "currency": "PLN"}
+        {
+          "id": "dorywcze-pro",
+          "name": "Dorywcze Pro",
+          "mode": "subscription",
+          "interval": "month",
+          "net_minor": 9900,
+          "currency": "PLN"
+        },
+        {
+          "id": "dorywcze-team",
+          "name": "Dorywcze Team",
+          "mode": "subscription",
+          "interval": "year",
+          "net_minor": 99000,
+          "currency": "PLN"
+        }
       ],
       "managed": "scaffold"
     },
@@ -855,10 +1804,27 @@
       "brand": "Deployment",
       "personauth_client_id": "pay-deployment-pl",
       "currency": "PLN",
-      "modes": ["subscription", "payment"],
+      "modes": [
+        "subscription",
+        "payment"
+      ],
       "plans": [
-        {"id": "deployment-pro", "name": "Deployment Pro", "mode": "subscription", "interval": "month", "net_minor": 14900, "currency": "PLN"},
-        {"id": "deployment-org", "name": "Deployment Org", "mode": "subscription", "interval": "year", "net_minor": 149000, "currency": "PLN"}
+        {
+          "id": "deployment-pro",
+          "name": "Deployment Pro",
+          "mode": "subscription",
+          "interval": "month",
+          "net_minor": 14900,
+          "currency": "PLN"
+        },
+        {
+          "id": "deployment-org",
+          "name": "Deployment Org",
+          "mode": "subscription",
+          "interval": "year",
+          "net_minor": 149000,
+          "currency": "PLN"
+        }
       ],
       "managed": "scaffold"
     },
@@ -872,10 +1838,27 @@
       "brand": "Estymacja",
       "personauth_client_id": "pay-estymacja-pl",
       "currency": "PLN",
-      "modes": ["subscription", "payment"],
+      "modes": [
+        "subscription",
+        "payment"
+      ],
       "plans": [
-        {"id": "estymacja-pro", "name": "Estymacja Pro", "mode": "subscription", "interval": "month", "net_minor": 12900, "currency": "PLN"},
-        {"id": "estymacja-biuro", "name": "Estymacja Biuro", "mode": "subscription", "interval": "year", "net_minor": 129000, "currency": "PLN"}
+        {
+          "id": "estymacja-pro",
+          "name": "Estymacja Pro",
+          "mode": "subscription",
+          "interval": "month",
+          "net_minor": 12900,
+          "currency": "PLN"
+        },
+        {
+          "id": "estymacja-biuro",
+          "name": "Estymacja Biuro",
+          "mode": "subscription",
+          "interval": "year",
+          "net_minor": 129000,
+          "currency": "PLN"
+        }
       ],
       "managed": "scaffold"
     },
@@ -889,10 +1872,27 @@
       "brand": "GitOps",
       "personauth_client_id": "pay-gitops-pl",
       "currency": "PLN",
-      "modes": ["subscription", "payment"],
+      "modes": [
+        "subscription",
+        "payment"
+      ],
       "plans": [
-        {"id": "gitops-pro", "name": "GitOps Pro", "mode": "subscription", "interval": "month", "net_minor": 14900, "currency": "PLN"},
-        {"id": "gitops-fleet", "name": "GitOps Fleet", "mode": "subscription", "interval": "year", "net_minor": 149000, "currency": "PLN"}
+        {
+          "id": "gitops-pro",
+          "name": "GitOps Pro",
+          "mode": "subscription",
+          "interval": "month",
+          "net_minor": 14900,
+          "currency": "PLN"
+        },
+        {
+          "id": "gitops-fleet",
+          "name": "GitOps Fleet",
+          "mode": "subscription",
+          "interval": "year",
+          "net_minor": 149000,
+          "currency": "PLN"
+        }
       ],
       "managed": "scaffold"
     },
@@ -906,10 +1906,27 @@
       "brand": "Publishing",
       "personauth_client_id": "pay-publishing-pl",
       "currency": "PLN",
-      "modes": ["subscription", "payment"],
+      "modes": [
+        "subscription",
+        "payment"
+      ],
       "plans": [
-        {"id": "publishing-pro", "name": "Publishing Pro", "mode": "subscription", "interval": "month", "net_minor": 14900, "currency": "PLN"},
-        {"id": "publishing-org", "name": "Publishing Org", "mode": "subscription", "interval": "year", "net_minor": 149000, "currency": "PLN"}
+        {
+          "id": "publishing-pro",
+          "name": "Publishing Pro",
+          "mode": "subscription",
+          "interval": "month",
+          "net_minor": 14900,
+          "currency": "PLN"
+        },
+        {
+          "id": "publishing-org",
+          "name": "Publishing Org",
+          "mode": "subscription",
+          "interval": "year",
+          "net_minor": 149000,
+          "currency": "PLN"
+        }
       ],
       "managed": "scaffold"
     },
@@ -923,10 +1940,27 @@
       "brand": "TeleOperator",
       "personauth_client_id": "pay-teleoperator-pl",
       "currency": "PLN",
-      "modes": ["subscription", "payment"],
+      "modes": [
+        "subscription",
+        "payment"
+      ],
       "plans": [
-        {"id": "teleoperator-pro", "name": "TeleOperator Pro", "mode": "subscription", "interval": "month", "net_minor": 19900, "currency": "PLN"},
-        {"id": "teleoperator-fleet", "name": "TeleOperator Fleet", "mode": "subscription", "interval": "year", "net_minor": 199000, "currency": "PLN"}
+        {
+          "id": "teleoperator-pro",
+          "name": "TeleOperator Pro",
+          "mode": "subscription",
+          "interval": "month",
+          "net_minor": 19900,
+          "currency": "PLN"
+        },
+        {
+          "id": "teleoperator-fleet",
+          "name": "TeleOperator Fleet",
+          "mode": "subscription",
+          "interval": "year",
+          "net_minor": 199000,
+          "currency": "PLN"
+        }
       ],
       "managed": "scaffold"
     },
@@ -940,10 +1974,27 @@
       "brand": "SubActor",
       "personauth_client_id": "pay-sub-actor",
       "currency": "PLN",
-      "modes": ["subscription", "payment"],
+      "modes": [
+        "subscription",
+        "payment"
+      ],
       "plans": [
-        {"id": "subactor-node", "name": "Sub.Actor Node", "mode": "subscription", "interval": "month", "net_minor": 14900, "currency": "PLN"},
-        {"id": "subactor-org", "name": "Sub.Actor Org", "mode": "subscription", "interval": "year", "net_minor": 149000, "currency": "PLN"}
+        {
+          "id": "subactor-node",
+          "name": "Sub.Actor Node",
+          "mode": "subscription",
+          "interval": "month",
+          "net_minor": 14900,
+          "currency": "PLN"
+        },
+        {
+          "id": "subactor-org",
+          "name": "Sub.Actor Org",
+          "mode": "subscription",
+          "interval": "year",
+          "net_minor": 149000,
+          "currency": "PLN"
+        }
       ],
       "managed": "scaffold"
     },
@@ -957,10 +2008,27 @@
       "brand": "ObslugaBiurowa",
       "personauth_client_id": "pay-obslugabiurowa-pl",
       "currency": "PLN",
-      "modes": ["subscription", "payment"],
+      "modes": [
+        "subscription",
+        "payment"
+      ],
       "plans": [
-        {"id": "biuro-pro", "name": "ObslugaBiurowa Pro", "mode": "subscription", "interval": "month", "net_minor": 12900, "currency": "PLN"},
-        {"id": "biuro-firma", "name": "ObslugaBiurowa Firma", "mode": "subscription", "interval": "year", "net_minor": 129000, "currency": "PLN"}
+        {
+          "id": "biuro-pro",
+          "name": "ObslugaBiurowa Pro",
+          "mode": "subscription",
+          "interval": "month",
+          "net_minor": 12900,
+          "currency": "PLN"
+        },
+        {
+          "id": "biuro-firma",
+          "name": "ObslugaBiurowa Firma",
+          "mode": "subscription",
+          "interval": "year",
+          "net_minor": 129000,
+          "currency": "PLN"
+        }
       ],
       "managed": "scaffold"
     },
@@ -974,10 +2042,27 @@
       "brand": "CyberMysz",
       "personauth_client_id": "pay-cybermysz-pl",
       "currency": "PLN",
-      "modes": ["payment", "subscription"],
+      "modes": [
+        "payment",
+        "subscription"
+      ],
       "plans": [
-        {"id": "cybermysz-hw", "name": "CyberMysz Hardware", "mode": "payment", "interval": "one_time", "net_minor": 24900, "currency": "PLN"},
-        {"id": "cybermysz-pro", "name": "CyberMysz Pro", "mode": "subscription", "interval": "month", "net_minor": 9900, "currency": "PLN"}
+        {
+          "id": "cybermysz-hw",
+          "name": "CyberMysz Hardware",
+          "mode": "payment",
+          "interval": "one_time",
+          "net_minor": 24900,
+          "currency": "PLN"
+        },
+        {
+          "id": "cybermysz-pro",
+          "name": "CyberMysz Pro",
+          "mode": "subscription",
+          "interval": "month",
+          "net_minor": 9900,
+          "currency": "PLN"
+        }
       ],
       "managed": "scaffold"
     },
@@ -991,10 +2076,27 @@
       "brand": "KVMat",
       "personauth_client_id": "pay-kvmat-com",
       "currency": "PLN",
-      "modes": ["payment", "subscription"],
+      "modes": [
+        "payment",
+        "subscription"
+      ],
       "plans": [
-        {"id": "kvmat-unit", "name": "KVMat Matrix Unit", "mode": "payment", "interval": "one_time", "net_minor": 39900, "currency": "PLN"},
-        {"id": "kvmat-fleet", "name": "KVMat Fleet", "mode": "subscription", "interval": "month", "net_minor": 14900, "currency": "PLN"}
+        {
+          "id": "kvmat-unit",
+          "name": "KVMat Matrix Unit",
+          "mode": "payment",
+          "interval": "one_time",
+          "net_minor": 39900,
+          "currency": "PLN"
+        },
+        {
+          "id": "kvmat-fleet",
+          "name": "KVMat Fleet",
+          "mode": "subscription",
+          "interval": "month",
+          "net_minor": 14900,
+          "currency": "PLN"
+        }
       ],
       "managed": "scaffold"
     },
@@ -1008,10 +2110,27 @@
       "brand": "Rutyny",
       "personauth_client_id": "pay-rutyny-pl",
       "currency": "PLN",
-      "modes": ["subscription", "payment"],
+      "modes": [
+        "subscription",
+        "payment"
+      ],
       "plans": [
-        {"id": "rutyny-pro", "name": "Rutyny Pro", "mode": "subscription", "interval": "month", "net_minor": 12900, "currency": "PLN"},
-        {"id": "rutyny-org", "name": "Rutyny Org", "mode": "subscription", "interval": "year", "net_minor": 129000, "currency": "PLN"}
+        {
+          "id": "rutyny-pro",
+          "name": "Rutyny Pro",
+          "mode": "subscription",
+          "interval": "month",
+          "net_minor": 12900,
+          "currency": "PLN"
+        },
+        {
+          "id": "rutyny-org",
+          "name": "Rutyny Org",
+          "mode": "subscription",
+          "interval": "year",
+          "net_minor": 129000,
+          "currency": "PLN"
+        }
       ],
       "managed": "scaffold"
     },
@@ -1025,10 +2144,27 @@
       "brand": "Anonimizacja",
       "personauth_client_id": "pay-anonimizacja-pl",
       "currency": "PLN",
-      "modes": ["subscription", "payment"],
+      "modes": [
+        "subscription",
+        "payment"
+      ],
       "plans": [
-        {"id": "anonimizacja-pro", "name": "Anonimizacja Pro", "mode": "subscription", "interval": "month", "net_minor": 19900, "currency": "PLN"},
-        {"id": "anonimizacja-org", "name": "Anonimizacja Org", "mode": "subscription", "interval": "year", "net_minor": 199000, "currency": "PLN"}
+        {
+          "id": "anonimizacja-pro",
+          "name": "Anonimizacja Pro",
+          "mode": "subscription",
+          "interval": "month",
+          "net_minor": 19900,
+          "currency": "PLN"
+        },
+        {
+          "id": "anonimizacja-org",
+          "name": "Anonimizacja Org",
+          "mode": "subscription",
+          "interval": "year",
+          "net_minor": 199000,
+          "currency": "PLN"
+        }
       ],
       "managed": "scaffold"
     },
@@ -1042,10 +2178,27 @@
       "brand": "Biomatyka",
       "personauth_client_id": "pay-biomatyka-pl",
       "currency": "PLN",
-      "modes": ["subscription", "payment"],
+      "modes": [
+        "subscription",
+        "payment"
+      ],
       "plans": [
-        {"id": "biomatyka-lab", "name": "Biomatyka Lab", "mode": "subscription", "interval": "month", "net_minor": 19900, "currency": "PLN"},
-        {"id": "biomatyka-org", "name": "Biomatyka Org", "mode": "subscription", "interval": "year", "net_minor": 199000, "currency": "PLN"}
+        {
+          "id": "biomatyka-lab",
+          "name": "Biomatyka Lab",
+          "mode": "subscription",
+          "interval": "month",
+          "net_minor": 19900,
+          "currency": "PLN"
+        },
+        {
+          "id": "biomatyka-org",
+          "name": "Biomatyka Org",
+          "mode": "subscription",
+          "interval": "year",
+          "net_minor": 199000,
+          "currency": "PLN"
+        }
       ],
       "managed": "scaffold"
     },
@@ -1059,10 +2212,27 @@
       "brand": "Hejasa",
       "personauth_client_id": "pay-hejasa-com",
       "currency": "PLN",
-      "modes": ["subscription", "payment"],
+      "modes": [
+        "subscription",
+        "payment"
+      ],
       "plans": [
-        {"id": "hejasa-pro", "name": "Hejasa Pro", "mode": "subscription", "interval": "month", "net_minor": 14900, "currency": "PLN"},
-        {"id": "hejasa-team", "name": "Hejasa Team", "mode": "subscription", "interval": "year", "net_minor": 149000, "currency": "PLN"}
+        {
+          "id": "hejasa-pro",
+          "name": "Hejasa Pro",
+          "mode": "subscription",
+          "interval": "month",
+          "net_minor": 14900,
+          "currency": "PLN"
+        },
+        {
+          "id": "hejasa-team",
+          "name": "Hejasa Team",
+          "mode": "subscription",
+          "interval": "year",
+          "net_minor": 149000,
+          "currency": "PLN"
+        }
       ],
       "managed": "scaffold"
     },
@@ -1076,10 +2246,27 @@
       "brand": "SVGDoc",
       "personauth_client_id": "pay-svgdoc-com",
       "currency": "PLN",
-      "modes": ["subscription", "payment"],
+      "modes": [
+        "subscription",
+        "payment"
+      ],
       "plans": [
-        {"id": "svgdoc-pro", "name": "SVGDoc Pro", "mode": "subscription", "interval": "month", "net_minor": 11900, "currency": "PLN"},
-        {"id": "svgdoc-team", "name": "SVGDoc Team", "mode": "subscription", "interval": "year", "net_minor": 119000, "currency": "PLN"}
+        {
+          "id": "svgdoc-pro",
+          "name": "SVGDoc Pro",
+          "mode": "subscription",
+          "interval": "month",
+          "net_minor": 11900,
+          "currency": "PLN"
+        },
+        {
+          "id": "svgdoc-team",
+          "name": "SVGDoc Team",
+          "mode": "subscription",
+          "interval": "year",
+          "net_minor": 119000,
+          "currency": "PLN"
+        }
       ],
       "managed": "scaffold"
     }

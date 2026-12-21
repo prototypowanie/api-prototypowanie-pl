@@ -216,6 +216,11 @@ HTML;
           <div class="field" style="display:flex;align-items:end;padding-bottom:6px;"><label class="check" style="margin:0;"><input id="offActive" type="checkbox" checked> Aktywna w publicznym API</label></div>
         </div>
         <button class="btn primary" id="saveOfferBtn" type="button">Zapisz ofertę i opublikuj natychmiast w API</button>
+        <div class="preview-box" style="margin-top:14px;">
+          <div class="sub" style="margin-bottom:6px;">Snippety osadzenia cen live na stronie SaaS (<span class="mono">https://api.prototypowanie.pl/client/live-prices.js</span>):</div>
+          <pre id="offerEmbedSnippet" class="mono" style="margin:0;white-space:pre-wrap;color:#93c5fd;">&lt;span data-offer-price="start" data-offer-format="compact"&gt;4 900 PLN&lt;/span&gt;
+&lt;script src="https://api.prototypowanie.pl/client/live-prices.js" data-channel="pay-personauth-com" defer&gt;&lt;/script&gt;</pre>
+        </div>
       </div>
 
       <div class="card">
@@ -814,6 +819,15 @@ HTML;
       document.getElementById('offersAuditBody').innerHTML = (STATE.offers_audit || []).map(function (a) {
         return '<tr><td class="mono">' + esc(a.created_at) + '</td><td class="mono">' + esc(a.action) + '</td><td class="mono">' + esc(a.channel_id) + (a.plan_id ? '/' + esc(a.plan_id) : '') + '</td><td>' + esc(a.actor) + '</td></tr>';
       }).join('') || '<tr><td colspan="4" class="sub">Brak wpisów audytu.</td></tr>';
+
+      var snipEl = document.getElementById('offerEmbedSnippet');
+      var selCid = (document.getElementById('offChannelId').value || '').trim() || (list[0] && list[0].channel_id) || 'pay-personauth-com';
+      var selCh = list.find(function (c) { return c.channel_id === selCid; }) || list[0];
+      var selPid = (document.getElementById('offPlanId').value || '').trim() || (selCh && selCh.plans && selCh.plans[0] && selCh.plans[0].id) || 'starter';
+      if (snipEl && selCh) {
+        snipEl.textContent = '<span data-offer-price="' + selPid + '" data-offer-format="compact">...</span>\n'
+          + '<script src="https://api.prototypowanie.pl/client/live-prices.js" data-channel="' + selCh.channel_id + '" defer><\/script>';
+      }
     }
 
     function applyState(st) {
