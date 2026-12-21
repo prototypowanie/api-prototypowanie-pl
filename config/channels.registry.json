@@ -205,6 +205,150 @@
       "currency": "PLN",
       "modes": ["company-lookup", "checkout-merchant"],
       "managed": "portal-client"
+    },
+    {
+      "channel_id": "pay-heyasa-com",
+      "org": "heyasa",
+      "repo": "pay-heyasa-com",
+      "domain": "pay.heyasa.com",
+      "parent_domain": "heyasa.com",
+      "brand": "Heyasa",
+      "personauth_client_id": "pay-heyasa-com",
+      "currency": "PLN",
+      "modes": ["subscription", "payment"],
+      "plans": [
+        {"id": "heyasa-pro", "name": "Heyasa Pro", "mode": "subscription", "interval": "month", "net_minor": 14900, "currency": "PLN"},
+        {"id": "heyasa-team", "name": "Heyasa Team", "mode": "subscription", "interval": "year", "net_minor": 149000, "currency": "PLN"}
+      ],
+      "managed": "scaffold"
+    },
+    {
+      "channel_id": "pay-tellmesh-com",
+      "org": "tellmesh",
+      "repo": "pay-tellmesh-com",
+      "domain": "pay.tellmesh.com",
+      "parent_domain": "tellmesh.com",
+      "brand": "TellMesh",
+      "personauth_client_id": "pay-tellmesh-com",
+      "currency": "PLN",
+      "modes": ["subscription", "payment"],
+      "plans": [
+        {"id": "tellmesh-relay", "name": "TellMesh Relay", "mode": "subscription", "interval": "month", "net_minor": 9900, "currency": "PLN"},
+        {"id": "tellmesh-org", "name": "TellMesh Org", "mode": "subscription", "interval": "year", "net_minor": 99000, "currency": "PLN"}
+      ],
+      "managed": "scaffold"
+    },
+    {
+      "channel_id": "pay-digitname-com",
+      "org": "digitname",
+      "repo": "pay-digitname-com",
+      "domain": "pay.digitname.com",
+      "parent_domain": "digitname.com",
+      "brand": "DigitName",
+      "personauth_client_id": "pay-digitname-com",
+      "currency": "PLN",
+      "modes": ["subscription", "payment"],
+      "plans": [
+        {"id": "digitname-pro", "name": "DigitName Pro", "mode": "subscription", "interval": "month", "net_minor": 9900, "currency": "PLN"},
+        {"id": "digitname-broker", "name": "DigitName Broker", "mode": "subscription", "interval": "year", "net_minor": 99000, "currency": "PLN"}
+      ],
+      "managed": "scaffold"
+    },
+    {
+      "channel_id": "pay-kvmouse-com",
+      "org": "kvmouse",
+      "repo": "pay-kvmouse-com",
+      "domain": "pay.kvmouse.com",
+      "parent_domain": "kvmouse.com",
+      "brand": "KVMouse",
+      "personauth_client_id": "pay-kvmouse-com",
+      "currency": "PLN",
+      "modes": ["payment", "subscription"],
+      "plans": [
+        {"id": "kvmouse-device", "name": "KVMouse Hardware", "mode": "payment", "interval": "one_time", "net_minor": 29900, "currency": "PLN"},
+        {"id": "kvmouse-fleet", "name": "KVMouse Fleet", "mode": "subscription", "interval": "month", "net_minor": 14900, "currency": "PLN"}
+      ],
+      "managed": "scaffold"
+    },
+    {
+      "channel_id": "pay-meshmos-com",
+      "org": "meshmos",
+      "repo": "pay-meshmos-com",
+      "domain": "pay.meshmos.com",
+      "parent_domain": "meshmos.com",
+      "brand": "MeshMOS",
+      "personauth_client_id": "pay-meshmos-com",
+      "currency": "PLN",
+      "modes": ["subscription", "payment"],
+      "plans": [
+        {"id": "meshmos-node", "name": "MeshMOS Node", "mode": "subscription", "interval": "month", "net_minor": 12900, "currency": "PLN"},
+        {"id": "meshmos-cluster", "name": "MeshMOS Cluster", "mode": "subscription", "interval": "year", "net_minor": 129000, "currency": "PLN"}
+      ],
+      "managed": "scaffold"
+    },
+    {
+      "channel_id": "pay-multigit-com",
+      "org": "multigit-com",
+      "repo": "pay-multigit-com",
+      "domain": "pay.multigit.com",
+      "parent_domain": "multigit.com",
+      "brand": "MultiGit",
+      "personauth_client_id": "pay-multigit-com",
+      "currency": "PLN",
+      "modes": ["subscription", "payment"],
+      "plans": [
+        {"id": "multigit-pro", "name": "MultiGit Pro", "mode": "subscription", "interval": "month", "net_minor": 11900, "currency": "PLN"},
+        {"id": "multigit-org", "name": "MultiGit Org", "mode": "subscription", "interval": "year", "net_minor": 119000, "currency": "PLN"}
+      ],
+      "managed": "scaffold"
+    },
+    {
+      "channel_id": "pay-onmykey-com",
+      "org": "onmykey",
+      "repo": "pay-onmykey-com",
+      "domain": "pay.onmykey.com",
+      "parent_domain": "onmykey.com",
+      "brand": "OnMyKey",
+      "personauth_client_id": "pay-onmykey-com",
+      "currency": "PLN",
+      "modes": ["payment", "subscription"],
+      "plans": [
+        {"id": "onmykey-key", "name": "OnMyKey Device", "mode": "payment", "interval": "one_time", "net_minor": 19900, "currency": "PLN"},
+        {"id": "onmykey-vault", "name": "OnMyKey Vault", "mode": "subscription", "interval": "month", "net_minor": 9900, "currency": "PLN"}
+      ],
+      "managed": "scaffold"
+    },
+    {
+      "channel_id": "pay-taskinity-com",
+      "org": "taskinity",
+      "repo": "pay-taskinity-com",
+      "domain": "pay.taskinity.com",
+      "parent_domain": "taskinity.com",
+      "brand": "Taskinity",
+      "personauth_client_id": "pay-taskinity-com",
+      "currency": "PLN",
+      "modes": ["subscription", "payment"],
+      "plans": [
+        {"id": "taskinity-pro", "name": "Taskinity Pro", "mode": "subscription", "interval": "month", "net_minor": 12900, "currency": "PLN"},
+        {"id": "taskinity-team", "name": "Taskinity Team", "mode": "subscription", "interval": "year", "net_minor": 129000, "currency": "PLN"}
+      ],
+      "managed": "scaffold"
+    },
+    {
+      "channel_id": "pay-markpact-com",
+      "org": "markpact",
+      "repo": "pay-markpact-com",
+      "domain": "pay.markpact.com",
+      "parent_domain": "markpact.com",
+      "brand": "MarkPact",
+      "personauth_client_id": "pay-markpact-com",
+      "currency": "PLN",
+      "modes": ["subscription", "payment"],
+      "plans": [
+        {"id": "markpact-pro", "name": "MarkPact Pro", "mode": "subscription", "interval": "month", "net_minor": 11900, "currency": "PLN"},
+        {"id": "markpact-org", "name": "MarkPact Org", "mode": "subscription", "interval": "year", "net_minor": 119000, "currency": "PLN"}
+      ],
+      "managed": "scaffold"
     }
   ]
 }
