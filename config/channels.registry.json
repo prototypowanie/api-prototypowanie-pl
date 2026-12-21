@@ -912,6 +912,176 @@
         {"id": "publishing-org", "name": "Publishing Org", "mode": "subscription", "interval": "year", "net_minor": 149000, "currency": "PLN"}
       ],
       "managed": "scaffold"
+    },
+    {
+      "channel_id": "pay-teleoperator-pl",
+      "org": "subactor",
+      "repo": "pay-teleoperator-pl",
+      "domain": "pay.teleoperator.pl",
+      "parent_domain": "teleoperator.pl",
+      "plesk_host": "subactor",
+      "brand": "TeleOperator",
+      "personauth_client_id": "pay-teleoperator-pl",
+      "currency": "PLN",
+      "modes": ["subscription", "payment"],
+      "plans": [
+        {"id": "teleoperator-pro", "name": "TeleOperator Pro", "mode": "subscription", "interval": "month", "net_minor": 19900, "currency": "PLN"},
+        {"id": "teleoperator-fleet", "name": "TeleOperator Fleet", "mode": "subscription", "interval": "year", "net_minor": 199000, "currency": "PLN"}
+      ],
+      "managed": "scaffold"
+    },
+    {
+      "channel_id": "pay-sub-actor",
+      "org": "subactor",
+      "repo": "pay-sub-actor",
+      "domain": "pay.sub.actor",
+      "parent_domain": "sub.actor",
+      "plesk_host": "subactor",
+      "brand": "SubActor",
+      "personauth_client_id": "pay-sub-actor",
+      "currency": "PLN",
+      "modes": ["subscription", "payment"],
+      "plans": [
+        {"id": "subactor-node", "name": "Sub.Actor Node", "mode": "subscription", "interval": "month", "net_minor": 14900, "currency": "PLN"},
+        {"id": "subactor-org", "name": "Sub.Actor Org", "mode": "subscription", "interval": "year", "net_minor": 149000, "currency": "PLN"}
+      ],
+      "managed": "scaffold"
+    },
+    {
+      "channel_id": "pay-obslugabiurowa-pl",
+      "org": "founder-pl",
+      "repo": "pay-obslugabiurowa-pl",
+      "domain": "pay.obslugabiurowa.pl",
+      "parent_domain": "obslugabiurowa.pl",
+      "plesk_host": "subactor",
+      "brand": "ObslugaBiurowa",
+      "personauth_client_id": "pay-obslugabiurowa-pl",
+      "currency": "PLN",
+      "modes": ["subscription", "payment"],
+      "plans": [
+        {"id": "biuro-pro", "name": "ObslugaBiurowa Pro", "mode": "subscription", "interval": "month", "net_minor": 12900, "currency": "PLN"},
+        {"id": "biuro-firma", "name": "ObslugaBiurowa Firma", "mode": "subscription", "interval": "year", "net_minor": 129000, "currency": "PLN"}
+      ],
+      "managed": "scaffold"
+    },
+    {
+      "channel_id": "pay-cybermysz-pl",
+      "org": "kvmouse",
+      "repo": "pay-cybermysz-pl",
+      "domain": "pay.cybermysz.pl",
+      "parent_domain": "cybermysz.pl",
+      "plesk_host": "subactor",
+      "brand": "CyberMysz",
+      "personauth_client_id": "pay-cybermysz-pl",
+      "currency": "PLN",
+      "modes": ["payment", "subscription"],
+      "plans": [
+        {"id": "cybermysz-hw", "name": "CyberMysz Hardware", "mode": "payment", "interval": "one_time", "net_minor": 24900, "currency": "PLN"},
+        {"id": "cybermysz-pro", "name": "CyberMysz Pro", "mode": "subscription", "interval": "month", "net_minor": 9900, "currency": "PLN"}
+      ],
+      "managed": "scaffold"
+    },
+    {
+      "channel_id": "pay-kvmat-com",
+      "org": "kvmouse",
+      "repo": "pay-kvmat-com",
+      "domain": "pay.kvmat.com",
+      "parent_domain": "kvmat.com",
+      "plesk_host": "subactor",
+      "brand": "KVMat",
+      "personauth_client_id": "pay-kvmat-com",
+      "currency": "PLN",
+      "modes": ["payment", "subscription"],
+      "plans": [
+        {"id": "kvmat-unit", "name": "KVMat Matrix Unit", "mode": "payment", "interval": "one_time", "net_minor": 39900, "currency": "PLN"},
+        {"id": "kvmat-fleet", "name": "KVMat Fleet", "mode": "subscription", "interval": "month", "net_minor": 14900, "currency": "PLN"}
+      ],
+      "managed": "scaffold"
+    },
+    {
+      "channel_id": "pay-rutyny-pl",
+      "org": "prototypowanie",
+      "repo": "pay-rutyny-pl",
+      "domain": "pay.rutyny.pl",
+      "parent_domain": "rutyny.pl",
+      "plesk_host": "plesk",
+      "brand": "Rutyny",
+      "personauth_client_id": "pay-rutyny-pl",
+      "currency": "PLN",
+      "modes": ["subscription", "payment"],
+      "plans": [
+        {"id": "rutyny-pro", "name": "Rutyny Pro", "mode": "subscription", "interval": "month", "net_minor": 12900, "currency": "PLN"},
+        {"id": "rutyny-org", "name": "Rutyny Org", "mode": "subscription", "interval": "year", "net_minor": 129000, "currency": "PLN"}
+      ],
+      "managed": "scaffold"
+    },
+    {
+      "channel_id": "pay-anonimizacja-pl",
+      "org": "subactor",
+      "repo": "pay-anonimizacja-pl",
+      "domain": "pay.anonimizacja.pl",
+      "parent_domain": "anonimizacja.pl",
+      "plesk_host": "plesk",
+      "brand": "Anonimizacja",
+      "personauth_client_id": "pay-anonimizacja-pl",
+      "currency": "PLN",
+      "modes": ["subscription", "payment"],
+      "plans": [
+        {"id": "anonimizacja-pro", "name": "Anonimizacja Pro", "mode": "subscription", "interval": "month", "net_minor": 19900, "currency": "PLN"},
+        {"id": "anonimizacja-org", "name": "Anonimizacja Org", "mode": "subscription", "interval": "year", "net_minor": 199000, "currency": "PLN"}
+      ],
+      "managed": "scaffold"
+    },
+    {
+      "channel_id": "pay-biomatyka-pl",
+      "org": "biomatyk",
+      "repo": "pay-biomatyka-pl",
+      "domain": "pay.biomatyka.pl",
+      "parent_domain": "biomatyka.pl",
+      "plesk_host": "plesk",
+      "brand": "Biomatyka",
+      "personauth_client_id": "pay-biomatyka-pl",
+      "currency": "PLN",
+      "modes": ["subscription", "payment"],
+      "plans": [
+        {"id": "biomatyka-lab", "name": "Biomatyka Lab", "mode": "subscription", "interval": "month", "net_minor": 19900, "currency": "PLN"},
+        {"id": "biomatyka-org", "name": "Biomatyka Org", "mode": "subscription", "interval": "year", "net_minor": 199000, "currency": "PLN"}
+      ],
+      "managed": "scaffold"
+    },
+    {
+      "channel_id": "pay-hejasa-com",
+      "org": "heyasa",
+      "repo": "pay-hejasa-com",
+      "domain": "pay.hejasa.com",
+      "parent_domain": "hejasa.com",
+      "plesk_host": "plesk",
+      "brand": "Hejasa",
+      "personauth_client_id": "pay-hejasa-com",
+      "currency": "PLN",
+      "modes": ["subscription", "payment"],
+      "plans": [
+        {"id": "hejasa-pro", "name": "Hejasa Pro", "mode": "subscription", "interval": "month", "net_minor": 14900, "currency": "PLN"},
+        {"id": "hejasa-team", "name": "Hejasa Team", "mode": "subscription", "interval": "year", "net_minor": 149000, "currency": "PLN"}
+      ],
+      "managed": "scaffold"
+    },
+    {
+      "channel_id": "pay-svgdoc-com",
+      "org": "prototypowanie",
+      "repo": "pay-svgdoc-com",
+      "domain": "pay.svgdoc.com",
+      "parent_domain": "svgdoc.com",
+      "plesk_host": "plesk",
+      "brand": "SVGDoc",
+      "personauth_client_id": "pay-svgdoc-com",
+      "currency": "PLN",
+      "modes": ["subscription", "payment"],
+      "plans": [
+        {"id": "svgdoc-pro", "name": "SVGDoc Pro", "mode": "subscription", "interval": "month", "net_minor": 11900, "currency": "PLN"},
+        {"id": "svgdoc-team", "name": "SVGDoc Team", "mode": "subscription", "interval": "year", "net_minor": 119000, "currency": "PLN"}
+      ],
+      "managed": "scaffold"
     }
   ]
 }

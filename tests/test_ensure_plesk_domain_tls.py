@@ -258,6 +258,47 @@ class EnsurePleskDomainTlsTests(unittest.TestCase):
         mock_cf.assert_not_called()
         mock_le.assert_called_once()
 
+    @mock.patch.object(healer, "query_dns_a", return_value=["217.160.250.222"])
+    @mock.patch.object(healer, "query_delegated_ns", return_value=["apollo.ns.cloudflare.com"])
+    @mock.patch.object(healer, "_extract_cf_csrf", return_value="csrf-token")
+    @mock.patch.object(healer, "_cf_api_request")
+    def test_cloudflaredns_apex_import_reconciles_stale_a_record(
+        self,
+        mock_cf: mock.Mock,
+        _mock_csrf: mock.Mock,
+        _mock_ns: mock.Mock,
+        _mock_dns: mock.Mock,
+    ) -> None:
+        client = mock.MagicMock()
+        client.base_url = "https://prototypowanie.pl:8443"
+        client.request_json.side_effect = [
+            (200, [{"id": 101, "type": "A", "host": "example.com.", "value": "194.164.49.193"}]),
+            (200, {"status": "success"}),
+            (201, {"id": 102}),
+        ]
+        mock_cf.side_effect = [
+            (200, []),
+            (201, {}),
+            (202, {}),
+            (201, {}),
+        ]
+
+        res = healer._sync_cloudflaredns(
+            client,
+            zone_domain="example.com",
+            target_domain="example.com",
+            parent_domain=None,
+            docroot="httpdocs",
+            expected_ip="217.160.250.222",
+        )
+        self.assertTrue(res["dns_synced"])
+        self.assertEqual(res["actions"], ["import", "reconcile_apex_a", "autosync_enable", "export"])
+        self.assertEqual(client.request_json.call_args_list[1].args, ("DELETE", "/dns/records/101"))
+        self.assertEqual(
+            client.request_json.call_args_list[2].args,
+            ("POST", "/dns/records?domain=example.com", {"type": "A", "host": "", "value": "217.160.250.222", "ttl": 300}),
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

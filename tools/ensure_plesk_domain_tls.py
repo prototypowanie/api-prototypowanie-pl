@@ -178,6 +178,39 @@ def _ensure_dns_a_record(
     return "created"
 
 
+def _reconcile_apex_dns_a(
+    client: PleskClient,
+    zone_domain: str,
+    expected_ip: str,
+) -> str:
+    zone = validate_domain(zone_domain)
+    zone_dot = zone + "."
+    _, dns_records = client.request_json("GET", f"/dns/records?domain={urllib.parse.quote(zone, safe='')}")
+    changed = False
+    has_expected = False
+    for rec in (dns_records if isinstance(dns_records, list) else []):
+        if str(rec.get("type", "")).upper() != "A":
+            continue
+        host_val = str(rec.get("host", "")).strip().lower()
+        if host_val not in ("", zone, zone_dot):
+            continue
+        if str(rec.get("value", "")).strip() == expected_ip:
+            has_expected = True
+            continue
+        rec_id = rec.get("id")
+        if rec_id is not None:
+            client.request_json("DELETE", f"/dns/records/{int(rec_id)}")
+            changed = True
+    if not has_expected:
+        client.request_json(
+            "POST",
+            f"/dns/records?domain={urllib.parse.quote(zone, safe='')}",
+            {"type": "A", "host": "", "value": expected_ip, "ttl": 300},
+        )
+        changed = True
+    return "reconciled" if changed else "unchanged"
+
+
 def _ensure_subdomain_idempotent(
     client: PleskClient,
     *,
@@ -278,6 +311,9 @@ def _sync_cloudflaredns(
                     apply=True,
                 )
             actions.append("readd_subdomain_a")
+        else:
+            _reconcile_apex_dns_a(client, zone_domain, expected_ip)
+            actions.append("reconcile_apex_a")
         _cf_api_request(opener, client.base_url, csrf, "PUT", "/api/domain/autosync/enable", {"domainNameList": [zone_domain]})
         actions.append("autosync_enable")
 
