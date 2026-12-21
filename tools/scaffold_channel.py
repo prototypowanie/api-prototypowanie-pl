@@ -30,6 +30,7 @@ def generate_channel(ch: dict, target_dir: Path, router_url: str, issuer: str) -
     repo = ch["repo"]
     domain = ch["domain"]
     parent_domain = ch["parent_domain"]
+    plesk_host = str(ch.get("plesk_host") or "plesk")
     brand = ch["brand"]
     channel_id = ch["channel_id"]
     client_id = ch["personauth_client_id"]
@@ -1281,7 +1282,7 @@ try {{
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
-PLESK_HOST="${{PLESK_HOST:-plesk}}"
+PLESK_HOST="${{PLESK_HOST:-{plesk_host}}}"
 VHOST_ROOT="${{VHOST_ROOT:-/var/www/vhosts/{parent_domain}}}"
 HTTPDOCS_DIR="{httpdocs_dir}"
 APP_LIB_DIR="{app_lib_dir}"
@@ -1402,7 +1403,7 @@ check: test
     )
     ssot = {
         "schema": "wellmanifest.project-ssot/v1",
-        "id": f"{org}.{repo}",
+        "id": f"{org.lower()}.{repo.lower()}",
         "name": f"{brand} Payment Channel ({domain})",
         "version": "0.1.0",
         "purpose": f"Authenticated-only payment and subscription channel for {parent_domain} routing intents to https://api.prototypowanie.pl.",

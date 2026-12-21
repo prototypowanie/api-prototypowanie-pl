@@ -1,0 +1,88 @@
+name: Payment Router & Commercial Channel Fleet
+project_name: api-prototypowanie-pl
+project_type: infrastructure
+domain: payments
+goal: Maintain central payment router (api.prototypowanie.pl), expand commercial pay-* channels, and automate Plesk domain/TLS provisioning
+goals:
+- Roll out Wave 4 payment channels for active commercial domains on subactor and plesk
+- Integrate checkout CTAs and subscription panels across Wave 2 product repositories
+- Keep Plesk domains, CloudflareDNS sync, and exact-SAN Let's Encrypt certificates self-healing via Plesk API
+- Maintain contract tests for regional PSP adapters (Stripe, Przelewy24, PayU, PayPal)
+quality_gates:
+- name: Router Test Suite
+  criteria:
+  - make test passes cleanly across PHP lint, router unit tests, and HTTP checks
+  metric: Router Test Suite
+  threshold: PASS
+- name: Live Channel Healthz
+  criteria:
+  - All managed pay-* channels respond HTTP 200 on healthz and HTTP 401 unauthenticated
+  metric: Live Channel Healthz
+  threshold: 100%
+sprints:
+- id: sprint-wave4
+  name: Wave 4 Rollout, Product UI Integration & PSP Readiness
+  duration: 2 weeks
+  objectives:
+  - Expand pay-* channels and finish product UI checkout wiring
+  - Harden Plesk domain/TLS automation and PSP contract coverage
+  task_patterns:
+  - id: ticket-pay-wave4-subactor
+    name: Roll out Wave 4 subactor pay channels
+    description: Register, scaffold, push, provision Plesk domains/certs via tools/ensure_plesk_domain_tls.py, and publish pay.broxeen.com, pay.semcod.com, pay.mask.services, pay.ifuri.com, pay.urirun.com, pay.coru.dev.
+    task_type: feature
+    priority: high
+    estimate: 2d
+    files:
+    - config/channels.registry.json
+    - tools/scaffold_channel.py
+    - tools/ensure_plesk_domain_tls.py
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-pay-wave2-site-ui
+    name: Wire Wave 2 product site checkout links
+    description: Integrate authenticated pay.* checkout CTAs and channel metadata across Wave 2 product repos (heyasa, tellmesh, digitname, kvmouse, meshmos, multigit-com, onmykey, taskinity, markpact).
+    task_type: feature
+    priority: high
+    estimate: 2d
+    files:
+    - config/channels.registry.json
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-pay-clonerd-hmac
+    name: Align pay.clonerd.com with router HMAC protocol
+    description: Submit governed PR in clonerd-com/pay-clonerd-com aligning outbound checkout intent signing and geo-routing with api.prototypowanie.pl HMAC headers.
+    task_type: integration
+    priority: medium
+    estimate: 1d
+    files:
+    - app/lib/RouterCrypto.php
+    - config/channels.registry.json
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-pay-psp-live-adapters
+    name: Add live PSP adapter contract tests
+    description: Expand tests/test_router.php with offline contract tests for Stripe, Przelewy24, PayU, and PayPal adapters gated cleanly until Lockerless live PSP keys are provisioned.
+    task_type: test
+    priority: medium
+    estimate: 1d
+    files:
+    - app/lib/GeoRouter.php
+    - tests/test_router.php
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-pay-plesk-selfheal-tests
+    name: Add unit tests for Plesk domain and TLS self-healer
+    description: Add mocked unit tests covering top-level domain creation, PLS-HTTP-409 idempotent subdomain retry, CloudflareDNS import/re-add/export, and Let's Encrypt issuance in tools/ensure_plesk_domain_tls.py.
+    task_type: test
+    priority: medium
+    estimate: 1d
+    files:
+    - tools/ensure_plesk_domain_tls.py
+    model_hints:
+      planning: balanced
+      implementation: balanced

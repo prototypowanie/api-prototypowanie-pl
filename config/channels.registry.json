@@ -27,6 +27,7 @@
       "repo": "pay-clonerd-com",
       "domain": "pay.clonerd.com",
       "parent_domain": "clonerd.com",
+      "plesk_host": "external",
       "brand": "Clonerd",
       "personauth_client_id": "user-clonerd-com",
       "currency": "PLN",
@@ -76,6 +77,7 @@
       "repo": "pay-subactor-com",
       "domain": "pay.subactor.com",
       "parent_domain": "subactor.com",
+      "plesk_host": "subactor",
       "brand": "Subactor",
       "personauth_client_id": "pay-subactor-com",
       "currency": "EUR",
@@ -347,6 +349,40 @@
       "plans": [
         {"id": "markpact-pro", "name": "MarkPact Pro", "mode": "subscription", "interval": "month", "net_minor": 11900, "currency": "PLN"},
         {"id": "markpact-org", "name": "MarkPact Org", "mode": "subscription", "interval": "year", "net_minor": 119000, "currency": "PLN"}
+      ],
+      "managed": "scaffold"
+    },
+    {
+      "channel_id": "pay-founder-pl",
+      "org": "founder-pl",
+      "repo": "pay-founder-pl",
+      "domain": "pay.founder.pl",
+      "parent_domain": "founder.pl",
+      "plesk_host": "subactor",
+      "brand": "Founder",
+      "personauth_client_id": "pay-founder-pl",
+      "currency": "PLN",
+      "modes": ["subscription", "payment"],
+      "plans": [
+        {"id": "founder-pro", "name": "Founder Pro", "mode": "subscription", "interval": "month", "net_minor": 14900, "currency": "PLN"},
+        {"id": "founder-team", "name": "Founder Team", "mode": "subscription", "interval": "year", "net_minor": 149000, "currency": "PLN"}
+      ],
+      "managed": "scaffold"
+    },
+    {
+      "channel_id": "pay-clikvm-com",
+      "org": "cliKVM",
+      "repo": "pay-clikvm-com",
+      "domain": "pay.clikvm.com",
+      "parent_domain": "clikvm.com",
+      "plesk_host": "subactor",
+      "brand": "cliKVM",
+      "personauth_client_id": "pay-clikvm-com",
+      "currency": "PLN",
+      "modes": ["payment", "subscription"],
+      "plans": [
+        {"id": "clikvm-device", "name": "cliKVM Hardware", "mode": "payment", "interval": "one_time", "net_minor": 29900, "currency": "PLN"},
+        {"id": "clikvm-fleet", "name": "cliKVM Fleet", "mode": "subscription", "interval": "month", "net_minor": 14900, "currency": "PLN"}
       ],
       "managed": "scaffold"
     }
