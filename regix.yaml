@@ -1,0 +1,33 @@
+# Regression Index configuration for api.prototypowanie.pl
+regix:
+  workdir: .
+
+  gates:
+    hard:
+      cc: 15
+      mi: 10
+      coverage: 0
+      length: 160
+      docstring: 0
+      quality: 0.0
+    target:
+      cc: 12
+      mi: 25
+      coverage: 50
+      length: 100
+      docstring: 50
+      quality: 0.50
+    on_regression: warn
+    fail_exit_code: 1
+
+  exclude:
+    - "tests/*"
+    - "docs/*"
+    - ".planfile/*"
+    - ".subactor/*"
+    - ".koru/*"
+
+  output:
+    format: rich
+    dir: .regix/
+    show_improvements: true

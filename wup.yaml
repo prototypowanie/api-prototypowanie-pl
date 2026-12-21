@@ -1,0 +1,39 @@
+# WUP (What's Up) on-change watcher configuration for api.prototypowanie.pl
+project:
+  name: api-prototypowanie-pl
+  description: Central geo-routed payment & NIP/VAT-UE router (https://api.prototypowanie.pl)
+
+watch:
+  paths:
+    - app/**
+    - config/**
+    - tools/**
+    - tests/**
+  exclude_patterns:
+    - "*.md"
+    - "*.sqlite*"
+    - ".planfile/**"
+    - ".subactor/**"
+    - ".koru/**"
+  file_types:
+    - .php
+    - .py
+    - .json
+
+services:
+  - name: pay-router
+    root: app
+    paths:
+      - app/**
+      - config/**
+      - tests/**
+    type: php
+    quick_tests:
+      command: "python3 -m unittest discover -s tests -p 'test_*.py' && php -l app/public/api.php"
+    full_tests:
+      command: "make test"
+
+test_strategy:
+  quick:
+    debounce_s: 2
+    max_queue: 5

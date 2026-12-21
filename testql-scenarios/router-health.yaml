@@ -1,0 +1,27 @@
+# TestQL HTTP behavioral probes for api.prototypowanie.pl
+CONFIG[2]{key, value}:
+  base_url, https://api.prototypowanie.pl
+  timeout_ms, 10000
+
+GET /api.php?op=healthz
+ASSERT_STATUS 200
+ASSERT_JSON_CONTAINS "ok": true
+
+GET /api.php?op=route&country=PL&mode=subscription
+ASSERT_STATUS 200
+ASSERT_JSON_CONTAINS "region": "PL"
+
+GET /api.php?op=route&country=DE&mode=subscription
+ASSERT_STATUS 200
+ASSERT_JSON_CONTAINS "region": "EU"
+
+GET /api.php?op=route&country=US&mode=payment
+ASSERT_STATUS 200
+ASSERT_JSON_CONTAINS "region": "GLOBAL"
+
+GET /api.php?op=company/providers
+ASSERT_STATUS 200
+ASSERT_JSON_CONTAINS "cache_stats"
+
+GET /api.php?op=intents/status&id=unauth
+ASSERT_STATUS 401

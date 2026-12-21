@@ -572,6 +572,40 @@
         {"id": "2usbc-pro", "name": "2USBC Pro", "mode": "subscription", "interval": "month", "net_minor": 9900, "currency": "PLN"}
       ],
       "managed": "scaffold"
+    },
+    {
+      "channel_id": "pay-telemonit-pl",
+      "org": "telemonit",
+      "repo": "pay-telemonit-pl",
+      "domain": "pay.telemonit.pl",
+      "parent_domain": "telemonit.pl",
+      "plesk_host": "plesk",
+      "brand": "TeleMonit",
+      "personauth_client_id": "pay-telemonit-pl",
+      "currency": "PLN",
+      "modes": ["subscription", "payment"],
+      "plans": [
+        {"id": "telemonit-pro", "name": "TeleMonit Pro", "mode": "subscription", "interval": "month", "net_minor": 14900, "currency": "PLN"},
+        {"id": "telemonit-fleet", "name": "TeleMonit Fleet", "mode": "subscription", "interval": "year", "net_minor": 149000, "currency": "PLN"}
+      ],
+      "managed": "scaffold"
+    },
+    {
+      "channel_id": "pay-wellmanifest-com",
+      "org": "wellmanifest",
+      "repo": "pay-wellmanifest-com",
+      "domain": "pay.wellmanifest.com",
+      "parent_domain": "wellmanifest.com",
+      "plesk_host": "plesk",
+      "brand": "WellManifest",
+      "personauth_client_id": "pay-wellmanifest-com",
+      "currency": "PLN",
+      "modes": ["subscription", "payment"],
+      "plans": [
+        {"id": "wellmanifest-org", "name": "WellManifest Org", "mode": "subscription", "interval": "month", "net_minor": 19900, "currency": "PLN"},
+        {"id": "wellmanifest-enterprise", "name": "WellManifest Enterprise", "mode": "subscription", "interval": "year", "net_minor": 199000, "currency": "PLN"}
+      ],
+      "managed": "scaffold"
     }
   ]
 }
