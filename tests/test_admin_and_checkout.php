@@ -49,6 +49,16 @@ function httpCall(string $url, string $method = 'GET', ?string $body = null, arr
     return 0;
 }
 
+function pickFreePortAdmin(): int
+{
+    $sock = @stream_socket_server('tcp://127.0.0.1:0');
+    assertCheck($sock !== false, 'allocated ephemeral loopback port');
+    $name = stream_socket_get_name($sock, false);
+    fclose($sock);
+    $parts = explode(':', (string)$name);
+    return (int)end($parts);
+}
+
 $tmp = sys_get_temp_dir() . '/prototypowanie-admin-checkout-' . bin2hex(random_bytes(4));
 mkdir($tmp, 0700, true);
 $pids = [];
@@ -58,8 +68,8 @@ try {
     $cfgFile = $tmp . '/api.config.php';
     $dbFile = $tmp . '/router.sqlite';
     $overrideFile = $tmp . '/routing.rules.override.json';
-    $publicPort = 18995;
-    $adminPort = 18996;
+    $publicPort = pickFreePortAdmin();
+    $adminPort = pickFreePortAdmin();
 
     file_put_contents($cfgFile, "<?php\nreturn " . var_export([
         'base_url' => "http://127.0.0.1:{$publicPort}",
@@ -204,7 +214,7 @@ try {
     assertCheck(httpCall("http://127.0.0.1:{$unauthAdminPort}/api.php?op=admin/providers", 'POST', '{}') === 401, 'unauthenticated admin/providers returns 401');
 
     // Wrong PersonAuth email -> 403
-    $wrongPort = 18994;
+    $wrongPort = pickFreePortAdmin();
     $wrongPid = (int)trim((string)shell_exec(sprintf(
         'PROTOTYPOWANIE_PAY_API_CONFIG=%s PROTOTYPOWANIE_PAY_API_DB=%s PROTOTYPOWANIE_ROUTING_OVERRIDE_FILE=%s PROTOTYPOWANIE_PAY_ALLOW_LOOPBACK=1 PROTOTYPOWANIE_ADMIN_TEST_EMAIL=intruder@personauth.com php -S 127.0.0.1:%d -t %s >/dev/null 2>&1 & echo $!',
         escapeshellarg($cfgFile),
@@ -224,7 +234,7 @@ try {
     assertCheck(httpCall("http://127.0.0.1:{$wrongPort}/api.php?op=admin/state") === 403, 'wrong PersonAuth email rejected with 403 on admin/state');
 
     // Allowed email info@prototypowanie.pl -> 200 + masked secrets + CSRF enforcement + live mutations
-    $okPort = 18993;
+    $okPort = pickFreePortAdmin();
     $okPid = (int)trim((string)shell_exec(sprintf(
         'PROTOTYPOWANIE_PAY_API_CONFIG=%s PROTOTYPOWANIE_PAY_API_DB=%s PROTOTYPOWANIE_ROUTING_OVERRIDE_FILE=%s PROTOTYPOWANIE_PAY_ALLOW_LOOPBACK=1 PROTOTYPOWANIE_ADMIN_TEST_EMAIL=info@prototypowanie.pl php -S 127.0.0.1:%d -t %s >/dev/null 2>&1 & echo $!',
         escapeshellarg($cfgFile),
