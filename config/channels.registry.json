@@ -742,6 +742,176 @@
         {"id": "streamware-edge", "name": "StreamWare Edge", "mode": "subscription", "interval": "year", "net_minor": 149000, "currency": "PLN"}
       ],
       "managed": "scaffold"
+    },
+    {
+      "channel_id": "pay-coru-dev",
+      "org": "subactor",
+      "repo": "pay-coru-dev",
+      "domain": "pay.coru.dev",
+      "parent_domain": "coru.dev",
+      "plesk_host": "subactor",
+      "brand": "Coru",
+      "personauth_client_id": "pay-coru-dev",
+      "currency": "PLN",
+      "modes": ["subscription", "payment"],
+      "plans": [
+        {"id": "coru-pro", "name": "Coru Pro", "mode": "subscription", "interval": "month", "net_minor": 14900, "currency": "PLN"},
+        {"id": "coru-org", "name": "Coru Org", "mode": "subscription", "interval": "year", "net_minor": 149000, "currency": "PLN"}
+      ],
+      "managed": "scaffold"
+    },
+    {
+      "channel_id": "pay-automatyzacjaprocesow-pl",
+      "org": "subactor",
+      "repo": "pay-automatyzacjaprocesow-pl",
+      "domain": "pay.automatyzacjaprocesow.pl",
+      "parent_domain": "automatyzacjaprocesow.pl",
+      "plesk_host": "subactor",
+      "brand": "AutomatyzacjaProcesow",
+      "personauth_client_id": "pay-automatyzacjaprocesow-pl",
+      "currency": "PLN",
+      "modes": ["subscription", "payment"],
+      "plans": [
+        {"id": "auto-pro", "name": "AutomatyzacjaProcesow Pro", "mode": "subscription", "interval": "month", "net_minor": 19900, "currency": "PLN"},
+        {"id": "auto-firm", "name": "AutomatyzacjaProcesow Firma", "mode": "subscription", "interval": "year", "net_minor": 199000, "currency": "PLN"}
+      ],
+      "managed": "scaffold"
+    },
+    {
+      "channel_id": "pay-autonomicznosc-pl",
+      "org": "subactor",
+      "repo": "pay-autonomicznosc-pl",
+      "domain": "pay.autonomicznosc.pl",
+      "parent_domain": "autonomicznosc.pl",
+      "plesk_host": "subactor",
+      "brand": "Autonomicznosc",
+      "personauth_client_id": "pay-autonomicznosc-pl",
+      "currency": "PLN",
+      "modes": ["subscription", "payment"],
+      "plans": [
+        {"id": "autonom-pro", "name": "Autonomicznosc Pro", "mode": "subscription", "interval": "month", "net_minor": 19900, "currency": "PLN"},
+        {"id": "autonom-fleet", "name": "Autonomicznosc Fleet", "mode": "subscription", "interval": "year", "net_minor": 199000, "currency": "PLN"}
+      ],
+      "managed": "scaffold"
+    },
+    {
+      "channel_id": "pay-maskuj-pl",
+      "org": "subactor",
+      "repo": "pay-maskuj-pl",
+      "domain": "pay.maskuj.pl",
+      "parent_domain": "maskuj.pl",
+      "plesk_host": "subactor",
+      "brand": "Maskuj",
+      "personauth_client_id": "pay-maskuj-pl",
+      "currency": "PLN",
+      "modes": ["subscription", "payment"],
+      "plans": [
+        {"id": "maskuj-pro", "name": "Maskuj Pro", "mode": "subscription", "interval": "month", "net_minor": 12900, "currency": "PLN"},
+        {"id": "maskuj-org", "name": "Maskuj Org", "mode": "subscription", "interval": "year", "net_minor": 129000, "currency": "PLN"}
+      ],
+      "managed": "scaffold"
+    },
+    {
+      "channel_id": "pay-prototyp3d-pl",
+      "org": "prototypowanie",
+      "repo": "pay-prototyp3d-pl",
+      "domain": "pay.prototyp3d.pl",
+      "parent_domain": "prototyp3d.pl",
+      "plesk_host": "subactor",
+      "brand": "Prototyp3D",
+      "personauth_client_id": "pay-prototyp3d-pl",
+      "currency": "PLN",
+      "modes": ["payment", "subscription"],
+      "plans": [
+        {"id": "prototyp3d-sprint", "name": "Prototyp3D Sprint", "mode": "payment", "interval": "one_time", "net_minor": 190000, "currency": "PLN"},
+        {"id": "prototyp3d-pro", "name": "Prototyp3D Pro", "mode": "subscription", "interval": "month", "net_minor": 19900, "currency": "PLN"}
+      ],
+      "managed": "scaffold"
+    },
+    {
+      "channel_id": "pay-dorywcze-pl",
+      "org": "founder-pl",
+      "repo": "pay-dorywcze-pl",
+      "domain": "pay.dorywcze.pl",
+      "parent_domain": "dorywcze.pl",
+      "plesk_host": "subactor",
+      "brand": "Dorywcze",
+      "personauth_client_id": "pay-dorywcze-pl",
+      "currency": "PLN",
+      "modes": ["subscription", "payment"],
+      "plans": [
+        {"id": "dorywcze-pro", "name": "Dorywcze Pro", "mode": "subscription", "interval": "month", "net_minor": 9900, "currency": "PLN"},
+        {"id": "dorywcze-team", "name": "Dorywcze Team", "mode": "subscription", "interval": "year", "net_minor": 99000, "currency": "PLN"}
+      ],
+      "managed": "scaffold"
+    },
+    {
+      "channel_id": "pay-deployment-pl",
+      "org": "prototypowanie",
+      "repo": "pay-deployment-pl",
+      "domain": "pay.deployment.pl",
+      "parent_domain": "deployment.pl",
+      "plesk_host": "plesk",
+      "brand": "Deployment",
+      "personauth_client_id": "pay-deployment-pl",
+      "currency": "PLN",
+      "modes": ["subscription", "payment"],
+      "plans": [
+        {"id": "deployment-pro", "name": "Deployment Pro", "mode": "subscription", "interval": "month", "net_minor": 14900, "currency": "PLN"},
+        {"id": "deployment-org", "name": "Deployment Org", "mode": "subscription", "interval": "year", "net_minor": 149000, "currency": "PLN"}
+      ],
+      "managed": "scaffold"
+    },
+    {
+      "channel_id": "pay-estymacja-pl",
+      "org": "prototypowanie",
+      "repo": "pay-estymacja-pl",
+      "domain": "pay.estymacja.pl",
+      "parent_domain": "estymacja.pl",
+      "plesk_host": "plesk",
+      "brand": "Estymacja",
+      "personauth_client_id": "pay-estymacja-pl",
+      "currency": "PLN",
+      "modes": ["subscription", "payment"],
+      "plans": [
+        {"id": "estymacja-pro", "name": "Estymacja Pro", "mode": "subscription", "interval": "month", "net_minor": 12900, "currency": "PLN"},
+        {"id": "estymacja-biuro", "name": "Estymacja Biuro", "mode": "subscription", "interval": "year", "net_minor": 129000, "currency": "PLN"}
+      ],
+      "managed": "scaffold"
+    },
+    {
+      "channel_id": "pay-gitops-pl",
+      "org": "prototypowanie",
+      "repo": "pay-gitops-pl",
+      "domain": "pay.gitops.pl",
+      "parent_domain": "gitops.pl",
+      "plesk_host": "plesk",
+      "brand": "GitOps",
+      "personauth_client_id": "pay-gitops-pl",
+      "currency": "PLN",
+      "modes": ["subscription", "payment"],
+      "plans": [
+        {"id": "gitops-pro", "name": "GitOps Pro", "mode": "subscription", "interval": "month", "net_minor": 14900, "currency": "PLN"},
+        {"id": "gitops-fleet", "name": "GitOps Fleet", "mode": "subscription", "interval": "year", "net_minor": 149000, "currency": "PLN"}
+      ],
+      "managed": "scaffold"
+    },
+    {
+      "channel_id": "pay-publishing-pl",
+      "org": "prototypowanie",
+      "repo": "pay-publishing-pl",
+      "domain": "pay.publishing.pl",
+      "parent_domain": "publishing.pl",
+      "plesk_host": "plesk",
+      "brand": "Publishing",
+      "personauth_client_id": "pay-publishing-pl",
+      "currency": "PLN",
+      "modes": ["subscription", "payment"],
+      "plans": [
+        {"id": "publishing-pro", "name": "Publishing Pro", "mode": "subscription", "interval": "month", "net_minor": 14900, "currency": "PLN"},
+        {"id": "publishing-org", "name": "Publishing Org", "mode": "subscription", "interval": "year", "net_minor": 149000, "currency": "PLN"}
+      ],
+      "managed": "scaffold"
     }
   ]
 }
