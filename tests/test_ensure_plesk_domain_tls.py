@@ -216,6 +216,48 @@ class EnsurePleskDomainTlsTests(unittest.TestCase):
         self.assertEqual(mock_cf_sync.call_args.kwargs["readd_mode"], "dns_only")
         self.assertEqual(mock_ensure.call_count, 2)
 
+    @mock.patch.object(healer.time, "sleep")
+    @mock.patch.object(healer, "issue_letsencrypt", return_value={"ok": True, "applied": True})
+    @mock.patch.object(healer, "probe_tls")
+    @mock.patch.object(healer, "_wait_direct_plesk_dns", return_value={"mode": "direct_plesk_dns", "dns_synced": True})
+    @mock.patch.object(healer, "_sync_cloudflaredns")
+    @mock.patch.object(healer, "query_delegated_ns", return_value=["ns1.streamware.pl", "ns2.streamware.pl"])
+    @mock.patch.object(healer, "query_dns_a")
+    @mock.patch.object(healer, "_ensure_subdomain_idempotent", return_value={"ok": True})
+    @mock.patch.object(healer, "_ensure_top_level_domain", return_value={"action": "unchanged"})
+    def test_direct_plesk_ns_skips_cloudflaredns(
+        self,
+        _mock_top: mock.Mock,
+        _mock_sub: mock.Mock,
+        mock_dns_a: mock.Mock,
+        _mock_ns: mock.Mock,
+        mock_cf: mock.Mock,
+        mock_direct: mock.Mock,
+        mock_probe: mock.Mock,
+        mock_le: mock.Mock,
+        _mock_sleep: mock.Mock,
+    ) -> None:
+        client = mock.MagicMock()
+        mock_dns_a.side_effect = [[], ["217.160.250.222"]]
+        mock_probe.side_effect = [
+            OSError("connection refused"),
+            {"host": "pay.streamware.pl", "covers_host": True, "days_remaining": 89},
+        ]
+
+        res = healer.ensure_single_target(
+            client,
+            domain="pay.streamware.pl",
+            parent="streamware.pl",
+            docroot="pay.streamware.pl",
+            expected_ip="217.160.250.222",
+            min_days=21,
+            apply=True,
+        )
+        self.assertTrue(res["healthy"])
+        mock_direct.assert_called_once()
+        mock_cf.assert_not_called()
+        mock_le.assert_called_once()
+
 
 if __name__ == "__main__":
     unittest.main()

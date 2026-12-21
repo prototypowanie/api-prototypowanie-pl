@@ -31,21 +31,16 @@ Wśród **63** domen na koncie `premium.pl`:
 - **38 domen zaparkowanych/giełdowych:** poza Pleskiem i Subactorem (bez zmian).
 - **5 domen na Plesku `217.160.250.222` z delegacją `ns1.premium.pl, ns2.premium.pl` (wykonany cutover):**
 
-| Domena | Glue `ns1`/`ns2` -> `217.160.250.222` | Delegacja w `premium.pl` | Propagacja NASK (`.pl`) | TLS Let's Encrypt |
+| Domena | Glue `ns1`/`ns2` -> `217.160.250.222` | Delegacja w `premium.pl` | Propagacja NASK (`.pl`) | TLS Let's Encrypt (apex + `www`) |
 | --- | --- | --- | --- | --- |
-| `deployment.pl` | `registrar_verified` (`readback: ns1=True, ns2=True`) | `registrar_verified` (`readback: True`) | `dns_pending` (`ns1/ns2.premium.pl`) | Oczekuje na propagację NASK |
-| `estymacja.pl` | `registrar_verified` (`readback: ns1=True, ns2=True`) | `registrar_verified` (`readback: True`) | `dns_pending` (`ns1/ns2.premium.pl`) | Oczekuje na propagację NASK |
-| `gitops.pl` | `registrar_verified` (`readback: ns1=True, ns2=True`) | `registrar_verified` (`readback: True`) | `dns_pending` (`ns1/ns2.premium.pl`) | Oczekuje na propagację NASK |
-| `publishing.pl` | `registrar_verified` (`readback: ns1=True, ns2=True`) | `registrar_verified` (`readback: True`) | `dns_pending` (`ns1/ns2.premium.pl`) | Oczekuje na propagację NASK |
-| `streamware.pl` | `registrar_verified` (`302` HTTP dla obu; `readback` str. 1 ma `ns1=True`) | `registrar_verified` (`readback: True`) | `dns_pending` (`ns1/ns2.premium.pl`) | Oczekuje na propagację NASK (odblokuje `pay.streamware.pl`) |
+| `deployment.pl` | `registrar_verified` (`readback: ns1=True, ns2=True`) | `registrar_verified` (`readback: True`) | `dns_confirmed` (`a-dns.pl` & `f-dns.pl`) | LIVE `HTTPS=200` (certyfikat 89 dni, do `Mar 21 2027 GMT`) |
+| `estymacja.pl` | `registrar_verified` (`readback: ns1=True, ns2=True`) | `registrar_verified` (`readback: True`) | `dns_confirmed` (`a-dns.pl` & `f-dns.pl`) | Odblokowano w Plesku + SSL wł., LIVE `HTTPS=301/200` (`estymacja.pl`, `www.estymacja.pl`, `logo.estymacja.pl` — 89 dni) |
+| `gitops.pl` | `registrar_verified` (`readback: ns1=True, ns2=True`) | `registrar_verified` (`readback: True`) | `dns_confirmed` (`a-dns.pl` & `f-dns.pl`) | Odblokowano w Plesku + wyłączono stary autosync CF, LIVE `HTTPS=200` (89 dni) |
+| `publishing.pl` | `registrar_verified` (`readback: ns1=True, ns2=True`) | `registrar_verified` (`readback: True`) | `dns_confirmed` (`a-dns.pl` & `f-dns.pl`) | Naprawiono `www` `CNAME` + LIVE `HTTPS=200` (89 dni) |
+| `streamware.pl` | `registrar_verified` (`302` HTTP dla obu) | `registrar_verified` (`readback: True`) | `dns_confirmed` (`a-dns.pl` & `f-dns.pl`) | Wyłączono stary autosync CF + LIVE `HTTPS=200` (89 dni); uruchomiono kanał LIVE **`pay.streamware.pl`** (Wave 8) |
 
-Po przeładowaniu strefy NASK (`.pl`) wystarczy uruchomić dokończenie emisji TLS:
+## 4. Domknięcie luk DNS/TLS na hostach `plesk` i `subactor` oraz uruchomienie `pay.streamware.pl`
 
-```bash
-for d in deployment.pl estymacja.pl gitops.pl publishing.pl streamware.pl; do
-  /home/tom/.local/share/cotutorial/venv/bin/python3 \
-    /home/tom/.local/share/cotutorial/venv/bin/heyasa-dns-cutover-5077ef84.py \
-    --config "/home/tom/.config/cotutorial/runs/dns-cutover/$d/config.json" \
-    --action issue --confirm "issue:$d:217.160.250.222"
-done
-```
+- **`plesk` (`217.160.250.222`):** wyeksportowano strefy DNS i wystawiono certyfikaty Let's Encrypt dla `uri.digitname.com`, `url.digitname.com` oraz `logo.estymacja.pl`; końcowy audyt bezpośredni całego hosta potwierdził **`BAD_TLS=0`**.
+- **`subactor` (`87.106.87.183`):** bezpośrednia weryfikacja przez publiczne IP DNS `1.1.1.1` potwierdziła **`93/93` OK (`BAD_TLS=0`)**, w tym ważne certyfikaty dla `download.mask.services` oraz `status.mask.services` (aż do `Mar 7 2027 GMT`; błędy przy rozwiązywaniu z hosta lokalnego wynikały wyłącznie ze starych wpisów `/etc/hosts` przypiętych do `217.160.250.222`).
+- **Wave 8 (`stream-ware/pay-streamware-pl`):** po potwierdzeniu propagacji `streamware.pl` rozszerzono [`ensure_plesk_domain_tls.py`](../../tools/ensure_plesk_domain_tls.py) o bezpośrednią ścieżkę BIND (`_wait_direct_plesk_dns`), utworzono i wdrożono kanał [`https://pay.streamware.pl`](https://pay.streamware.pl) (`healthz=200`, bramka `401`, PKCE `400 invalid_grant`, sparowany HMAC `404`), zintegrowano klienta w `stream-ware/streamware` i zaktualizowano centralny router do **`45` kanałów**.

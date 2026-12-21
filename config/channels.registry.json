@@ -725,6 +725,23 @@
         {"id": "wycena-firma", "name": "SzybkaWycena Firma", "mode": "subscription", "interval": "year", "net_minor": 149000, "currency": "PLN"}
       ],
       "managed": "scaffold"
+    },
+    {
+      "channel_id": "pay-streamware-pl",
+      "org": "stream-ware",
+      "repo": "pay-streamware-pl",
+      "domain": "pay.streamware.pl",
+      "parent_domain": "streamware.pl",
+      "plesk_host": "plesk",
+      "brand": "StreamWare",
+      "personauth_client_id": "pay-streamware-pl",
+      "currency": "PLN",
+      "modes": ["subscription", "payment"],
+      "plans": [
+        {"id": "streamware-pro", "name": "StreamWare Pro", "mode": "subscription", "interval": "month", "net_minor": 14900, "currency": "PLN"},
+        {"id": "streamware-edge", "name": "StreamWare Edge", "mode": "subscription", "interval": "year", "net_minor": 149000, "currency": "PLN"}
+      ],
+      "managed": "scaffold"
     }
   ]
 }

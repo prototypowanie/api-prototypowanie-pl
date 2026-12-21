@@ -313,6 +313,39 @@ def _sync_cloudflaredns(
     }
 
 
+def _wait_direct_plesk_dns(
+    client: PleskClient,
+    *,
+    zone_domain: str,
+    target_domain: str,
+    expected_ip: str,
+) -> Dict[str, Any]:
+    """Ensure an authoritative A record exists in Plesk BIND without invoking CloudflareDNS."""
+    rec_action = _ensure_dns_a_record(client, zone_domain, target_domain, expected_ip)
+    deadline = time.monotonic() + 30.0
+    resolved: List[str] = []
+    while time.monotonic() < deadline:
+        resolved = query_dns_a(target_domain, nameserver="1.1.1.1")
+        if expected_ip in resolved:
+            break
+        direct = query_dns_a(target_domain, nameserver=expected_ip)
+        if expected_ip in direct:
+            resolved = direct
+        time.sleep(3.0)
+    if expected_ip in resolved:
+        try:
+            subprocess.run(["resolvectl", "flush-caches"], capture_output=True, check=False, timeout=5)
+        except (FileNotFoundError, subprocess.SubprocessError):
+            pass
+    return {
+        "zone_domain": zone_domain,
+        "mode": "direct_plesk_dns",
+        "a_record": rec_action,
+        "resolved_a": resolved,
+        "dns_synced": expected_ip in resolved,
+    }
+
+
 def _tls_needs_issue(tls_info: Optional[Dict[str, Any]], tls_err: Optional[str], min_days: int) -> bool:
     if tls_err or not tls_info:
         return True
@@ -394,18 +427,33 @@ def ensure_single_target(
 
     cf_res: Optional[Dict[str, Any]] = None
     if expected_ip not in public_a:
+        delegated_ns = query_delegated_ns(zone_dom)
+        uses_cf = any("cloudflare" in n.lower() for n in delegated_ns)
         if apply:
-            cf_res = _sync_cloudflaredns(
-                client,
-                zone_domain=zone_dom,
-                target_domain=fqdn,
-                parent_domain=parent_dom,
-                docroot=rel_docroot,
-                expected_ip=expected_ip,
-            )
+            if uses_cf:
+                cf_res = _sync_cloudflaredns(
+                    client,
+                    zone_domain=zone_dom,
+                    target_domain=fqdn,
+                    parent_domain=parent_dom,
+                    docroot=rel_docroot,
+                    expected_ip=expected_ip,
+                )
+            else:
+                cf_res = _wait_direct_plesk_dns(
+                    client,
+                    zone_domain=zone_dom,
+                    target_domain=fqdn,
+                    expected_ip=expected_ip,
+                )
             public_a = query_dns_a(fqdn, nameserver="1.1.1.1")
         else:
-            cf_res = {"zone_domain": zone_dom, "action": "would_sync_cloudflaredns", "public_a": public_a}
+            cf_res = {
+                "zone_domain": zone_dom,
+                "action": "would_sync_cloudflaredns" if uses_cf else "would_ensure_direct_plesk_dns",
+                "delegated_ns": delegated_ns[:2],
+                "public_a": public_a,
+            }
 
     tls_after = tls_before
     le_res: Optional[Dict[str, Any]] = None
