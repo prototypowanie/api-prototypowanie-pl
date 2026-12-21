@@ -442,14 +442,153 @@
     }, opts);
   }
 
+  function mountPortal(containerOrSelector, opts) {
+    var root = resolveEl(containerOrSelector);
+    if (!root) throw new Error('PrototypowaniePaymentForm: container not found');
+    opts = opts || {};
+    var brand = String(opts.brand || 'SaaS');
+    var offerUrl = String(opts.offerUrl || '/');
+    var loginUrl = String(opts.loginUrl || '/api.php?op=auth/login');
+    var isAuth = Boolean(opts.authenticated);
+    var selectedPlan = String(opts.selectedPlan || '');
+    if (!selectedPlan && typeof window !== 'undefined' && window.location) {
+      selectedPlan = new URLSearchParams(window.location.search).get('plan') || '';
+    }
+    var plans = normalizePlans(opts.plans || []);
+    var orders = Array.isArray(opts.orders) ? opts.orders.slice() : [];
+
+    function renderPreLogin(planItems) {
+      var loginHref = loginUrl + (selectedPlan ? ((loginUrl.indexOf('?') >= 0 ? '&' : '?') + 'plan=' + encodeURIComponent(selectedPlan)) : '');
+      var cards = planItems.map(function (p) {
+        var isSel = selectedPlan === p.id;
+        var badge = isSel
+          ? '<span class="ppf-tag ok">WYBRANY Z OFERTY</span>'
+          : (p.featured ? '<span class="ppf-tag info">REKOMENDOWANY</span>' : '');
+        var cardHref = loginUrl + (loginUrl.indexOf('?') >= 0 ? '&' : '?') + 'plan=' + encodeURIComponent(p.id);
+        return '<div class="ppf-pkg-card' + (isSel ? ' selected' : '') + '">' + badge
+          + '<h3>' + esc(p.name) + '</h3>'
+          + '<div class="ppf-price">' + esc(p.price_label) + ' <small>' + esc(p.unit) + '</small></div>'
+          + '<p>' + esc(p.sub_pl) + '</p>'
+          + '<a class="ppf-btn-primary" href="' + esc(cardHref) + '">Zaloguj i zamów &rarr;</a>'
+          + '</div>';
+      }).join('');
+      root.innerHTML = '<div class="ppf-wrap">'
+        + '<div class="ppf-hero">'
+        + '  <div class="ppf-pill">membership-before-payment &bull; PersonAuth OTP + PKCE &bull; prototypowanie.pl</div>'
+        + '  <h1>Panel klienta <span class="ppf-acc">' + esc(brand) + '</span></h1>'
+        + '  <p class="ppf-lead">Zaloguj się bezhasłowo kodem e-mail (PersonAuth), aby uzupełnić dane firmy po NIP/VAT-UE, złożyć zamówienie i opłacić je bezpiecznie.</p>'
+        + '  <div class="ppf-actions">'
+        + '    <a class="ppf-btn-primary" href="' + esc(loginHref) + '">Zaloguj się przez PersonAuth (OTP e-mail) &rarr;</a>'
+        + '    <a class="ppf-btn-ghost" href="' + esc(offerUrl) + '">&larr; Wróć do oferty ' + esc(brand) + '</a>'
+        + '  </div>'
+        + '</div>'
+        + '<h2 style="margin:0 0 14px;">Pakiety zsynchronizowane na żywo ze strony ' + esc(brand) + '</h2>'
+        + '<div class="ppf-pkg-grid">' + (cards || '<div class="ppf-sub">Ładowanie oferty...</div>') + '</div>'
+        + '</div>';
+    }
+
+    if (!isAuth) {
+      renderPreLogin(plans);
+      if (opts.pricesUrl) {
+        fetch(opts.pricesUrl, { headers: { 'Accept': 'application/json' } })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (d) {
+            var loaded = normalizePlans(d);
+            if (loaded.length) renderPreLogin(loaded);
+          }).catch(function () {});
+      }
+      return { mode: 'pre-login' };
+    }
+
+    root.innerHTML = '<div class="ppf-wrap">'
+      + '<div class="ppf-tabs">'
+      + '  <button class="ppf-tab active" data-ppf-tab="order" type="button">1. Zamów pakiet</button>'
+      + '  <button class="ppf-tab" data-ppf-tab="orders" type="button">2. Moje zamówienia (<span data-ppf="ordersCount">0</span>)</button>'
+      + '  <button class="ppf-tab" data-ppf-tab="deploy" type="button">3. Wdrożenie i licencja</button>'
+      + '</div>'
+      + '<section data-ppf-panel="order" class="ppf-panel active"><div data-ppf="formHost"></div></section>'
+      + '<section data-ppf-panel="orders" class="ppf-panel"><div class="ppf-card">'
+      + '  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;">'
+      + '    <h2>Moje zamówienia i płatności</h2>'
+      + '    <button data-ppf="refreshOrders" class="ppf-btn-ghost" type="button">Odśwież status</button>'
+      + '  </div>'
+      + '  <div data-ppf="ordersList"></div>'
+      + '</div></section>'
+      + '<section data-ppf-panel="deploy" class="ppf-panel"><div class="ppf-card">'
+      + '  <h2>Poświadczenia wdrożeniowe i licencja</h2>'
+      + '  <div data-ppf="deployList"></div>'
+      + '</div></section>'
+      + '</div>';
+
+    root.querySelectorAll('[data-ppf-tab]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var t = btn.getAttribute('data-ppf-tab');
+        root.querySelectorAll('[data-ppf-tab]').forEach(function (b) { b.classList.toggle('active', b === btn); });
+        root.querySelectorAll('[data-ppf-panel]').forEach(function (p) { p.classList.toggle('active', p.getAttribute('data-ppf-panel') === t); });
+      });
+    });
+
+    function renderOrdersList() {
+      var cntEl = root.querySelector('[data-ppf="ordersCount"]');
+      var listEl = root.querySelector('[data-ppf="ordersList"]');
+      var depEl = root.querySelector('[data-ppf="deployList"]');
+      if (cntEl) cntEl.textContent = String(orders.length);
+      if (!orders.length) {
+        if (listEl) listEl.innerHTML = '<p class="ppf-sub">Brak zamówień. Wybierz pakiet w pierwszej zakładce.</p>';
+        if (depEl) depEl.innerHTML = '<p class="ppf-sub">Po opłaceniu zamówienia pojawi się tutaj poświadczenie wdrożeniowe.</p>';
+        return;
+      }
+      if (listEl) {
+        listEl.innerHTML = orders.map(function (o) {
+          var st = o.status === 'paid' ? '<span class="ppf-tag ok">OPŁACONE</span>' : '<span class="ppf-tag warn">' + esc(o.status || 'nowe') + '</span>';
+          var act = (o.status !== 'paid' && o.pay_checkout_url) ? '<a class="ppf-btn-primary" href="' + esc(o.pay_checkout_url) + '">Opłać &rarr;</a>' : '';
+          return '<div class="ppf-order-item"><div class="ppf-order-top"><div><strong>' + esc(o.plan_name || o.plan_id) + '</strong> &middot; <span class="ppf-mono">' + esc(o.id) + '</span></div>' + st + '</div>'
+            + '<div class="ppf-sub">Nabywca: ' + esc(o.buyer_name || '') + ' &bull; Brutto: <strong>' + esc(formatMoney(o.gross_minor || 0, o.currency || 'PLN')) + '</strong></div>'
+            + (act ? ('<div class="ppf-actions">' + act + '</div>') : '') + '</div>';
+        }).join('');
+      }
+      if (depEl) {
+        var paid = orders.filter(function (o) { return o.status === 'paid'; });
+        depEl.innerHTML = paid.length
+          ? paid.map(function (o) {
+            return '<div class="ppf-order-item"><div class="ppf-order-top"><strong>' + esc(o.plan_name || o.plan_id) + '</strong><span class="ppf-tag ok">AKTYWNE</span></div>'
+              + (o.entitlement_sha256 ? ('<div class="ppf-mono">SHA-256: ' + esc(o.entitlement_sha256) + '</div>') : '') + '</div>';
+          }).join('')
+          : '<p class="ppf-sub">Brak opłaconych wdrożeń.</p>';
+      }
+    }
+
+    var ctrl = mount(root.querySelector('[data-ppf="formHost"]'), Object.assign({}, opts, {
+      selectedPlan: selectedPlan,
+      onSuccess: function (data) {
+        if (typeof opts.onSuccess === 'function') return opts.onSuccess(data);
+        if (data.checkout_url) { window.location.href = data.checkout_url; return; }
+        if (data.order) { orders.unshift(data.order); renderOrdersList(); }
+      }
+    }));
+
+    var refBtn = root.querySelector('[data-ppf="refreshOrders"]');
+    if (refBtn && opts.ordersUrl) {
+      refBtn.addEventListener('click', async function () {
+        var res = await fetch(opts.ordersUrl, { headers: opts.lookupHeaders || { 'Accept': 'application/json' } });
+        var data = await res.json();
+        if (data && data.ok && Array.isArray(data.items)) { orders = data.items; renderOrdersList(); }
+      });
+    }
+
+    renderOrdersList();
+    return { mode: 'portal', form: ctrl, refreshOrders: renderOrdersList };
+  }
+
   global.PrototypowaniePaymentForm = {
-    version: '1.0.0',
+    version: '1.1.0',
     EU_COUNTRIES: EU_COUNTRIES,
     normalizeIdentifier: normalizeIdentifier,
     isReadyIdentifier: isReadyIdentifier,
     computeVat: computeVat,
     formatMoney: formatMoney,
     mount: mount,
+    mountPortal: mountPortal,
     bindExisting: bindExisting
   };
 })(typeof window !== 'undefined' ? window : globalThis);
