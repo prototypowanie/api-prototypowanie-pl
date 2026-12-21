@@ -15,19 +15,28 @@ import urllib.request
 from typing import Any, Dict, List
 
 
+def _detect_github_root(root: pathlib.Path) -> pathlib.Path:
+    for idx in (1, 3):
+        if len(root.parents) > idx:
+            cand = root.parents[idx]
+            if (cand / "personauth").is_dir() or (cand / "prototypowanie").is_dir():
+                return cand
+    return root.parents[1]
+
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-GITHUB_ROOT = ROOT.parents[1]
+GITHUB_ROOT = _detect_github_root(ROOT)
 REGISTRY_PATH = ROOT / "config" / "channels.registry.json"
 
 
-def inspect_local_repo(ch: Dict[str, Any]) -> Dict[str, Any]:
+def inspect_local_repo(ch: Dict[str, Any], github_root: pathlib.Path) -> Dict[str, Any]:
     org = str(ch.get("org") or "")
     repo = str(ch.get("repo") or "")
     cid = str(ch.get("channel_id") or "")
     domain = str(ch.get("domain") or "")
     candidates = [
-        GITHUB_ROOT / org / repo,
-        GITHUB_ROOT / "onitok-com" / "user" if cid == "pay-onitok-com" else GITHUB_ROOT / org / repo,
+        github_root / org / repo,
+        github_root / "onitok-com" / "user" if cid == "pay-onitok-com" else github_root / org / repo,
     ]
     repo_dir = next((p for p in candidates if p.is_dir()), None)
     if repo_dir is None:
@@ -66,8 +75,8 @@ def fetch_json(url: str, timeout: float = 6.0) -> tuple[int, Any]:
         return 0, None
 
 
-def audit_channel(ch: Dict[str, Any], central_by_id: Dict[str, Any], probe_live: bool) -> Dict[str, Any]:
-    row = inspect_local_repo(ch)
+def audit_channel(ch: Dict[str, Any], central_by_id: Dict[str, Any], probe_live: bool, github_root: pathlib.Path) -> Dict[str, Any]:
+    row = inspect_local_repo(ch, github_root)
     cid = row["channel_id"]
     domain = row["domain"]
     central = central_by_id.get(cid)
@@ -101,7 +110,9 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Audit fleet repositories & live central offer propagation.")
     parser.add_argument("--no-live", action="store_true", help="Skip HTTPS probes and audit local repos only")
     parser.add_argument("--json", action="store_true", help="Emit JSON output")
+    parser.add_argument("--github-root", type=pathlib.Path, default=GITHUB_ROOT, help="Override GitHub orgs root directory")
     args = parser.parse_args()
+    github_root = args.github_root.resolve()
 
     reg = json.loads(REGISTRY_PATH.read_text(encoding="utf-8"))
     channels = reg.get("channels", [])
@@ -126,7 +137,7 @@ def main() -> int:
 
     rows: List[Dict[str, Any]] = []
     with concurrent.futures.ThreadPoolExecutor(max_workers=12) as ex:
-        futs = [ex.submit(audit_channel, ch, central_by_id, not args.no_live) for ch in channels]
+        futs = [ex.submit(audit_channel, ch, central_by_id, not args.no_live, github_root) for ch in channels]
         for fut in futs:
             rows.append(fut.result())
 
