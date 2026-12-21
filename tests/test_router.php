@@ -8,10 +8,14 @@ require_once dirname(__DIR__) . '/app/lib/RouterStore.php';
 require_once dirname(__DIR__) . '/app/lib/RouterCrypto.php';
 require_once dirname(__DIR__) . '/app/lib/CompanyCacheStore.php';
 require_once dirname(__DIR__) . '/app/lib/CompanyLookupRouter.php';
+require_once dirname(__DIR__) . '/app/lib/OfferRegistryStore.php';
+require_once dirname(__DIR__) . '/app/lib/AdminAuth.php';
 
+use Prototypowanie\PayRouter\AdminAuth;
 use Prototypowanie\PayRouter\CompanyCacheStore;
 use Prototypowanie\PayRouter\CompanyLookupRouter;
 use Prototypowanie\PayRouter\GeoRouter;
+use Prototypowanie\PayRouter\OfferRegistryStore;
 use Prototypowanie\PayRouter\RouterConfig;
 use Prototypowanie\PayRouter\RouterCrypto;
 use Prototypowanie\PayRouter\RouterStore;
@@ -29,12 +33,17 @@ mkdir($tmp, 0700, true);
 
 try {
     $secret = 'router_ch_secret_' . bin2hex(random_bytes(8));
+    $adminToken = 'admin_tok_' . bin2hex(random_bytes(8));
     $cfgFile = $tmp . '/api.config.php';
     $dbFile = $tmp . '/router.sqlite';
+    $offersDbFile = $tmp . '/offers.sqlite';
 
     file_put_contents($cfgFile, "<?php\nreturn " . var_export([
         'base_url' => 'http://127.0.0.1:18997',
+        'admin_token' => $adminToken,
+        'admin_allowed_emails' => ['info@prototypowanie.pl'],
         'db_path' => $dbFile,
+        'offers_db_path' => $offersDbFile,
         'routing_rules_file' => dirname(__DIR__) . '/config/routing.rules.json',
         'channels_registry_file' => dirname(__DIR__) . '/config/channels.registry.json',
         'allow_loopback_urls' => true,
@@ -355,6 +364,91 @@ try {
         $noLiveCfg['providers'] = ['bank_transfer' => ['enabled' => true], 'sandbox' => ['enabled' => true]];
         $noLiveRoute = GeoRouter::resolve('PL', 'payment', 'PLN', '', $noLiveCfg);
         assertRouter($noLiveRoute['live_psp_available'] === false && $noLiveRoute['selected_provider'] === 'bank_transfer', 'Unconfigured live PSP falls back cleanly to bank_transfer');
+
+        // 6. Central Offer Registry + SaaS price sync + Thin Client JS delivery
+        $offersRaw = @file_get_contents("http://127.0.0.1:{$port}/api.php?op=offers/list");
+        $offersData = is_string($offersRaw) ? json_decode($offersRaw, true) : null;
+        assertRouter(is_array($offersData) && ($offersData['ok'] ?? false) === true && ($offersData['channels_count'] ?? 0) >= 20, 'GET /api.php?op=offers/list returns seeded channels');
+
+        $onitokOffer = json_decode((string)@file_get_contents("http://127.0.0.1:{$port}/api.php?op=offers/channel&channel=pay-onitok-com"), true);
+        assertRouter(($onitokOffer['ok'] ?? false) === true && count($onitokOffer['channel']['plans'] ?? []) >= 4, 'GET /api.php?op=offers/channel returns pay-onitok-com plans');
+
+        $thinJs = @file_get_contents("http://127.0.0.1:{$port}/client/payment-form.js");
+        assertRouter(is_string($thinJs) && str_contains($thinJs, 'PrototypowaniePaymentForm'), 'Thin client payment-form.js served over HTTP');
+
+        // Reject unauthenticated admin/offers/upsert with 403
+        $ctxNoAdmin = stream_context_create([
+            'http' => [
+                'method' => 'POST',
+                'ignore_errors' => true,
+                'header' => "Content-Type: application/json\r\n",
+                'content' => json_encode(['channel_id' => 'pay-onitok-com', 'plan' => ['id' => 'start', 'name' => 'Test', 'net_minor' => 500000]]),
+            ],
+        ]);
+        @file_get_contents("http://127.0.0.1:{$port}/api.php?op=admin/offers/upsert", false, $ctxNoAdmin);
+        assertRouter(str_contains($http_response_header[0] ?? '', '403'), 'admin/offers/upsert rejects missing X-Admin-Token (403)');
+
+        // Authenticated upsert + SaaS drift sync against loopback mock SaaS catalog
+        $mockSaasPort = 18996;
+        $mockSaasScript = $tmp . '/mock_saas_catalog.php';
+        file_put_contents($mockSaasScript, <<<'PHP'
+<?php
+header('Content-Type: application/json; charset=utf-8');
+echo json_encode([
+    'ok' => true,
+    'packages' => [
+        ['id' => 'start', 'name' => 'Onitok Start (SaaS Live)', 'net_minor' => 510000, 'currency' => 'PLN', 'mode' => 'payment', 'interval' => 'one_time'],
+    ],
+]);
+PHP);
+        $pidSaas = (int)trim((string)shell_exec(sprintf('php -S 127.0.0.1:%d %s >/dev/null 2>&1 & echo $!', $mockSaasPort, escapeshellarg($mockSaasScript))));
+        try {
+            usleep(200000);
+            $ctxAdminUpsert = stream_context_create([
+                'http' => [
+                    'method' => 'POST',
+                    'ignore_errors' => true,
+                    'header' => "Content-Type: application/json\r\nX-Admin-Token: {$adminToken}\r\nX-Admin-Actor: info@prototypowanie.pl\r\n",
+                    'content' => json_encode([
+                        'channel_id' => 'pay-onitok-com',
+                        'channel' => ['saas_catalog_url' => "http://127.0.0.1:{$mockSaasPort}/api.php?op=catalog"],
+                        'plan' => ['id' => 'start', 'name' => 'Onitok Start (Admin)', 'net_minor' => 495000, 'currency' => 'PLN', 'mode' => 'payment', 'interval' => 'one_time'],
+                    ]),
+                ],
+            ]);
+            $upRes = json_decode((string)@file_get_contents("http://127.0.0.1:{$port}/api.php?op=admin/offers/upsert", false, $ctxAdminUpsert), true);
+            assertRouter(($upRes['ok'] ?? false) === true && ($upRes['plan']['net_minor'] ?? 0) === 495000 && ($upRes['plan']['revision'] ?? 0) === 2, 'admin/offers/upsert updates price and bumps revision');
+
+            $ctxSyncCheck = stream_context_create([
+                'http' => [
+                    'method' => 'POST',
+                    'ignore_errors' => true,
+                    'header' => "Content-Type: application/json\r\nX-Admin-Token: {$adminToken}\r\nX-Admin-Actor: info@prototypowanie.pl\r\n",
+                    'content' => json_encode(['channel_id' => 'pay-onitok-com', 'apply' => false]),
+                ],
+            ]);
+            $driftRes = json_decode((string)@file_get_contents("http://127.0.0.1:{$port}/api.php?op=admin/offers/sync-from-saas", false, $ctxSyncCheck), true);
+            assertRouter(($driftRes['ok'] ?? false) === true && ($driftRes['results'][0]['status'] ?? '') === 'drift' && count($driftRes['results'][0]['diffs'] ?? []) === 1, 'sync-from-saas detects price drift (495000 vs 510000)');
+
+            $ctxSyncApply = stream_context_create([
+                'http' => [
+                    'method' => 'POST',
+                    'ignore_errors' => true,
+                    'header' => "Content-Type: application/json\r\nX-Admin-Token: {$adminToken}\r\nX-Admin-Actor: info@prototypowanie.pl\r\n",
+                    'content' => json_encode(['channel_id' => 'pay-onitok-com', 'apply' => true]),
+                ],
+            ]);
+            $syncRes = json_decode((string)@file_get_contents("http://127.0.0.1:{$port}/api.php?op=admin/offers/sync-from-saas", false, $ctxSyncApply), true);
+            assertRouter(($syncRes['ok'] ?? false) === true && ($syncRes['results'][0]['status'] ?? '') === 'synced' && ($syncRes['results'][0]['applied'] ?? 0) === 1, 'sync-from-saas applies live SaaS price');
+
+            $ctxExport = stream_context_create(['http' => ['header' => "X-Admin-Token: {$adminToken}\r\n"]]);
+            $expRes = json_decode((string)@file_get_contents("http://127.0.0.1:{$port}/api.php?op=admin/offers/export-registry", false, $ctxExport), true);
+            assertRouter(($expRes['ok'] ?? false) === true && strlen((string)($expRes['sha256'] ?? '')) === 64 && ($expRes['channels_count'] ?? 0) >= 20, 'admin/offers/export-registry returns canonical SSOT + SHA-256');
+        } finally {
+            if ($pidSaas > 0) {
+                shell_exec("kill {$pidSaas} 2>/dev/null || true");
+            }
+        }
     } finally {
         if ($pid > 0) {
             shell_exec("kill {$pid} 2>/dev/null || true");

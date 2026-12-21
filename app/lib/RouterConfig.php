@@ -12,6 +12,7 @@ final class RouterConfig
     public const DEFAULT_CONFIG_FILE = '/var/www/vhosts/prototypowanie.pl/api-prototypowanie-private/api.config.php';
     public const DEFAULT_DB_FILE = '/var/www/vhosts/prototypowanie.pl/api-prototypowanie-private/router.sqlite';
     public const DEFAULT_COMPANY_DB_FILE = '/var/www/vhosts/prototypowanie.pl/api-prototypowanie-private/company-cache.sqlite';
+    public const DEFAULT_OFFERS_DB_FILE = '/var/www/vhosts/prototypowanie.pl/api-prototypowanie-private/offers.sqlite';
 
     public static function load(): array
     {
@@ -41,14 +42,31 @@ final class RouterConfig
             ? $envCompanyDb
             : (string)($loaded['company_db_path'] ?? (dirname($dbPath) . '/company-cache.sqlite'));
 
+        $envOffersDb = getenv('PROTOTYPOWANIE_OFFERS_DB');
+        $offersDbPath = (is_string($envOffersDb) && $envOffersDb !== '')
+            ? $envOffersDb
+            : (string)($loaded['offers_db_path'] ?? (dirname($dbPath) . '/offers.sqlite'));
+
+        $adminAllowed = $loaded['admin_allowed_emails'] ?? ['info@prototypowanie.pl', 'tom@sapletta.com'];
+        if (!is_array($adminAllowed)) {
+            $adminAllowed = ['info@prototypowanie.pl', 'tom@sapletta.com'];
+        }
+
         $companyProviders = is_array($loaded['company_providers'] ?? null) ? $loaded['company_providers'] : [];
         $companyCache = is_array($loaded['company_cache'] ?? null) ? $loaded['company_cache'] : [];
 
         $providers = is_array($loaded['providers'] ?? null) ? $loaded['providers'] : [];
         return [
             'base_url' => rtrim((string)($loaded['base_url'] ?? 'https://api.prototypowanie.pl'), '/'),
+            'admin_base_url' => rtrim((string)($loaded['admin_base_url'] ?? 'https://admin.prototypowanie.pl'), '/'),
+            'admin_token' => (string)($loaded['admin_token'] ?? (string)(getenv('PROTOTYPOWANIE_ADMIN_TOKEN') ?: '')),
+            'admin_allowed_emails' => array_values(array_map('strtolower', array_map('strval', $adminAllowed))),
+            'personauth_issuer' => rtrim((string)($loaded['personauth_issuer'] ?? 'https://personauth.com'), '/'),
+            'admin_personauth_client_id' => (string)($loaded['admin_personauth_client_id'] ?? 'admin-prototypowanie-pl'),
+            'admin_personauth_redirect_uri' => (string)($loaded['admin_personauth_redirect_uri'] ?? (rtrim((string)($loaded['admin_base_url'] ?? 'https://admin.prototypowanie.pl'), '/') . '/auth-callback.php')),
             'db_path' => $dbPath,
             'company_db_path' => $companyDbPath,
+            'offers_db_path' => $offersDbPath,
             'routing_rules_file' => $rulesFile,
             'channels_registry_file' => $registryFile,
             'allow_loopback_urls' => (bool)($loaded['allow_loopback_urls'] ?? (getenv('PROTOTYPOWANIE_PAY_ALLOW_LOOPBACK') === '1')),

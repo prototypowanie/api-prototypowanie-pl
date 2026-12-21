@@ -1,0 +1,25 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* Prototypowanie.pl Thin Payment Form default styles (v1) */
+.ppf-grid { display:grid; grid-template-columns:1fr 1.15fr; gap:18px; }
+@media (max-width:860px) { .ppf-grid { grid-template-columns:1fr; } }
+.ppf-card { background:#121932; border:1px solid #25335c; border-radius:14px; padding:20px; color:#E2E8F0; }
+.ppf-card h3 { margin:0 0 12px; font-size:1.1rem; }
+.ppf-plan-list { display:grid; gap:10px; }
+.ppf-plan-opt { display:flex; gap:10px; padding:12px; border:1px solid #25335c; border-radius:10px; background:#0d1429; cursor:pointer; }
+.ppf-plan-opt.active { border-color:#38BDF8; background:#131d3b; }
+.ppf-plan-opt p { margin:4px 0 0; font-size:0.84rem; color:#94A3B8; }
+.ppf-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.ppf-field { margin-bottom:12px; }
+.ppf-field label { display:block; font-size:0.82rem; color:#94A3B8; margin-bottom:4px; font-weight:600; }
+.ppf-field input, .ppf-field select { width:100%; background:#0b1020; color:#E2E8F0; border:1px solid #25335c; border-radius:8px; padding:9px 11px; font-size:0.92rem; }
+.ppf-nip-row { display:flex; gap:8px; align-items:stretch; }
+.ppf-nip-row input { flex:1; min-width:0; }
+.ppf-lookup-status { font-size:0.82rem; color:#94A3B8; margin:-4px 0 12px; padding:7px 10px; border-radius:8px; background:#0b1020; border:1px solid #25335c; }
+.ppf-lookup-status.ok { color:#34D399; border-color:rgba(52,211,153,.4); background:rgba(52,211,153,.08); }
+.ppf-lookup-status.warn { color:#FBBF24; border-color:rgba(251,191,36,.4); background:rgba(251,191,36,.08); }
+.ppf-lookup-status.err { color:#fecaca; border-color:rgba(248,113,113,.4); background:rgba(248,113,113,.1); }
+.ppf-lookup-status.loading { color:#38BDF8; border-color:rgba(56,189,248,.4); background:rgba(56,189,248,.08); }
+.ppf-totals { background:#0b1020; border:1px solid #25335c; border-radius:10px; padding:12px 14px; margin:12px 0; display:grid; gap:5px; font-size:0.9rem; }
+.ppf-totals div { display:flex; justify-content:space-between; }
+.ppf-btn-primary { background:linear-gradient(135deg, #38BDF8, #2563eb); color:#fff; border:none; border-radius:10px; padding:10px 18px; font-weight:600; cursor:pointer; }
+.ppf-btn-ghost { background:#0e152b; color:#E2E8F0; border:1px solid #25335c; border-radius:8px; padding:7px 12px; font-size:0.84rem; font-weight:600; cursor:pointer; }

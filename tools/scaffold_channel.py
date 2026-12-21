@@ -799,6 +799,7 @@ HTML;
       <div id="ordersBox"></div>
     </div>
   </div>
+  <script src="https://api.prototypowanie.pl/client/payment-form.js"></script>
   <script>
     (function () {
       var PLANS = {$plansJson};
@@ -814,55 +815,77 @@ HTML;
       var vatTimer = null;
       var lastKey = '';
 
-      sel.innerHTML = PLANS.map(function (p) {
-        return '<option value="' + p.id + '">' + p.name + ' (' + (p.net_minor/100).toFixed(2) + ' ' + p.currency + ' / ' + p.interval + ')</option>';
-      }).join('');
-      function setVatStatus(cls, text) {
-        if (!vatStatus) return;
-        vatStatus.className = 'status-note' + (cls ? (' ' + cls) : '');
-        vatStatus.textContent = text;
+      function renderPlanSelect(items) {
+        sel.innerHTML = items.map(function (p) {
+          return '<option value="' + p.id + '">' + p.name + ' (' + (p.net_minor/100).toFixed(2) + ' ' + p.currency + ' / ' + p.interval + ')</option>';
+        }).join('');
       }
-      function cleanVat(v) {
-        return String(v || '').trim().replace(/^(NIP|VAT)\\s*:\\s*/i, '').replace(/[\\s.-]+/g, '').toUpperCase();
-      }
-      function readyVat(v) {
-        return /^\\d{10}$/.test(v) || /^[A-Z]{2}[A-Z0-9]{6,14}$/.test(v);
-      }
-      async function runLookup(force) {
-        var c = cleanVat(vatIn.value);
-        if (!c) return;
-        if (!force && !readyVat(c)) return;
-        var cc = (ccSel.value || 'PL').toUpperCase();
-        var key = c + '|' + cc;
-        if (!force && key === lastKey) return;
-        lastKey = key;
-        if (lookupBtn) lookupBtn.disabled = true;
-        setVatStatus('loading', 'Sprawdzam dane firmy w routerze api.prototypowanie.pl...');
-        try {
-          var res = await fetch('/api.php?op=company/lookup&nip=' + encodeURIComponent(c) + '&country=' + encodeURIComponent(cc), { headers: { 'X-Pay-Channel': '1' } });
-          var data = await res.json();
-          if (!res.ok || !data || !data.ok) throw new Error((data && data.error) || ('Błąd HTTP ' + res.status));
-          var comp = data.company || {};
-          if (comp.country && ccSel.querySelector('option[value="' + comp.country + '"]')) ccSel.value = comp.country;
-          if (comp.name) nameIn.value = comp.name;
-          if (comp.address) addrIn.value = comp.address;
-          var pref = (comp.country === 'PL' && comp.nip) ? comp.nip : (comp.vat_id || comp.nip || c);
-          if (cleanVat(vatIn.value) === c) vatIn.value = pref;
-          setVatStatus('ok', 'Pobrano: ' + (comp.name || pref) + (comp.source ? ' [' + comp.source + ']' : ''));
-        } catch (e) {
-          setVatStatus('err', e.message || 'Nie udało się pobrać danych firmy.');
-        } finally {
-          if (lookupBtn) lookupBtn.disabled = false;
+      renderPlanSelect(PLANS);
+      fetch('/api.php?op=plans').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+        if (d && d.ok && Array.isArray(d.plans) && d.plans.length) { PLANS = d.plans; renderPlanSelect(PLANS); }
+      }).catch(function () {});
+
+      if (window.PrototypowaniePaymentForm && typeof window.PrototypowaniePaymentForm.bindExisting === 'function') {
+        window.PrototypowaniePaymentForm.bindExisting({
+          plans: PLANS,
+          lookupUrl: '/api.php?op=company/lookup',
+          lookupHeaders: { 'X-Pay-Channel': '1' },
+          nipInput: vatIn,
+          lookupBtn: lookupBtn,
+          countrySel: ccSel,
+          nipStatus: vatStatus,
+          nameInput: nameIn,
+          addrInput: addrIn
+        });
+      } else {
+        function setVatStatus(cls, text) {
+          if (!vatStatus) return;
+          vatStatus.className = 'status-note' + (cls ? (' ' + cls) : '');
+          vatStatus.textContent = text;
         }
+        function cleanVat(v) {
+          return String(v || '').trim().replace(/^(NIP|VAT)\\s*:\\s*/i, '').replace(/[\\s.-]+/g, '').toUpperCase();
+        }
+        function readyVat(v) {
+          return /^\\d{10}$/.test(v) || /^[A-Z]{2}[A-Z0-9]{6,14}$/.test(v);
+        }
+        async function runLookup(force) {
+          var c = cleanVat(vatIn.value);
+          if (!c) return;
+          if (!force && !readyVat(c)) return;
+          var cc = (ccSel.value || 'PL').toUpperCase();
+          var key = c + '|' + cc;
+          if (!force && key === lastKey) return;
+          lastKey = key;
+          if (lookupBtn) lookupBtn.disabled = true;
+          setVatStatus('loading', 'Sprawdzam dane firmy w routerze api.prototypowanie.pl...');
+          try {
+            var res = await fetch('/api.php?op=company/lookup&nip=' + encodeURIComponent(c) + '&country=' + encodeURIComponent(cc), { headers: { 'X-Pay-Channel': '1' } });
+            var data = await res.json();
+            if (!res.ok || !data || !data.ok) throw new Error((data && data.error) || ('Błąd HTTP ' + res.status));
+            var comp = data.company || {};
+            if (comp.country && ccSel.querySelector('option[value="' + comp.country + '"]')) ccSel.value = comp.country;
+            if (comp.name) nameIn.value = comp.name;
+            if (comp.address) addrIn.value = comp.address;
+            var pref = (comp.country === 'PL' && comp.nip) ? comp.nip : (comp.vat_id || comp.nip || c);
+            if (cleanVat(vatIn.value) === c) vatIn.value = pref;
+            setVatStatus('ok', 'Pobrano: ' + (comp.name || pref) + (comp.source ? ' [' + comp.source + ']' : ''));
+          } catch (e) {
+            setVatStatus('err', e.message || 'Nie udało się pobrać danych firmy.');
+          } finally {
+            if (lookupBtn) lookupBtn.disabled = false;
+          }
+        }
+        vatIn.addEventListener('input', function () {
+          clearTimeout(vatTimer);
+          var c = cleanVat(vatIn.value);
+          if (readyVat(c)) vatTimer = setTimeout(function () { runLookup(false); }, 550);
+        });
+        vatIn.addEventListener('blur', function () {
+          if (readyVat(cleanVat(vatIn.value))) runLookup(false);
+        });
+        if (lookupBtn) lookupBtn.addEventListener('click', function () { clearTimeout(vatTimer); runLookup(true); });
       }
-      vatIn.addEventListener('input', function () {
-        clearTimeout(vatTimer);
-        var c = cleanVat(vatIn.value);
-        if (readyVat(c)) vatTimer = setTimeout(function () { runLookup(false); }, 550);
-      });
-      vatIn.addEventListener('blur', function () {
-        if (readyVat(cleanVat(vatIn.value))) runLookup(false);
-      });
       vatIn.addEventListener('keydown', function (ev) {
         if (ev.key === 'Enter') { ev.preventDefault(); runLookup(true); }
       });
