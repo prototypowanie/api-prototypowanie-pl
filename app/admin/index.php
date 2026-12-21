@@ -49,7 +49,7 @@ try {
   <div class="card">
     <div class="pill">PersonAuth OIDC + PKCE &bull; Tylko {$h($allowedEmail)}</div>
     <h1>admin.prototypowanie.pl</h1>
-    <p>Panel zarządzania operatorami płatności (Stripe, Przelewy24, Tpay, PayU, PayPal, Przelew / Sandbox), regułami geo-routingu oraz intencjami <strong>api.prototypowanie.pl</strong>.</p>
+    <p>Panel zarządzania operatorami płatności, testami endpointów, wysyłkami (InPost, DPD, DHL, UPS, FedEx) i integracjami marketplaces (Allegro, eBay, Amazon, Empik).</p>
     <p>Dostęp ma wyłącznie zweryfikowane konto <strong>{$h($allowedEmail)}</strong> z <strong>personauth.com</strong>.</p>
     <a class="btn" href="/api.php?op=auth/login">Zaloguj przez PersonAuth ({$h($allowedEmail)}) &rarr;</a>
   </div>
@@ -106,44 +106,47 @@ HTML;
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Panel Administratora Płatności — admin.prototypowanie.pl</title>
+  <title>Panel Administratora — admin.prototypowanie.pl</title>
   <style>
     :root { --bg:#0B1020; --card:#121932; --card2:#0d1429; --border:#25335c; --text:#E2E8F0; --muted:#94A3B8; --acc:#38BDF8; --ok:#34D399; --warn:#FBBF24; --err:#F87171; }
     * { box-sizing:border-box; margin:0; padding:0; }
     body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif; background:radial-gradient(1200px 580px at 50% -10%, #192652 0%, var(--bg) 60%); color:var(--text); min-height:100vh; padding:24px 18px 64px; }
-    .wrap { max-width:1180px; margin:0 auto; }
+    .wrap { max-width:1240px; margin:0 auto; }
     header { display:flex; justify-content:space-between; align-items:center; gap:14px; flex-wrap:wrap; margin-bottom:20px; }
     h1 { font-size:1.75rem; }
     h2 { font-size:1.15rem; margin-bottom:12px; }
     h3 { font-size:0.98rem; margin-bottom:8px; color:var(--acc); }
-    .sub { color:var(--muted); font-size:0.9rem; }
+    .sub { color:var(--muted); font-size:0.88rem; }
     .userbar { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
-    .pill { display:inline-block; padding:4px 11px; border-radius:999px; border:1px solid var(--border); font-size:0.78rem; font-weight:700; }
+    .pill { display:inline-block; padding:4px 11px; border-radius:999px; border:1px solid var(--border); font-size:0.76rem; font-weight:700; }
     .pill.ok { color:var(--ok); border-color:rgba(52,211,153,.4); }
     .pill.warn { color:var(--warn); border-color:rgba(251,191,36,.4); }
+    .pill.err { color:var(--err); border-color:rgba(248,113,113,.4); }
     .tabs { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:18px; }
-    .tab { padding:9px 15px; border-radius:10px; border:1px solid var(--border); background:var(--card2); color:var(--muted); font-weight:700; cursor:pointer; }
+    .tab { padding:9px 14px; border-radius:10px; border:1px solid var(--border); background:var(--card2); color:var(--muted); font-weight:700; cursor:pointer; font-size:0.86rem; }
     .tab.active { background:#0284c7; border-color:#0284c7; color:#fff; }
     .panel { display:none; }
     .panel.active { display:block; }
-    .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(320px, 1fr)); gap:16px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(310px, 1fr)); gap:16px; }
+    .row2 { display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:10px; }
     .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:18px; margin-bottom:16px; }
     .field { margin-bottom:10px; }
-    .field label { display:block; font-size:0.78rem; color:var(--muted); margin-bottom:4px; }
-    .field input, .field select { width:100%; padding:8px 10px; border-radius:8px; border:1px solid var(--border); background:var(--card2); color:var(--text); font-size:0.88rem; }
-    .check { display:flex; align-items:center; gap:8px; font-size:0.86rem; margin:8px 0; cursor:pointer; }
-    .btn { padding:9px 15px; border-radius:9px; border:1px solid var(--border); background:var(--card2); color:var(--text); font-weight:700; cursor:pointer; font-size:0.86rem; }
+    .field label { display:block; font-size:0.77rem; color:var(--muted); margin-bottom:4px; }
+    .field input, .field select { width:100%; padding:8px 10px; border-radius:8px; border:1px solid var(--border); background:var(--card2); color:var(--text); font-size:0.86rem; }
+    .check { display:flex; align-items:center; gap:8px; font-size:0.84rem; margin:8px 0; cursor:pointer; }
+    .btn { padding:8px 14px; border-radius:9px; border:1px solid var(--border); background:var(--card2); color:var(--text); font-weight:700; cursor:pointer; font-size:0.84rem; text-decoration:none; display:inline-block; }
     .btn.primary { background:linear-gradient(135deg,#0284c7,#2563eb); border:none; color:#fff; }
-    .btn.sm { padding:4px 8px; font-size:0.76rem; }
+    .btn.sm { padding:5px 9px; font-size:0.75rem; }
     .status-toast { padding:11px 14px; border-radius:10px; margin-bottom:14px; display:none; font-size:0.9rem; }
     .status-toast.ok { display:block; background:rgba(52,211,153,.14); border:1px solid rgba(52,211,153,.4); color:var(--ok); }
     .status-toast.err { display:block; background:rgba(248,113,113,.14); border:1px solid rgba(248,113,113,.4); color:var(--err); }
     .order-item { display:flex; align-items:center; justify-content:space-between; padding:6px 10px; background:var(--card2); border:1px solid var(--border); border-radius:8px; margin-bottom:6px; font-size:0.84rem; }
-    .mono { font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:0.8rem; }
-    table { width:100%; border-collapse:collapse; font-size:0.84rem; }
-    th, td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--border); }
-    th { color:var(--muted); font-size:0.74rem; text-transform:uppercase; }
-    .preview-box { background:var(--card2); border:1px solid var(--border); border-radius:10px; padding:12px; margin-top:10px; font-size:0.84rem; }
+    .mono { font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:0.79rem; }
+    table { width:100%; border-collapse:collapse; font-size:0.83rem; }
+    th, td { text-align:left; padding:8px 9px; border-bottom:1px solid var(--border); vertical-align:top; }
+    th { color:var(--muted); font-size:0.73rem; text-transform:uppercase; }
+    .preview-box { background:var(--card2); border:1px solid var(--border); border-radius:10px; padding:12px; margin-top:10px; font-size:0.84rem; overflow-x:auto; }
+    pre.out { background:#060a16; border:1px solid var(--border); border-radius:10px; padding:12px; margin-top:12px; font-size:0.78rem; color:#cbd5e1; white-space:pre-wrap; word-break:break-word; max-height:360px; overflow:auto; }
   </style>
 </head>
 <body>
@@ -151,7 +154,7 @@ HTML;
     <header>
       <div>
         <h1>admin.prototypowanie.pl</h1>
-        <p class="sub">Centralna konfiguracja operatorów płatności, geo-routingu oraz kanałów dla <strong>api.prototypowanie.pl</strong></p>
+        <p class="sub">Centralne zarządzanie płatnościami, testami endpointów, wysyłkami i marketplaces dla <strong>api.prototypowanie.pl</strong></p>
       </div>
       <div class="userbar">
         <span class="pill ok">Admin: {$emailSafe} (personauth.com)</span>
@@ -162,19 +165,69 @@ HTML;
     <div id="toast" class="status-toast"></div>
 
     <div class="tabs">
-      <button class="tab active" data-tab="providers" type="button">Operatorzy płatności (PSP)</button>
-      <button class="tab" data-tab="routing" type="button">Priorytety geo-routingu</button>
-      <button class="tab" data-tab="company" type="button">Dostawcy NIP / VAT-UE</button>
-      <button class="tab" data-tab="intents" type="button">Intencje płatności i kanały</button>
+      <button class="tab active" data-tab="providers" type="button">Operatorzy płatności</button>
+      <button class="tab" data-tab="tests" type="button">Testy endpointów płatności</button>
+      <button class="tab" data-tab="routing" type="button">Geo-routing</button>
+      <button class="tab" data-tab="shipments" type="button">Wysyłki i kurierzy</button>
+      <button class="tab" data-tab="marketplaces" type="button">Marketplaces (Allegro, eBay, Amazon...)</button>
+      <button class="tab" data-tab="company" type="button">Dostawcy NIP</button>
+      <button class="tab" data-tab="intents" type="button">Intencje i kanały</button>
     </div>
 
     <section id="tab-providers" class="panel active">
       <div class="card">
-        <p class="sub" style="margin-bottom:12px;">Istniejące klucze prywatne nigdy nie są odsyłane z serwera (wyświetlana jest tylko maska <span class="mono">••••1234</span>). Puste pole zachowuje aktualnie zapisany klucz.</p>
+        <p class="sub" style="margin-bottom:12px;">Sekrety nie są zwracane z serwera (widoczna tylko maska <span class="mono">••••1234</span>). Puste pole zachowuje aktualny sekret.</p>
         <div id="providersGrid" class="grid"></div>
-        <div style="margin-top:14px;">
-          <button class="btn primary" id="saveProvidersBtn" type="button">Zapisz konfigurację operatorów w api.config.php</button>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;">
+          <button class="btn primary" id="saveProvidersBtn" type="button">Zapisz operatorów w api.config.php</button>
+          <button class="btn" id="probeAllPspBtn" type="button">Testuj połączenie wszystkich PSP</button>
         </div>
+      </div>
+    </section>
+
+    <section id="tab-tests" class="panel">
+      <div class="card">
+        <h2>Testy na żywo endpointów płatności (<span class="mono">api.prototypowanie.pl</span> &amp; kanały <span class="mono">pay.*</span>)</h2>
+        <div class="grid">
+          <div class="card" style="margin-bottom:0;background:var(--card2);">
+            <h3>1. Szybkie testy bramy i podpisów</h3>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+              <button class="btn" data-run-test="healthz" type="button">Testuj /api.php?op=healthz</button>
+              <button class="btn" data-run-test="webhook_stripe" type="button">Testuj podpis webhook Stripe</button>
+              <button class="btn" data-run-test="webhook_p24" type="button">Testuj podpis webhook P24</button>
+              <button class="btn" id="probeAllPspBtn2" type="button">Testuj wszystkie PSP</button>
+            </div>
+            <h3>2. Test geo-routingu VAT / PSP</h3>
+            <div class="row2">
+              <div class="field"><label>Kraj (ISO)</label><input id="testCountry" value="PL"></div>
+              <div class="field"><label>Tryb</label><select id="testMode"><option value="payment">payment</option><option value="subscription">subscription</option></select></div>
+              <div class="field"><label>Waluta</label><select id="testCurrency"><option value="">auto</option><option value="PLN">PLN</option><option value="EUR">EUR</option><option value="USD">USD</option></select></div>
+              <div class="field"><label>NIP / VAT-UE</label><input id="testVatId" placeholder="np. DE123456789"></div>
+            </div>
+            <button class="btn primary" id="runRouteTestBtn" type="button">Testuj /api.php?op=route</button>
+          </div>
+
+          <div class="card" style="margin-bottom:0;background:var(--card2);">
+            <h3>3. Test pełnej sesji HMAC (<span class="mono">intents/create</span> &rarr; <span class="mono">checkout_url</span>)</h3>
+            <div class="row2">
+              <div class="field"><label>Kanał (HMAC z api.config.php)</label><select id="testIntentChannel"><option value="">(pierwszy aktywny)</option></select></div>
+              <div class="field"><label>Kwota netto (grosze/centy)</label><input id="testIntentAmount" type="number" value="10000"></div>
+            </div>
+            <button class="btn primary" id="runIntentTestBtn" type="button">Utwórz testową intencję i sprawdź checkout_url</button>
+            <div id="testCheckoutLinkBox" style="margin-top:10px;"></div>
+
+            <h3 style="margin-top:16px;">4. Test kanału <span class="mono">pay.*</span> i wyszukiwania NIP</h3>
+            <div class="row2">
+              <div class="field"><label>Kanał z rejestru</label><select id="testRegistryChannel"></select></div>
+              <div class="field"><label>NIP do testu lookup</label><input id="testNip" value="5260250274"></div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn" id="runChannelProbeBtn" type="button">Sondy kanału (healthz + 401)</button>
+              <button class="btn" id="runCompanyTestBtn" type="button">Testuj NIP lookup</button>
+            </div>
+          </div>
+        </div>
+        <pre id="testOutput" class="out">Wybierz test powyżej, aby zobaczyć wynik JSON i czasy odpowiedzi.</pre>
       </div>
     </section>
 
@@ -189,6 +242,86 @@ HTML;
         <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:14px;">
           <button class="btn primary" id="saveRoutingBtn" type="button">Zapisz priorytety geo-routingu</button>
           <button class="btn" id="resetRoutingBtn" type="button">Przywróć domyślne reguły z repo</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-shipments" class="panel">
+      <div class="card">
+        <h2>Konfiguracja przewoźników (InPost, DPD, DHL, UPS, FedEx, Orlen Paczka, Poczta Polska)</h2>
+        <div id="shippingGrid" class="grid"></div>
+        <div style="margin-top:14px;">
+          <button class="btn primary" id="saveShippingBtn" type="button">Zapisz klucze kurierów w api.config.php</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Nadaj / utwórz przesyłkę</h2>
+        <div class="row2">
+          <div class="field"><label>Przewoźnik</label><select id="shpCarrier"><option value="inpost">inpost</option><option value="dpd">dpd</option><option value="dhl">dhl</option><option value="ups">ups</option><option value="fedex">fedex</option><option value="orlen_paczka">orlen_paczka</option><option value="poczta_polska">poczta_polska</option></select></div>
+          <div class="field"><label>Usługa</label><input id="shpService" value="inpost_locker_standard"></div>
+          <div class="field"><label>Paczkomat / punkt odbioru</label><input id="shpPoint" placeholder="np. WAW01A"></div>
+          <div class="field"><label>Gabaryt / Waga (g)</label><div style="display:flex;gap:6px;"><select id="shpSize"><option value="small">Gabaryt A (small)</option><option value="medium">Gabaryt B (medium)</option><option value="large">Gabaryt C (large)</option></select><input id="shpWeight" type="number" value="1000" style="width:100px;"></div></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label>Odbiorca (imię/firma)</label><input id="shpName" placeholder="Jan Kowalski"></div>
+          <div class="field"><label>E-mail odbiorcy</label><input id="shpEmail" placeholder="klient@firma.pl"></div>
+          <div class="field"><label>Telefon</label><input id="shpPhone" placeholder="+48 500 600 700"></div>
+          <div class="field"><label>Nr zamówienia / Marketplace Order ID</label><div style="display:flex;gap:6px;"><input id="shpExtOrder" placeholder="ORD-123"><input id="shpMpOrderId" placeholder="mpo_..." style="width:120px;"></div></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label>Ulica i nr</label><input id="shpStreet" placeholder="ul. Prosta 10"></div>
+          <div class="field"><label>Kod pocztowy</label><input id="shpPostal" placeholder="00-001"></div>
+          <div class="field"><label>Miasto</label><input id="shpCity" placeholder="Warszawa"></div>
+          <div class="field"><label>Kraj / Intent ID</label><div style="display:flex;gap:6px;"><input id="shpCountry" value="PL" style="width:70px;"><input id="shpIntentId" placeholder="rpay_..."></div></div>
+        </div>
+        <label class="check"><input id="shpDispatchLive" type="checkbox"> Wyślij od razu zlecenie do API InPost ShipX (gdy przewoźnik = inpost)</label>
+        <button class="btn primary" id="createShipmentBtn" type="button">Utwórz przesyłkę</button>
+      </div>
+
+      <div class="card">
+        <h2>Przesyłki (<span class="mono">shipments</span>)</h2>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead><tr><th>ID / Zamówienie</th><th>Przewoźnik / Punkt</th><th>Odbiorca i adres</th><th>Nr listu</th><th>Status</th><th>Akcja</th></tr></thead>
+            <tbody id="shipmentsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-marketplaces" class="panel">
+      <div class="card">
+        <h2>Integracje Marketplaces (Allegro, eBay, Amazon, Empik, Kaufland, Etsy, WooCommerce)</h2>
+        <div id="marketplacesGrid" class="grid"></div>
+        <div style="margin-top:14px;">
+          <button class="btn primary" id="saveMarketplacesBtn" type="button">Zapisz integracje marketplaces w api.config.php</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Dodaj / testowo zaimportuj zamówienie marketplace</h2>
+        <div class="row2">
+          <div class="field"><label>Platforma</label><select id="mpOrdPlatform"><option value="allegro">allegro</option><option value="ebay">ebay</option><option value="amazon">amazon</option><option value="empik">empik</option><option value="kaufland">kaufland</option><option value="etsy">etsy</option><option value="woocommerce">woocommerce</option></select></div>
+          <div class="field"><label>ID zamówienia zewnętrznego</label><input id="mpOrdExtId" placeholder="np. 8b7c1234-..."></div>
+          <div class="field"><label>Kupujący / Firma</label><input id="mpOrdName" placeholder="Anna Nowak"></div>
+          <div class="field"><label>E-mail / Telefon</label><div style="display:flex;gap:6px;"><input id="mpOrdEmail" placeholder="buyer@example.com"><input id="mpOrdPhone" placeholder="+48..."></div></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label>Ulica / Paczkomat</label><div style="display:flex;gap:6px;"><input id="mpOrdStreet" placeholder="ul. Lipowa 4"><input id="mpOrdPoint" placeholder="WAW01A" style="width:110px;"></div></div>
+          <div class="field"><label>Kod / Miasto / Kraj</label><div style="display:flex;gap:6px;"><input id="mpOrdPostal" placeholder="00-001" style="width:95px;"><input id="mpOrdCity" placeholder="Warszawa"><input id="mpOrdCountry" value="PL" style="width:60px;"></div></div>
+          <div class="field"><label>Kwota brutto (grosze) / Waluta</label><div style="display:flex;gap:6px;"><input id="mpOrdTotal" type="number" value="19900"><input id="mpOrdCurr" value="PLN" style="width:70px;"></div></div>
+        </div>
+        <button class="btn primary" id="createMpOrderBtn" type="button">Zapisz zamówienie marketplace</button>
+      </div>
+
+      <div class="card">
+        <h2>Zamówienia z marketplaces (<span class="mono">marketplace_orders</span>)</h2>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead><tr><th>Platforma / Zamówienie</th><th>Kupujący i dostawa</th><th>Kwota</th><th>Status realizacji</th><th>Akcja</th></tr></thead>
+            <tbody id="mpOrdersBody"></tbody>
+          </table>
         </div>
       </div>
     </section>
@@ -208,7 +341,7 @@ HTML;
         <h2>Ostatnie intencje płatności (<span class="mono">routed_intents</span>)</h2>
         <div style="overflow-x:auto;">
           <table>
-            <thead><tr><th>ID</th><th>Kanał</th><th>Plan / Zamówienie</th><th>Kwota</th><th>Operator</th><th>Status</th><th>Akcja</th></tr></thead>
+            <thead><tr><th>ID</th><th>Kanał</th><th>Plan / Zamówienie</th><th>Kwota</th><th>Operator</th><th>Status</th><th>Akcje</th></tr></thead>
             <tbody id="intentsBody"></tbody>
           </table>
         </div>
@@ -261,12 +394,18 @@ HTML;
       });
     }
 
+    function activateTab(tabName) {
+      document.querySelectorAll('.tab').forEach(function (b) {
+        b.classList.toggle('active', b.getAttribute('data-tab') === tabName);
+      });
+      document.querySelectorAll('.panel').forEach(function (p) {
+        p.classList.toggle('active', p.id === 'tab-' + tabName);
+      });
+    }
+
     document.querySelectorAll('.tab').forEach(function (btn) {
       btn.addEventListener('click', function () {
-        document.querySelectorAll('.tab').forEach(function (b) { b.classList.remove('active'); });
-        document.querySelectorAll('.panel').forEach(function (p) { p.classList.remove('active'); });
-        btn.classList.add('active');
-        document.getElementById('tab-' + btn.getAttribute('data-tab')).classList.add('active');
+        activateTab(btn.getAttribute('data-tab'));
       });
     });
 
@@ -274,56 +413,184 @@ HTML;
       api('auth/logout', 'POST', {}).then(function () { window.location.reload(); });
     });
 
-    function renderProviders() {
-      var grid = document.getElementById('providersGrid');
+    function renderConfigCards(containerId, itemsMap, dataAttr, actionHtmlFn) {
+      var grid = document.getElementById(containerId);
       var html = '';
-      Object.keys(STATE.providers).forEach(function (id) {
-        var p = STATE.providers[id];
-        var badge = p.configured
-          ? '<span class="pill ok">AKTYWNY</span>'
-          : '<span class="pill warn">BRAK KLUCZY</span>';
-        html += '<div class="card" style="margin-bottom:0;" data-provider="' + esc(id) + '">';
-        html += '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;"><h3>' + esc(id) + '</h3>' + badge + '</div>';
-        html += '<p class="sub" style="margin-bottom:10px;">' + esc(p.label) + '</p>';
-        Object.keys(p.fields || {}).forEach(function (ff) {
-          html += '<div class="field"><label>' + esc(ff) + '</label><input type="text" data-kind="field" data-name="' + esc(ff) + '" value="' + esc(p.fields[ff]) + '"></div>';
+      Object.keys(itemsMap || {}).forEach(function (id) {
+        var item = itemsMap[id];
+        var badge = item.configured === undefined
+          ? ''
+          : (item.configured ? '<span class="pill ok">AKTYWNY</span>' : '<span class="pill warn">BRAK KLUCZY</span>');
+        html += '<div class="card" style="margin-bottom:0;" ' + dataAttr + '="' + esc(id) + '">';
+        html += '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;"><h3>' + esc(id) + '</h3>' + badge + '</div>';
+        html += '<p class="sub" style="margin-bottom:10px;">' + esc(item.label) + '</p>';
+        Object.keys(item.fields || {}).forEach(function (ff) {
+          html += '<div class="field"><label>' + esc(ff) + '</label><input type="text" data-kind="field" data-name="' + esc(ff) + '" value="' + esc(item.fields[ff]) + '"></div>';
         });
-        Object.keys(p.secrets || {}).forEach(function (sf) {
-          var meta = p.secrets[sf];
+        Object.keys(item.secrets || {}).forEach(function (sf) {
+          var meta = item.secrets[sf];
           var ph = meta.configured ? ('Zapisano: ' + meta.masked + ' (zostaw puste, aby zachować)') : 'Wpisz nowy klucz / sekret';
           html += '<div class="field"><label>' + esc(sf) + '</label><input type="password" autocomplete="new-password" data-kind="secret" data-name="' + esc(sf) + '" placeholder="' + esc(ph) + '"></div>';
         });
-        Object.keys(p.booleans || {}).forEach(function (bf) {
-          var chk = p.booleans[bf] ? ' checked' : '';
+        Object.keys(item.booleans || {}).forEach(function (bf) {
+          var chk = item.booleans[bf] ? ' checked' : '';
           html += '<label class="check"><input type="checkbox" data-kind="bool" data-name="' + esc(bf) + '"' + chk + '> ' + esc(bf) + '</label>';
         });
+        if (actionHtmlFn) {
+          html += actionHtmlFn(id, item);
+        }
         html += '</div>';
       });
       grid.innerHTML = html;
     }
 
-    function renderCompany() {
-      var grid = document.getElementById('companyGrid');
-      var html = '';
-      Object.keys(STATE.company_providers).forEach(function (id) {
-        var cp = STATE.company_providers[id];
-        html += '<div class="card" style="margin-bottom:0;" data-company="' + esc(id) + '">';
-        html += '<h3>' + esc(cp.label) + ' (' + esc(id) + ')</h3>';
-        Object.keys(cp.fields || {}).forEach(function (ff) {
-          html += '<div class="field"><label>' + esc(ff) + '</label><input type="text" data-kind="field" data-name="' + esc(ff) + '" value="' + esc(cp.fields[ff]) + '"></div>';
+    function collectGridPayload(attr) {
+      var out = {};
+      document.querySelectorAll('[' + attr + ']').forEach(function (card) {
+        var id = card.getAttribute(attr);
+        var entry = {};
+        card.querySelectorAll('input').forEach(function (inp) {
+          var kind = inp.getAttribute('data-kind');
+          var name = inp.getAttribute('data-name');
+          if (kind === 'bool') entry[name] = Boolean(inp.checked);
+          else if (kind === 'secret') {
+            if (inp.value.trim() !== '') entry[name] = inp.value.trim();
+          } else {
+            entry[name] = inp.value.trim();
+          }
         });
-        Object.keys(cp.secrets || {}).forEach(function (sf) {
-          var meta = cp.secrets[sf];
-          var ph = meta.configured ? ('Zapisano: ' + meta.masked) : 'Wpisz klucz API';
-          html += '<div class="field"><label>' + esc(sf) + '</label><input type="password" autocomplete="new-password" data-kind="secret" data-name="' + esc(sf) + '" placeholder="' + esc(ph) + '"></div>';
-        });
-        Object.keys(cp.booleans || {}).forEach(function (bf) {
-          var chk = cp.booleans[bf] ? ' checked' : '';
-          html += '<label class="check"><input type="checkbox" data-kind="bool" data-name="' + esc(bf) + '"' + chk + '> ' + esc(bf) + '</label>';
-        });
-        html += '</div>';
+        out[id] = entry;
       });
-      grid.innerHTML = html;
+      return out;
+    }
+
+    function renderProviders() {
+      renderConfigCards('providersGrid', STATE.providers, 'data-provider', function (id) {
+        return '<div style="margin-top:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;">'
+          + '<button class="btn sm" data-probe-psp="' + esc(id) + '" type="button">Testuj połączenie</button>'
+          + '<span class="mono" id="probe-psp-' + esc(id) + '"></span></div>';
+      });
+      document.querySelectorAll('button[data-probe-psp]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var id = btn.getAttribute('data-probe-psp');
+          var out = document.getElementById('probe-psp-' + id);
+          out.textContent = 'Testowanie...';
+          api('admin/tests/provider', 'POST', {provider: id}).then(function (d) {
+            var p = d.probe;
+            out.innerHTML = '<span class="pill ' + (p.ok ? 'ok' : 'err') + '">' + (p.ok ? 'OK' : 'FAIL') + ' ' + esc(p.status_code) + ' (' + esc(p.latency_ms) + 'ms)</span>';
+            showToast(id + ': ' + p.summary, p.ok);
+          }).catch(function (e) { out.textContent = 'ERR'; showToast(e.message, false); });
+        });
+      });
+    }
+
+    function renderShipping() {
+      renderConfigCards('shippingGrid', STATE.shipping_providers, 'data-shipping', function (id) {
+        return '<div style="margin-top:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;">'
+          + '<button class="btn sm" data-probe-shp="' + esc(id) + '" type="button">Testuj API kuriera</button>'
+          + '<span class="mono" id="probe-shp-' + esc(id) + '"></span></div>';
+      });
+      document.querySelectorAll('button[data-probe-shp]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var id = btn.getAttribute('data-probe-shp');
+          var out = document.getElementById('probe-shp-' + id);
+          out.textContent = 'Testowanie...';
+          api('admin/shipping/probe', 'POST', {carrier: id}).then(function (d) {
+            var p = d.probe;
+            out.innerHTML = '<span class="pill ' + (p.ok ? 'ok' : 'err') + '">' + (p.ok ? 'OK' : 'FAIL') + ' ' + esc(p.status_code) + '</span>';
+            showToast(id + ': ' + p.summary, p.ok);
+          }).catch(function (e) { out.textContent = 'ERR'; showToast(e.message, false); });
+        });
+      });
+
+      var sb = document.getElementById('shipmentsBody');
+      sb.innerHTML = (STATE.shipments || []).map(function (s) {
+        var opts = ['draft', 'created', 'label_ready', 'in_transit', 'delivered', 'cancelled'].map(function (st) {
+          return '<option value="' + st + '"' + (s.status === st ? ' selected' : '') + '>' + st + '</option>';
+        }).join('');
+        var addr = [s.recipient_name, s.recipient_street, [s.recipient_postal_code, s.recipient_city].filter(Boolean).join(' '), s.recipient_country].filter(Boolean).join(', ');
+        return '<tr><td class="mono">' + esc(s.id) + '<br>' + esc(s.external_order_id || s.marketplace_order_id || s.intent_id || '-') + '</td>'
+          + '<td><strong>' + esc(s.carrier) + '</strong><br><span class="mono">' + esc(s.target_point || s.service_type) + '</span></td>'
+          + '<td>' + esc(addr) + '</td>'
+          + '<td><input class="mono" data-shp-trk="' + esc(s.id) + '" value="' + esc(s.tracking_number) + '" placeholder="nr listu" style="width:140px;padding:4px 6px;background:var(--card2);border:1px solid var(--border);color:var(--text);border-radius:6px;"></td>'
+          + '<td><select data-shp-st="' + esc(s.id) + '" style="padding:4px 6px;background:var(--card2);border:1px solid var(--border);color:var(--text);border-radius:6px;">' + opts + '</select></td>'
+          + '<td style="white-space:nowrap;"><button class="btn sm primary" data-shp-save="' + esc(s.id) + '" type="button">Zapisz</button></td></tr>';
+      }).join('') || '<tr><td colspan="6" class="sub">Brak przesyłek. Utwórz pierwszą powyżej lub z zamówienia marketplace.</td></tr>';
+
+      sb.querySelectorAll('button[data-shp-save]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var id = btn.getAttribute('data-shp-save');
+          var trk = document.querySelector('input[data-shp-trk="' + id + '"]').value.trim();
+          var st = document.querySelector('select[data-shp-st="' + id + '"]').value;
+          api('admin/shipments/update', 'POST', {id: id, tracking_number: trk, status: st})
+            .then(function (d) { applyState(d.state); showToast('Zaktualizowano przesyłkę ' + id, true); })
+            .catch(function (e) { showToast(e.message, false); });
+        });
+      });
+    }
+
+    function renderMarketplaces() {
+      renderConfigCards('marketplacesGrid', STATE.marketplaces, 'data-marketplace', function (id) {
+        return '<div style="margin-top:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;">'
+          + '<button class="btn sm" data-probe-mp="' + esc(id) + '" type="button">Testuj API</button>'
+          + '<button class="btn sm primary" data-sync-mp="' + esc(id) + '" type="button">Synchronizuj zamówienia</button>'
+          + '<span class="mono" id="probe-mp-' + esc(id) + '"></span></div>';
+      });
+      document.querySelectorAll('button[data-probe-mp]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var id = btn.getAttribute('data-probe-mp');
+          var out = document.getElementById('probe-mp-' + id);
+          out.textContent = 'Testowanie...';
+          api('admin/marketplaces/probe', 'POST', {marketplace: id}).then(function (d) {
+            var p = d.probe;
+            out.innerHTML = '<span class="pill ' + (p.ok ? 'ok' : 'err') + '">' + (p.ok ? 'OK' : 'FAIL') + ' ' + esc(p.status_code) + '</span>';
+            showToast(id + ': ' + p.summary, p.ok);
+          }).catch(function (e) { out.textContent = 'ERR'; showToast(e.message, false); });
+        });
+      });
+      document.querySelectorAll('button[data-sync-mp]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var id = btn.getAttribute('data-sync-mp');
+          api('admin/marketplaces/sync', 'POST', {marketplace: id}).then(function (d) {
+            applyState(d.state);
+            showToast('Zsynchronizowano ' + d.sync.synced_count + ' zamówień z ' + id, true);
+          }).catch(function (e) { showToast(e.message, false); });
+        });
+      });
+
+      var mb = document.getElementById('mpOrdersBody');
+      mb.innerHTML = (STATE.marketplace_orders || []).map(function (o) {
+        var dest = [o.buyer_name, o.pickup_point ? ('Punkt: ' + o.pickup_point) : '', o.shipping_street, [o.shipping_postal_code, o.shipping_city].filter(Boolean).join(' ')].filter(Boolean).join(', ');
+        return '<tr><td><strong>' + esc(o.marketplace) + '</strong><br><span class="mono">' + esc(o.external_order_id) + '</span></td>'
+          + '<td>' + esc(dest) + '<br><span class="sub">' + esc(o.buyer_email) + ' ' + esc(o.buyer_phone) + '</span></td>'
+          + '<td>' + (Number(o.total_minor) / 100).toFixed(2) + ' ' + esc(o.currency) + '<br><span class="sub">' + esc(o.payment_status) + '</span></td>'
+          + '<td class="mono">' + esc(o.fulfillment_status) + (o.shipment_id ? '<br>' + esc(o.shipment_id) : '') + '</td>'
+          + '<td><button class="btn sm primary" data-mp-ship="' + esc(o.id) + '" type="button">Utwórz wysyłkę</button></td></tr>';
+      }).join('') || '<tr><td colspan="5" class="sub">Brak zamówień marketplace. Zsynchronizuj API lub dodaj testowe powyżej.</td></tr>';
+
+      mb.querySelectorAll('button[data-mp-ship]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var oid = btn.getAttribute('data-mp-ship');
+          var ord = (STATE.marketplace_orders || []).find(function (x) { return x.id === oid; });
+          if (!ord) return;
+          document.getElementById('shpMpOrderId').value = ord.id;
+          document.getElementById('shpExtOrder').value = ord.external_order_id || '';
+          document.getElementById('shpName').value = ord.buyer_name || '';
+          document.getElementById('shpEmail').value = ord.buyer_email || '';
+          document.getElementById('shpPhone').value = ord.buyer_phone || '';
+          document.getElementById('shpStreet').value = ord.shipping_street || '';
+          document.getElementById('shpPostal').value = ord.shipping_postal_code || '';
+          document.getElementById('shpCity').value = ord.shipping_city || '';
+          document.getElementById('shpCountry').value = ord.shipping_country || 'PL';
+          document.getElementById('shpPoint').value = ord.pickup_point || '';
+          activateTab('shipments');
+          showToast('Wypełniono formularz wysyłki danymi zamówienia ' + ord.external_order_id, true);
+        });
+      });
+    }
+
+    function renderCompany() {
+      renderConfigCards('companyGrid', STATE.company_providers, 'data-company', null);
     }
 
     function renderRouting() {
@@ -382,11 +649,22 @@ HTML;
     }
 
     function renderIntentsAndChannels() {
+      var sel = document.getElementById('testRegistryChannel');
+      var selInt = document.getElementById('testIntentChannel');
+      if (sel && selInt) {
+        var chOpts = (STATE.channels || []).map(function (ch) {
+          return '<option value="' + esc(ch.channel_id) + '">' + esc(ch.channel_id) + ' (' + esc(ch.domain) + ')</option>';
+        }).join('');
+        sel.innerHTML = chOpts;
+        selInt.innerHTML = '<option value="">(pierwszy aktywny z api.config.php)</option>' + chOpts;
+      }
+
       var ib = document.getElementById('intentsBody');
       ib.innerHTML = (STATE.intents || []).map(function (it) {
         var open = it.status === 'open';
-        var act = open ? '<button class="btn sm primary" data-mark-paid="' + esc(it.id) + '" type="button">Oznacz opłacone</button>' : '<span class="mono">' + esc(it.provider_reference || '-') + '</span>';
-        return '<tr><td class="mono">' + esc(it.id) + '</td><td>' + esc(it.channel_id) + '</td><td>' + esc(it.plan_name) + '<br><span class="mono">' + esc(it.external_order_id) + '</span></td><td>' + (Number(it.gross_minor) / 100).toFixed(2) + ' ' + esc(it.currency) + '</td><td class="mono">' + esc(it.selected_provider) + '</td><td>' + esc(it.status) + '</td><td>' + act + '</td></tr>';
+        var act = open ? '<button class="btn sm primary" data-mark-paid="' + esc(it.id) + '" type="button">Oznacz opłacone</button> ' : '';
+        act += '<button class="btn sm" data-intent-ship="' + esc(it.id) + '" type="button">Utwórz wysyłkę</button>';
+        return '<tr><td class="mono">' + esc(it.id) + '</td><td>' + esc(it.channel_id) + '</td><td>' + esc(it.plan_name) + '<br><span class="mono">' + esc(it.external_order_id) + '</span></td><td>' + (Number(it.gross_minor) / 100).toFixed(2) + ' ' + esc(it.currency) + '</td><td class="mono">' + esc(it.selected_provider) + '</td><td>' + esc(it.status) + '</td><td style="white-space:nowrap;">' + act + '</td></tr>';
       }).join('') || '<tr><td colspan="7" class="sub">Brak zapisanych intencji.</td></tr>';
 
       ib.querySelectorAll('button[data-mark-paid]').forEach(function (btn) {
@@ -395,6 +673,21 @@ HTML;
           api('admin/intents/mark-paid', 'POST', {intent_id: id, provider: 'bank_transfer'})
             .then(function (res) { applyState(res.state); showToast('Oznaczono intencję ' + id + ' jako opłaconą.', true); })
             .catch(function (e) { showToast(e.message, false); });
+        });
+      });
+
+      ib.querySelectorAll('button[data-intent-ship]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var id = btn.getAttribute('data-intent-ship');
+          var it = (STATE.intents || []).find(function (x) { return x.id === id; });
+          if (!it) return;
+          document.getElementById('shpIntentId').value = it.id;
+          document.getElementById('shpExtOrder').value = it.external_order_id || '';
+          document.getElementById('shpName').value = it.buyer_name || it.buyer_email || '';
+          document.getElementById('shpEmail').value = it.buyer_email || '';
+          document.getElementById('shpCountry').value = it.buyer_country || 'PL';
+          activateTab('shipments');
+          showToast('Wypełniono wysyłkę dla intencji ' + it.id, true);
         });
       });
 
@@ -407,35 +700,152 @@ HTML;
       STATE = st;
       DRAFT_REGIONS = JSON.parse(JSON.stringify(st.routing.rules.regions || []));
       renderProviders();
+      renderShipping();
+      renderMarketplaces();
       renderCompany();
       renderRouting();
       renderIntentsAndChannels();
     }
 
-    function collectGridPayload(attr) {
-      var out = {};
-      document.querySelectorAll('[' + attr + ']').forEach(function (card) {
-        var id = card.getAttribute(attr);
-        var entry = {};
-        card.querySelectorAll('input').forEach(function (inp) {
-          var kind = inp.getAttribute('data-kind');
-          var name = inp.getAttribute('data-name');
-          if (kind === 'bool') entry[name] = Boolean(inp.checked);
-          else if (kind === 'secret') {
-            if (inp.value.trim() !== '') entry[name] = inp.value.trim();
-          } else {
-            entry[name] = inp.value.trim();
-          }
-        });
-        out[id] = entry;
-      });
-      return out;
+    function showTestOutput(obj, msg, ok) {
+      document.getElementById('testOutput').textContent = JSON.stringify(obj, null, 2);
+      showToast(msg, ok);
     }
+
+    function runAllPspProbes() {
+      api('admin/tests/provider', 'POST', {provider: 'all'}).then(function (d) {
+        showTestOutput(d.results, 'Zakończono test wszystkich operatorów PSP.', true);
+      }).catch(function (e) { showToast(e.message, false); });
+    }
+
+    document.getElementById('probeAllPspBtn').addEventListener('click', runAllPspProbes);
+    document.getElementById('probeAllPspBtn2').addEventListener('click', runAllPspProbes);
+
+    document.querySelectorAll('button[data-run-test]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var t = btn.getAttribute('data-run-test');
+        var payload = {test_type: t, params: {}};
+        if (t === 'webhook_stripe') payload = {test_type: 'webhook_verify_test', params: {provider: 'stripe'}};
+        if (t === 'webhook_p24') payload = {test_type: 'webhook_verify_test', params: {provider: 'przelewy24'}};
+        api('admin/tests/endpoint', 'POST', payload).then(function (d) {
+          showTestOutput(d.report, 'Test ' + t + ': ' + (d.report.ok ? 'PASS' : 'FAIL'), d.report.ok);
+        }).catch(function (e) { showToast(e.message, false); });
+      });
+    });
+
+    document.getElementById('runRouteTestBtn').addEventListener('click', function () {
+      api('admin/tests/endpoint', 'POST', {
+        test_type: 'route',
+        params: {
+          country: document.getElementById('testCountry').value,
+          mode: document.getElementById('testMode').value,
+          currency: document.getElementById('testCurrency').value,
+          vat_id: document.getElementById('testVatId').value
+        }
+      }).then(function (d) {
+        showTestOutput(d.report, 'Test /api.php?op=route: ' + (d.report.ok ? 'PASS' : 'FAIL'), d.report.ok);
+      }).catch(function (e) { showToast(e.message, false); });
+    });
+
+    document.getElementById('runIntentTestBtn').addEventListener('click', function () {
+      document.getElementById('testCheckoutLinkBox').innerHTML = '';
+      api('admin/tests/endpoint', 'POST', {
+        test_type: 'hmac_intent_checkout',
+        params: {
+          channel_id: document.getElementById('testIntentChannel').value,
+          amount_minor: Number(document.getElementById('testIntentAmount').value || 10000),
+          country: document.getElementById('testCountry').value,
+          mode: document.getElementById('testMode').value,
+          currency: document.getElementById('testCurrency').value,
+          vat_id: document.getElementById('testVatId').value
+        }
+      }).then(function (d) {
+        if (d.state) applyState(d.state);
+        if (d.report && d.report.checkout_url) {
+          document.getElementById('testCheckoutLinkBox').innerHTML = '<a class="btn primary" target="_blank" rel="noopener" href="' + esc(d.report.checkout_url) + '">Otwórz wygenerowany checkout_url &rarr;</a>';
+        }
+        showTestOutput(d.report, 'Test HMAC intents/create + checkout_url: ' + (d.report.ok ? 'PASS' : 'FAIL'), d.report.ok);
+      }).catch(function (e) { showToast(e.message, false); });
+    });
+
+    document.getElementById('runChannelProbeBtn').addEventListener('click', function () {
+      api('admin/tests/endpoint', 'POST', {
+        test_type: 'channel_probe',
+        params: {channel_id: document.getElementById('testRegistryChannel').value}
+      }).then(function (d) {
+        showTestOutput(d.report, 'Sonda kanału: ' + (d.report.ok ? 'PASS' : 'FAIL'), d.report.ok);
+      }).catch(function (e) { showToast(e.message, false); });
+    });
+
+    document.getElementById('runCompanyTestBtn').addEventListener('click', function () {
+      api('admin/tests/endpoint', 'POST', {
+        test_type: 'company_lookup',
+        params: {nip: document.getElementById('testNip').value, country: 'PL'}
+      }).then(function (d) {
+        showTestOutput(d.report, 'Lookup NIP zakończony.', d.report.ok);
+      }).catch(function (e) { showToast(e.message, false); });
+    });
 
     document.getElementById('saveProvidersBtn').addEventListener('click', function () {
       api('admin/providers', 'POST', {providers: collectGridPayload('data-provider')})
         .then(function (res) { applyState(res.state); showToast('Zapisano konfigurację operatorów w api.config.php.', true); })
         .catch(function (e) { showToast(e.message, false); });
+    });
+
+    document.getElementById('saveShippingBtn').addEventListener('click', function () {
+      api('admin/shipping/providers', 'POST', {shipping_providers: collectGridPayload('data-shipping')})
+        .then(function (res) { applyState(res.state); showToast('Zapisano przewoźników w api.config.php.', true); })
+        .catch(function (e) { showToast(e.message, false); });
+    });
+
+    document.getElementById('saveMarketplacesBtn').addEventListener('click', function () {
+      api('admin/marketplaces/providers', 'POST', {marketplaces: collectGridPayload('data-marketplace')})
+        .then(function (res) { applyState(res.state); showToast('Zapisano konfigurację marketplaces w api.config.php.', true); })
+        .catch(function (e) { showToast(e.message, false); });
+    });
+
+    document.getElementById('createShipmentBtn').addEventListener('click', function () {
+      api('admin/shipments/create', 'POST', {
+        carrier: document.getElementById('shpCarrier').value,
+        service_type: document.getElementById('shpService').value.trim(),
+        target_point: document.getElementById('shpPoint').value.trim(),
+        parcel_size: document.getElementById('shpSize').value,
+        weight_grams: Number(document.getElementById('shpWeight').value || 1000),
+        recipient_name: document.getElementById('shpName').value.trim(),
+        recipient_email: document.getElementById('shpEmail').value.trim(),
+        recipient_phone: document.getElementById('shpPhone').value.trim(),
+        external_order_id: document.getElementById('shpExtOrder').value.trim(),
+        marketplace_order_id: document.getElementById('shpMpOrderId').value.trim(),
+        recipient_street: document.getElementById('shpStreet').value.trim(),
+        recipient_postal_code: document.getElementById('shpPostal').value.trim(),
+        recipient_city: document.getElementById('shpCity').value.trim(),
+        recipient_country: document.getElementById('shpCountry').value.trim(),
+        intent_id: document.getElementById('shpIntentId').value.trim(),
+        dispatch_live: Boolean(document.getElementById('shpDispatchLive').checked)
+      }).then(function (res) {
+        applyState(res.state);
+        showToast(res.dispatch_error ? ('Utworzono lokalnie, błąd wysyłki API: ' + res.dispatch_error) : ('Utworzono przesyłkę ' + res.shipment.id), !res.dispatch_error);
+      }).catch(function (e) { showToast(e.message, false); });
+    });
+
+    document.getElementById('createMpOrderBtn').addEventListener('click', function () {
+      api('admin/marketplaces/orders/create', 'POST', {
+        marketplace: document.getElementById('mpOrdPlatform').value,
+        external_order_id: document.getElementById('mpOrdExtId').value.trim(),
+        buyer_name: document.getElementById('mpOrdName').value.trim(),
+        buyer_email: document.getElementById('mpOrdEmail').value.trim(),
+        buyer_phone: document.getElementById('mpOrdPhone').value.trim(),
+        shipping_street: document.getElementById('mpOrdStreet').value.trim(),
+        pickup_point: document.getElementById('mpOrdPoint').value.trim(),
+        shipping_postal_code: document.getElementById('mpOrdPostal').value.trim(),
+        shipping_city: document.getElementById('mpOrdCity').value.trim(),
+        shipping_country: document.getElementById('mpOrdCountry').value.trim(),
+        total_minor: Number(document.getElementById('mpOrdTotal').value || 0),
+        currency: document.getElementById('mpOrdCurr').value.trim()
+      }).then(function (res) {
+        applyState(res.state);
+        showToast('Zapisano zamówienie ' + res.order.external_order_id, true);
+      }).catch(function (e) { showToast(e.message, false); });
     });
 
     document.getElementById('saveCompanyBtn').addEventListener('click', function () {

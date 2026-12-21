@@ -45,6 +45,8 @@ final class RouterConfig
         $companyCache = is_array($loaded['company_cache'] ?? null) ? $loaded['company_cache'] : [];
 
         $providers = is_array($loaded['providers'] ?? null) ? $loaded['providers'] : [];
+        $shipping = is_array($loaded['shipping_providers'] ?? null) ? $loaded['shipping_providers'] : [];
+        $marketplaces = is_array($loaded['marketplaces'] ?? null) ? $loaded['marketplaces'] : [];
         $overrideEnv = getenv('PROTOTYPOWANIE_ROUTING_OVERRIDE_FILE');
         $overrideFile = (is_string($overrideEnv) && $overrideEnv !== '')
             ? $overrideEnv
@@ -91,6 +93,24 @@ final class RouterConfig
                 'bank_transfer' => array_merge(['enabled' => true, 'recipient' => 'Softreck / Prototypowanie', 'bank_name' => '', 'iban' => ''], (array)($providers['bank_transfer'] ?? [])),
                 'sandbox' => array_merge(['enabled' => true], (array)($providers['sandbox'] ?? [])),
             ],
+            'shipping_providers' => [
+                'inpost' => array_merge(['enabled' => false, 'organization_id' => '', 'api_token' => '', 'default_service' => 'inpost_locker_standard', 'sandbox' => false], (array)($shipping['inpost'] ?? [])),
+                'dpd' => array_merge(['enabled' => false, 'fid' => '', 'login' => '', 'password' => '', 'sandbox' => false], (array)($shipping['dpd'] ?? [])),
+                'dhl' => array_merge(['enabled' => false, 'sap_id' => '', 'username' => '', 'password' => '', 'sandbox' => false], (array)($shipping['dhl'] ?? [])),
+                'ups' => array_merge(['enabled' => false, 'account_number' => '', 'client_id' => '', 'client_secret' => '', 'sandbox' => false], (array)($shipping['ups'] ?? [])),
+                'fedex' => array_merge(['enabled' => false, 'account_number' => '', 'client_id' => '', 'client_secret' => '', 'sandbox' => false], (array)($shipping['fedex'] ?? [])),
+                'orlen_paczka' => array_merge(['enabled' => false, 'partner_id' => '', 'partner_key' => '', 'sandbox' => false], (array)($shipping['orlen_paczka'] ?? [])),
+                'poczta_polska' => array_merge(['enabled' => false, 'username' => '', 'password' => '', 'card_number' => '', 'sandbox' => false], (array)($shipping['poczta_polska'] ?? [])),
+            ],
+            'marketplaces' => [
+                'allegro' => array_merge(['enabled' => false, 'client_id' => '', 'client_secret' => '', 'refresh_token' => '', 'sandbox' => false], (array)($marketplaces['allegro'] ?? [])),
+                'ebay' => array_merge(['enabled' => false, 'client_id' => '', 'client_secret' => '', 'refresh_token' => '', 'marketplace_id' => 'EBAY_PL', 'sandbox' => false], (array)($marketplaces['ebay'] ?? [])),
+                'amazon' => array_merge(['enabled' => false, 'seller_id' => '', 'marketplace_id' => 'A1C3SOZRARQ6R3', 'lwa_client_id' => '', 'lwa_client_secret' => '', 'refresh_token' => '', 'region' => 'eu-west-1', 'sandbox' => false], (array)($marketplaces['amazon'] ?? [])),
+                'empik' => array_merge(['enabled' => false, 'base_url' => 'https://marketplace.empik.com', 'shop_id' => '', 'api_key' => ''], (array)($marketplaces['empik'] ?? [])),
+                'kaufland' => array_merge(['enabled' => false, 'storefront' => 'pl', 'client_key' => '', 'secret_key' => ''], (array)($marketplaces['kaufland'] ?? [])),
+                'etsy' => array_merge(['enabled' => false, 'shop_id' => '', 'api_key' => '', 'shared_secret' => ''], (array)($marketplaces['etsy'] ?? [])),
+                'woocommerce' => array_merge(['enabled' => false, 'store_url' => '', 'consumer_key' => '', 'consumer_secret' => ''], (array)($marketplaces['woocommerce'] ?? [])),
+            ],
         ];
     }
 
@@ -117,6 +137,36 @@ final class RouterConfig
             'paypal' => !empty($p['paypal']['client_id']) && !empty($p['paypal']['client_secret']),
             'bank_transfer' => !empty($p['bank_transfer']['enabled']),
             'sandbox' => !empty($p['sandbox']['enabled']),
+            default => false,
+        };
+    }
+
+    public static function shippingProviderConfigured(string $id, array $cfg): bool
+    {
+        $s = $cfg['shipping_providers'] ?? [];
+        return match ($id) {
+            'inpost' => !empty($s['inpost']['organization_id']) && !empty($s['inpost']['api_token']),
+            'dpd' => !empty($s['dpd']['fid']) && !empty($s['dpd']['login']) && !empty($s['dpd']['password']),
+            'dhl' => !empty($s['dhl']['sap_id']) && !empty($s['dhl']['username']) && !empty($s['dhl']['password']),
+            'ups' => !empty($s['ups']['account_number']) && !empty($s['ups']['client_id']) && !empty($s['ups']['client_secret']),
+            'fedex' => !empty($s['fedex']['account_number']) && !empty($s['fedex']['client_id']) && !empty($s['fedex']['client_secret']),
+            'orlen_paczka' => !empty($s['orlen_paczka']['partner_id']) && !empty($s['orlen_paczka']['partner_key']),
+            'poczta_polska' => !empty($s['poczta_polska']['username']) && !empty($s['poczta_polska']['password']) && !empty($s['poczta_polska']['card_number']),
+            default => false,
+        };
+    }
+
+    public static function marketplaceConfigured(string $id, array $cfg): bool
+    {
+        $m = $cfg['marketplaces'] ?? [];
+        return match ($id) {
+            'allegro' => !empty($m['allegro']['client_id']) && !empty($m['allegro']['client_secret']),
+            'ebay' => !empty($m['ebay']['client_id']) && !empty($m['ebay']['client_secret']),
+            'amazon' => !empty($m['amazon']['seller_id']) && !empty($m['amazon']['lwa_client_id']) && !empty($m['amazon']['lwa_client_secret']) && !empty($m['amazon']['refresh_token']),
+            'empik' => !empty($m['empik']['base_url']) && !empty($m['empik']['api_key']),
+            'kaufland' => !empty($m['kaufland']['client_key']) && !empty($m['kaufland']['secret_key']),
+            'etsy' => !empty($m['etsy']['shop_id']) && !empty($m['etsy']['api_key']),
+            'woocommerce' => !empty($m['woocommerce']['store_url']) && !empty($m['woocommerce']['consumer_key']) && !empty($m['woocommerce']['consumer_secret']),
             default => false,
         };
     }

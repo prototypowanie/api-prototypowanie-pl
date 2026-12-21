@@ -7,6 +7,7 @@ validate:
 test: validate
 	php tests/test_router.php
 	php tests/test_admin_and_checkout.php
+	php tests/test_probes_shipping_marketplaces.php
 	python3 -m unittest discover -s tests -p 'test_*.py'
 
 publish:
