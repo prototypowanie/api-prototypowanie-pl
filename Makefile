@@ -2,10 +2,11 @@
 
 validate:
 	PYTHONPATH=/home/tom/github/wellmanifest/project-ssot/src python3 -m project_ssot validate ssot/project.ssot.json
-	for f in app/lib/*.php app/public/*.php; do php -l "$$f"; done
+	for f in app/lib/*.php app/public/*.php app/admin/*.php; do php -l "$$f"; done
 
 test: validate
 	php tests/test_router.php
+	php tests/test_admin_and_checkout.php
 	python3 -m unittest discover -s tests -p 'test_*.py'
 
 publish:

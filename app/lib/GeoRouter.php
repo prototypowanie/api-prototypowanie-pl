@@ -13,6 +13,13 @@ final class GeoRouter
 {
     public static function loadRules(array $cfg): array
     {
+        $overrideFile = (string)($cfg['routing_rules_override_file'] ?? '');
+        if ($overrideFile !== '' && is_file($overrideFile)) {
+            $override = json_decode((string)file_get_contents($overrideFile), true);
+            if (is_array($override) && is_array($override['regions'] ?? null)) {
+                return $override;
+            }
+        }
         $file = (string)($cfg['routing_rules_file'] ?? '');
         if ($file === '' || !is_file($file)) {
             throw new RuntimeException('Brak pliku routing.rules.json.', 500);

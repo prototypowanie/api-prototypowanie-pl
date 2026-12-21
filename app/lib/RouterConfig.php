@@ -45,13 +45,28 @@ final class RouterConfig
         $companyCache = is_array($loaded['company_cache'] ?? null) ? $loaded['company_cache'] : [];
 
         $providers = is_array($loaded['providers'] ?? null) ? $loaded['providers'] : [];
+        $overrideEnv = getenv('PROTOTYPOWANIE_ROUTING_OVERRIDE_FILE');
+        $overrideFile = (is_string($overrideEnv) && $overrideEnv !== '')
+            ? $overrideEnv
+            : (string)($loaded['routing_rules_override_file'] ?? (dirname($file) . '/routing.rules.override.json'));
+        $adminLoaded = is_array($loaded['admin'] ?? null) ? $loaded['admin'] : [];
+
         return [
+            'config_file' => $file,
             'base_url' => rtrim((string)($loaded['base_url'] ?? 'https://api.prototypowanie.pl'), '/'),
             'db_path' => $dbPath,
             'company_db_path' => $companyDbPath,
             'routing_rules_file' => $rulesFile,
+            'routing_rules_override_file' => $overrideFile,
             'channels_registry_file' => $registryFile,
             'allow_loopback_urls' => (bool)($loaded['allow_loopback_urls'] ?? (getenv('PROTOTYPOWANIE_PAY_ALLOW_LOOPBACK') === '1')),
+            'admin' => [
+                'base_url' => rtrim((string)($adminLoaded['base_url'] ?? 'https://admin.prototypowanie.pl'), '/'),
+                'personauth_issuer' => 'https://personauth.com',
+                'personauth_client_id' => (string)($adminLoaded['personauth_client_id'] ?? 'admin-prototypowanie-pl'),
+                'personauth_redirect_uri' => (string)($adminLoaded['personauth_redirect_uri'] ?? 'https://admin.prototypowanie.pl/auth-callback.php'),
+                'allowed_email' => 'info@prototypowanie.pl',
+            ],
             'channels' => is_array($loaded['channels'] ?? null) ? $loaded['channels'] : [],
             'company_providers' => [
                 'mf_wykaz' => array_merge(['enabled' => true, 'daily_limit' => 90, 'base_url' => 'https://wykazpodatnikowvat.mf.gov.pl/api/search/nip/'], (array)($companyProviders['mf_wykaz'] ?? [])),

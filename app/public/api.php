@@ -10,12 +10,14 @@ require_once $libDir . '/RouterConfig.php';
 require_once $libDir . '/GeoRouter.php';
 require_once $libDir . '/RouterStore.php';
 require_once $libDir . '/RouterCrypto.php';
+require_once $libDir . '/RouterCheckout.php';
 require_once $libDir . '/CompanyCacheStore.php';
 require_once $libDir . '/CompanyLookupRouter.php';
 
 use Prototypowanie\PayRouter\CompanyCacheStore;
 use Prototypowanie\PayRouter\CompanyLookupRouter;
 use Prototypowanie\PayRouter\GeoRouter;
+use Prototypowanie\PayRouter\RouterCheckout;
 use Prototypowanie\PayRouter\RouterConfig;
 use Prototypowanie\PayRouter\RouterCrypto;
 use Prototypowanie\PayRouter\RouterStore;
@@ -71,8 +73,9 @@ try {
                 '/api.php?op=route' => ['post' => ['summary' => 'Resolve geo-location entity, VAT, and PSP order']],
                 '/api.php?op=company/providers' => ['get' => ['summary' => 'Inspect NIP/VAT-UE source quotas and circuit-breaker health']],
                 '/api.php?op=company/lookup' => ['post' => ['summary' => 'Cached multi-source NIP / VAT-UE lookup (HMAC)']],
-                '/api.php?op=intents/create' => ['post' => ['summary' => 'Create routed payment or subscription intent (HMAC)']],
+                '/api.php?op=intents/create' => ['post' => ['summary' => 'Create routed payment or subscription intent with checkout_url (HMAC)']],
                 '/api.php?op=intents/status' => ['get' => ['summary' => 'Fetch routed intent status (HMAC)']],
+                '/checkout.php' => ['get' => ['summary' => 'Hosted fallback / proforma / sandbox checkout page for a routed intent']],
                 '/api.php?op=subscriptions/cancel' => ['post' => ['summary' => 'Cancel routed subscription (HMAC)']],
                 '/api.php?op=webhooks/stripe' => ['post' => ['summary' => 'Stripe webhook verifier (raw body)']],
                 '/api.php?op=webhooks/przelewy24' => ['post' => ['summary' => 'Przelewy24 webhook verifier (SHA-384)']],
@@ -150,8 +153,23 @@ try {
             $cfg,
             $_SERVER
         );
-        $intent = $store->createIntent($body, $channel, $route);
-        $sendJson(200, ['ok' => true, 'intent' => $intent, 'route' => $route]);
+        $intent = $store->createIntent($body, $channel, $route, $cfg);
+        $checkout = RouterCheckout::createCheckoutSession($intent, $route, $cfg);
+        if ((string)($intent['checkout_url'] ?? '') !== (string)$checkout['checkout_url']
+            || (string)($intent['provider_session_id'] ?? '') !== (string)$checkout['provider_session_id']) {
+            $intent = $store->updateCheckoutSession(
+                (string)$intent['id'],
+                (string)$checkout['checkout_url'],
+                (string)$checkout['provider_session_id']
+            );
+        }
+        $sendJson(200, [
+            'ok' => true,
+            'checkout_url' => $intent['checkout_url'],
+            'intent' => $intent,
+            'route' => $route,
+            'checkout' => $checkout,
+        ]);
     }
 
     if ($op === 'intents/status') {

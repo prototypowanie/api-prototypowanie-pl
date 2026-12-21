@@ -46,6 +46,8 @@ CREATE TABLE IF NOT EXISTS routed_intents (
     vat_minor INTEGER NOT NULL,
     gross_minor INTEGER NOT NULL,
     buyer_email TEXT NOT NULL,
+    buyer_name TEXT NOT NULL DEFAULT '',
+    buyer_address TEXT NOT NULL DEFAULT '',
     buyer_country TEXT NOT NULL DEFAULT 'PL',
     buyer_vat_id TEXT NOT NULL DEFAULT '',
     billing_entity_id TEXT NOT NULL,
@@ -54,6 +56,10 @@ CREATE TABLE IF NOT EXISTS routed_intents (
     status TEXT NOT NULL,
     is_live INTEGER NOT NULL DEFAULT 0,
     provider_reference TEXT NOT NULL DEFAULT '',
+    provider_session_id TEXT NOT NULL DEFAULT '',
+    checkout_url TEXT NOT NULL DEFAULT '',
+    return_url TEXT NOT NULL DEFAULT '',
+    cancel_url TEXT NOT NULL DEFAULT '',
     receipt_sha256 TEXT NOT NULL DEFAULT '',
     callback_url TEXT NOT NULL DEFAULT '',
     cancel_at_period_end INTEGER NOT NULL DEFAULT 0,
@@ -85,6 +91,37 @@ CREATE TABLE IF NOT EXISTS channel_outbox (
     created_at TEXT NOT NULL
 );
 SQL);
+        $existingCols = [];
+        foreach ($this->pdo->query('PRAGMA table_info(routed_intents)')->fetchAll() as $col) {
+            $existingCols[(string)($col['name'] ?? '')] = true;
+        }
+        foreach (['buyer_name', 'buyer_address', 'return_url', 'cancel_url', 'checkout_url', 'provider_session_id'] as $addCol) {
+            if (!isset($existingCols[$addCol])) {
+                $this->pdo->exec("ALTER TABLE routed_intents ADD COLUMN {$addCol} TEXT NOT NULL DEFAULT ''");
+            }
+        }
+    }
+
+    private static function sanitizeRedirectUrl(mixed $raw, array $cfg): string
+    {
+        $url = trim((string)$raw);
+        if ($url === '' || preg_match('/[\r\n\x00]/', $url) === 1 || strlen($url) > 1024) {
+            return '';
+        }
+        $parts = parse_url($url);
+        if (!is_array($parts)) {
+            return '';
+        }
+        $scheme = strtolower((string)($parts['scheme'] ?? ''));
+        $host = strtolower((string)($parts['host'] ?? ''));
+        if ($scheme === 'https' && $host !== '') {
+            return $url;
+        }
+        $allowLoopback = !empty($cfg['allow_loopback_urls']) || getenv('PROTOTYPOWANIE_PAY_ALLOW_LOOPBACK') === '1';
+        if ($allowLoopback && $scheme === 'http' && in_array($host, ['127.0.0.1', 'localhost'], true)) {
+            return $url;
+        }
+        return '';
     }
 
     public function findByChannelOrder(string $channelId, string $extOrderId): ?array
@@ -106,7 +143,7 @@ SQL);
         return is_array($row) ? $row : null;
     }
 
-    public function createIntent(array $input, array $channel, array $route): array
+    public function createIntent(array $input, array $channel, array $route, array $cfg = []): array
     {
         $channelId = (string)$channel['channel_id'];
         $extOrderId = trim((string)($input['external_order_id'] ?? ''));
@@ -115,8 +152,9 @@ SQL);
         $mode = in_array((string)($input['mode'] ?? 'payment'), ['payment', 'subscription'], true)
             ? (string)$input['mode']
             : 'payment';
-        $interval = in_array((string)($input['billing_interval'] ?? 'one_time'), ['one_time', 'month', 'year'], true)
-            ? (string)$input['billing_interval']
+        $rawInterval = (string)($input['billing_interval'] ?? '');
+        $interval = in_array($rawInterval, ['one_time', 'month', 'year'], true)
+            ? $rawInterval
             : ($mode === 'subscription' ? 'month' : 'one_time');
         $amountMinor = (int)($input['amount_minor'] ?? -1);
         $vatMinor = (int)($input['vat_minor'] ?? -1);
@@ -141,19 +179,34 @@ SQL);
             return $existing;
         }
 
+        $buyerName = substr(trim((string)($input['buyer_name'] ?? '')), 0, 200);
+        $buyerAddress = trim((string)($input['buyer_address'] ?? ''));
+        if ($buyerAddress === '') {
+            $street = trim((string)($input['buyer_street'] ?? ''));
+            $line2 = trim((string)($input['buyer_address_line2'] ?? ''));
+            $postal = trim((string)($input['buyer_postal_code'] ?? ''));
+            $city = trim((string)($input['buyer_city'] ?? ''));
+            $p1 = trim($street . ($line2 !== '' ? ' ' . $line2 : ''));
+            $p2 = trim($postal . ($city !== '' ? ' ' . $city : ''));
+            $buyerAddress = implode(', ', array_values(array_filter([$p1, $p2], static fn(string $v): bool => $v !== '')));
+        }
+        $buyerAddress = substr($buyerAddress, 0, 300);
+        $returnUrl = self::sanitizeRedirectUrl($input['return_url'] ?? '', $cfg);
+        $cancelUrl = self::sanitizeRedirectUrl($input['cancel_url'] ?? '', $cfg);
+
         $id = 'rpay_' . bin2hex(random_bytes(14));
         $now = gmdate('c');
         $stmt = $this->pdo->prepare(<<<SQL
 INSERT INTO routed_intents (
     id, channel_id, channel_domain, external_order_id, mode, billing_interval,
     plan_id, plan_name, currency, amount_minor, vat_minor, gross_minor,
-    buyer_email, buyer_country, buyer_vat_id, billing_entity_id, selected_provider,
-    geo_route_json, status, callback_url, created_at, updated_at
+    buyer_email, buyer_name, buyer_address, buyer_country, buyer_vat_id, billing_entity_id, selected_provider,
+    geo_route_json, status, return_url, cancel_url, callback_url, created_at, updated_at
 ) VALUES (
     :id, :cid, :cdom, :ext, :mode, :ival,
     :pid, :pname, :curr, :net, :vat, :gross,
-    :email, :cc, :vatid, :ent, :prov,
-    :rjson, 'open', :cb, :now, :now
+    :email, :bname, :baddr, :cc, :vatid, :ent, :prov,
+    :rjson, 'open', :returl, :canurl, :cb, :now, :now
 )
 SQL);
         $stmt->execute([
@@ -170,15 +223,49 @@ SQL);
             ':vat' => $vatMinor,
             ':gross' => $grossMinor,
             ':email' => $buyerEmail,
+            ':bname' => $buyerName,
+            ':baddr' => $buyerAddress,
             ':cc' => (string)$route['country'],
             ':vatid' => trim((string)($input['buyer_vat_id'] ?? '')),
             ':ent' => (string)($route['billing_entity']['id'] ?? 'prototypowanie-pl'),
             ':prov' => (string)$route['selected_provider'],
             ':rjson' => json_encode($route, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) ?: '{}',
+            ':returl' => $returnUrl,
+            ':canurl' => $cancelUrl,
             ':cb' => trim((string)($input['callback_url'] ?? ($channel['webhook_url'] ?? ''))),
             ':now' => $now,
         ]);
         return $this->getIntent($id) ?? throw new RuntimeException('Błąd odczytu intencji.', 500);
+    }
+
+    public function updateCheckoutSession(string $intentId, string $checkoutUrl, string $providerSessionId = ''): array
+    {
+        $intent = $this->getIntent($intentId);
+        if ($intent === null) {
+            throw new RuntimeException('Nie znaleziono intencji.', 404);
+        }
+        $now = gmdate('c');
+        $stmt = $this->pdo->prepare(<<<SQL
+UPDATE routed_intents
+SET checkout_url = :url, provider_session_id = :sid, updated_at = :now
+WHERE id = :id
+SQL);
+        $stmt->execute([
+            ':url' => $checkoutUrl,
+            ':sid' => $providerSessionId,
+            ':now' => $now,
+            ':id' => $intentId,
+        ]);
+        return $this->getIntent($intentId) ?? $intent;
+    }
+
+    public function listRecentIntents(int $limit = 50): array
+    {
+        $lim = max(1, min(200, $limit));
+        $stmt = $this->pdo->prepare('SELECT * FROM routed_intents ORDER BY created_at DESC LIMIT :lim');
+        $stmt->bindValue(':lim', $lim, PDO::PARAM_INT);
+        $stmt->execute();
+        return $stmt->fetchAll() ?: [];
     }
 
     public function cancelSubscription(string $channelId, string $intentId): array
