@@ -41,6 +41,11 @@ final class RouterConfig
             ? $envCompanyDb
             : (string)($loaded['company_db_path'] ?? (dirname($dbPath) . '/company-cache.sqlite'));
 
+        $envOffersDb = getenv('PROTOTYPOWANIE_OFFERS_DB');
+        $offersDbPath = (is_string($envOffersDb) && $envOffersDb !== '')
+            ? $envOffersDb
+            : (string)($loaded['offers_db_path'] ?? (dirname($dbPath) . '/offers-registry.sqlite'));
+
         $companyProviders = is_array($loaded['company_providers'] ?? null) ? $loaded['company_providers'] : [];
         $companyCache = is_array($loaded['company_cache'] ?? null) ? $loaded['company_cache'] : [];
 
@@ -58,6 +63,7 @@ final class RouterConfig
             'base_url' => rtrim((string)($loaded['base_url'] ?? 'https://api.prototypowanie.pl'), '/'),
             'db_path' => $dbPath,
             'company_db_path' => $companyDbPath,
+            'offers_db_path' => $offersDbPath,
             'routing_rules_file' => $rulesFile,
             'routing_rules_override_file' => $overrideFile,
             'channels_registry_file' => $registryFile,

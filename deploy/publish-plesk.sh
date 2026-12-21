@@ -31,6 +31,7 @@ ssh -o BatchMode=yes "${PLESK_HOST}" "
   chown ${VHOST_OWNER} ${HTTPDOCS_DIR} ${ADMIN_HTTPDOCS_DIR}
   chmod 750 ${HTTPDOCS_DIR} ${ADMIN_HTTPDOCS_DIR}
   chown -R ${USER_OWNER} ${VHOST_ROOT}/api-prototypowanie-app ${HTTPDOCS_DIR}/*.php ${ADMIN_HTTPDOCS_DIR}/*.php
+  if [ -d ${HTTPDOCS_DIR}/client ]; then chown -R ${USER_OWNER} ${HTTPDOCS_DIR}/client; fi
   find ${VHOST_ROOT}/api-prototypowanie-app ${HTTPDOCS_DIR} ${ADMIN_HTTPDOCS_DIR} -type f ! -name '.php-*' -exec chmod 644 {} +
   find ${VHOST_ROOT}/api-prototypowanie-app ${HTTPDOCS_DIR} ${ADMIN_HTTPDOCS_DIR} -mindepth 1 -type d -exec chmod 755 {} +
   PHP_BIN=/opt/plesk/php/8.4/bin/php

@@ -511,10 +511,49 @@ final class ChannelRouterClient
         if ($code >= 200 && $code < 300 && is_array($decoded) && !empty($decoded['ok'])) {
             return $decoded;
         }
-        $err = (is_array($decoded) && !empty($decoded['error']))
-            ? (string)$decoded['error']
-            : ('Błąd wyszukiwania danych firmy (HTTP ' . $code . ').');
-        throw new \\RuntimeException($err, ($code >= 400 && $code < 600) ? $code : 502);
+        return ['ok' => false, 'status' => $code, 'error' => $err];
+    }
+
+    public static function fetchLivePlans(array $cfg): array
+    {
+        $fallback = ChannelConfig::plans();
+        $fallbackSha = hash('sha256', json_encode($fallback, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) ?: '[]');
+        $routerUrl = rtrim((string)($cfg['router_api_url'] ?? ''), '/');
+        if ($routerUrl === '' || !extension_loaded('curl')) {
+            return ['source' => 'local-fallback', 'plans' => $fallback, 'plans_sha256' => $fallbackSha];
+        }
+        $url = $routerUrl . '/api.php?op=offers/channel&channel=' . rawurlencode((string)$cfg['channel_id']);
+        $parts = parse_url($url);
+        $host = strtolower((string)($parts['host'] ?? ''));
+        $isLoop = in_array($host, ['127.0.0.1', 'localhost', '::1'], true);
+        if (!$isLoop && ($parts['scheme'] ?? '') !== 'https') {
+            return ['source' => 'local-fallback', 'plans' => $fallback, 'plans_sha256' => $fallbackSha];
+        }
+        $ch = curl_init($url);
+        if ($ch === false) {
+            return ['source' => 'local-fallback', 'plans' => $fallback, 'plans_sha256' => $fallbackSha];
+        }
+        curl_setopt_array($ch, [
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_FOLLOWLOCATION => false,
+            CURLOPT_CONNECTTIMEOUT => 2,
+            CURLOPT_TIMEOUT => 3,
+            CURLOPT_PROTOCOLS => $isLoop ? (CURLPROTO_HTTP | CURLPROTO_HTTPS) : CURLPROTO_HTTPS,
+            CURLOPT_IPRESOLVE => CURL_IPRESOLVE_V4,
+            CURLOPT_SSL_VERIFYHOST => $isLoop ? 0 : 2,
+            CURLOPT_SSL_VERIFYPEER => !$isLoop,
+            CURLOPT_HTTPHEADER => ['Accept: application/json'],
+        ]);
+        $resp = curl_exec($ch);
+        $code = (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
+        curl_close($ch);
+        $decoded = is_string($resp) ? json_decode($resp, true) : null;
+        $livePlans = is_array($decoded['channel']['plans'] ?? null) ? $decoded['channel']['plans'] : [];
+        if ($code === 200 && !empty($decoded['ok']) && $livePlans !== []) {
+            $sha = (string)($decoded['channel']['plans_sha256'] ?? hash('sha256', json_encode($livePlans, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) ?: '[]'));
+            return ['source' => 'api.prototypowanie.pl', 'plans' => $livePlans, 'plans_sha256' => $sha];
+        }
+        return ['source' => 'local-fallback', 'plans' => $fallback, 'plans_sha256' => $fallbackSha];
     }
 }
 """,
@@ -918,11 +957,13 @@ $libDir = getenv('PAY_CHANNEL_LIB_DIR') ?: (is_dir(dirname(__DIR__) . {php_str('
 require_once $libDir . '/ChannelConfig.php';
 require_once $libDir . '/ChannelAuth.php';
 require_once $libDir . '/ChannelStore.php';
+require_once $libDir . '/ChannelRouterClient.php';
 require_once $libDir . '/ChannelRenderer.php';
 
 use Onitok\\Channel\\ChannelAuth;
-use Onitok\\Channel\\ChannelConfig;
 use Onitok\\Channel\\ChannelRenderer;
+use Onitok\\Channel\\ChannelRouterClient;
+use Onitok\\Channel\\ChannelConfig;
 use Onitok\\Channel\\ChannelStore;
 
 header('Content-Type: text/html; charset=utf-8');
@@ -939,7 +980,8 @@ if ($actor === null) {{
     exit;
 }}
 $store = new ChannelStore((string)$cfg['db_path']);
-echo ChannelRenderer::renderPortal($cfg, $actor, ChannelConfig::plans(), $store->listByCustomer((string)$actor['email']), ChannelAuth::csrfToken());
+$liveCatalog = ChannelRouterClient::fetchLivePlans($cfg);
+echo ChannelRenderer::renderPortal($cfg, $actor, $liveCatalog['plans'], $store->listByCustomer((string)$actor['email']), ChannelAuth::csrfToken());
 """,
     )
 
@@ -1016,6 +1058,17 @@ try {{
             'router_api_url' => $cfg['router_api_url'],
         ]);
     }}
+    if ($op === 'catalog' && $method === 'GET') {{
+        $live = ChannelRouterClient::fetchLivePlans($cfg);
+        $sendJson(200, [
+            'ok' => true,
+            'channel_id' => $cfg['channel_id'],
+            'domain' => $cfg['domain'],
+            'source' => $live['source'],
+            'plans_sha256' => $live['plans_sha256'],
+            'plans' => $live['plans'],
+        ]);
+    }}
     if ($op === 'auth/login' && $method === 'GET') {{
         ChannelAuth::beginLogin($cfg, (string)($_GET['plan'] ?? ''));
     }}
@@ -1037,7 +1090,8 @@ try {{
     $actor = ChannelAuth::requireUser($cfg);
 
     if ($op === 'plans' && $method === 'GET') {{
-        $sendJson(200, ['ok' => true, 'plans' => ChannelConfig::plans()]);
+        $live = ChannelRouterClient::fetchLivePlans($cfg);
+        $sendJson(200, ['ok' => true, 'source' => $live['source'], 'plans' => $live['plans']]);
     }}
     if ($op === 'company/lookup') {{
         $body = [];
@@ -1077,8 +1131,9 @@ try {{
             $sendJson(400, ['ok' => false, 'error' => 'Wymagane poprawne ciało JSON.']);
         }}
         $planId = trim((string)($body['plan_id'] ?? ''));
+        $live = ChannelRouterClient::fetchLivePlans($cfg);
         $selected = null;
-        foreach (ChannelConfig::plans() as $p) {{
+        foreach ($live['plans'] as $p) {{
             if ($p['id'] === $planId) {{
                 $selected = $p;
                 break;
@@ -1108,9 +1163,12 @@ try {{
             'buyer_vat_id' => $vatId,
             'buyer_name' => trim((string)($body['buyer_name'] ?? '')),
             'buyer_address' => trim((string)($body['buyer_address'] ?? '')),
+            'return_url' => rtrim((string)$cfg['base_url'], '/') . '/?paid=1&order=' . rawurlencode($extId),
+            'cancel_url' => rtrim((string)$cfg['base_url'], '/') . '/?cancelled=1&order=' . rawurlencode($extId),
         ]);
         $order = $store->createOrder($actor, $selected, $body + ['external_order_id' => $extId], $routed);
-        $sendJson(200, ['ok' => true, 'order' => $order, 'routing' => $routed]);
+        $checkoutUrl = trim((string)($routed['intent']['checkout_url'] ?? $routed['checkout_url'] ?? ''));
+        $sendJson(200, ['ok' => true, 'checkout_url' => ($checkoutUrl !== '' ? $checkoutUrl : null), 'order' => $order, 'routing' => $routed]);
     }}
 
     $sendJson(404, ['ok' => false, 'error' => 'Nieznana operacja API kanału.']);

@@ -18,11 +18,13 @@ require_once $libDir . '/AdminConfigStore.php';
 require_once $libDir . '/PaymentEndpointTester.php';
 require_once $libDir . '/LogisticsStore.php';
 require_once $libDir . '/LogisticsConnector.php';
+require_once $libDir . '/OfferRegistryStore.php';
 
 use Prototypowanie\PayRouter\AdminAuth;
 use Prototypowanie\PayRouter\AdminConfigStore;
 use Prototypowanie\PayRouter\LogisticsConnector;
 use Prototypowanie\PayRouter\LogisticsStore;
+use Prototypowanie\PayRouter\OfferRegistryStore;
 use Prototypowanie\PayRouter\PaymentEndpointTester;
 use Prototypowanie\PayRouter\RouterConfig;
 use Prototypowanie\PayRouter\RouterStore;
@@ -93,9 +95,10 @@ try {
     $actor = AdminAuth::requireAdmin($cfg);
     $store = new RouterStore((string)$cfg['db_path']);
     $logistics = new LogisticsStore((string)$cfg['db_path']);
+    $offers = new OfferRegistryStore((string)$cfg['offers_db_path'], RouterConfig::registry($cfg));
 
     if ($op === 'admin/state' && $method === 'GET') {
-        $sendJson(200, ['ok' => true, 'actor' => $actor, 'state' => AdminConfigStore::publicState($cfg, $store, $logistics)]);
+        $sendJson(200, ['ok' => true, 'actor' => $actor, 'state' => AdminConfigStore::publicState($cfg, $store, $logistics, $offers)]);
     }
 
     if ($op === 'admin/providers' && $method === 'POST') {
@@ -294,7 +297,85 @@ try {
         $sendJson(200, [
             'ok' => true,
             'order' => $order,
-            'state' => AdminConfigStore::publicState($cfg, $store, $logistics),
+            'state' => AdminConfigStore::publicState($cfg, $store, $logistics, $offers),
+        ]);
+    }
+
+    // Central Offers & SaaS Prices Registry (visible immediately on live pay.* & SaaS sites)
+    if ($op === 'admin/offers/list' && $method === 'GET') {
+        $chFilter = trim((string)($_GET['channel'] ?? ''));
+        $sendJson(200, [
+            'ok' => true,
+            'channels' => $offers->listChannels($chFilter !== '' ? $chFilter : null, true),
+            'audit' => $offers->auditLog(30),
+        ]);
+    }
+
+    if ($op === 'admin/offers/audit' && $method === 'GET') {
+        $sendJson(200, ['ok' => true, 'items' => $offers->auditLog((int)($_GET['limit'] ?? 50))]);
+    }
+
+    if ($op === 'admin/offers/export-registry' && $method === 'GET') {
+        $sendJson(200, ['ok' => true] + $offers->exportCanonicalRegistry($cfg));
+    }
+
+    if ($op === 'admin/offers/upsert' && $method === 'POST') {
+        AdminAuth::requireCsrf();
+        $body = $readJsonBody();
+        $cid = trim((string)($body['channel_id'] ?? ''));
+        if ($cid === '') {
+            $sendJson(422, ['ok' => false, 'error' => 'Wymagany channel_id.']);
+        }
+        $actorEmail = (string)($actor['email'] ?? AdminAuth::ALLOWED_ADMIN_EMAIL);
+        if (!empty($body['channel']) && is_array($body['channel'])) {
+            $offers->upsertChannelMeta($cid, $body['channel'], $actorEmail);
+        }
+        $plan = null;
+        if (!empty($body['plan']) && is_array($body['plan'])) {
+            $plan = $offers->upsertPlan($cid, $body['plan'], $actorEmail, 'admin');
+        }
+        $sendJson(200, [
+            'ok' => true,
+            'channel' => $offers->getChannel($cid, true),
+            'plan' => $plan,
+            'state' => AdminConfigStore::publicState($cfg, $store, $logistics, $offers),
+        ]);
+    }
+
+    if ($op === 'admin/offers/delete' && $method === 'POST') {
+        AdminAuth::requireCsrf();
+        $body = $readJsonBody();
+        $cid = trim((string)($body['channel_id'] ?? ''));
+        $pid = trim((string)($body['plan_id'] ?? ''));
+        $actorEmail = (string)($actor['email'] ?? AdminAuth::ALLOWED_ADMIN_EMAIL);
+        $plan = $offers->deletePlan($cid, $pid, $actorEmail);
+        $sendJson(200, [
+            'ok' => true,
+            'plan' => $plan,
+            'state' => AdminConfigStore::publicState($cfg, $store, $logistics, $offers),
+        ]);
+    }
+
+    if ($op === 'admin/offers/sync-from-saas' && $method === 'POST') {
+        AdminAuth::requireCsrf();
+        $body = $readJsonBody();
+        $cid = trim((string)($body['channel_id'] ?? ''));
+        $apply = !empty($body['apply']);
+        $actorEmail = (string)($actor['email'] ?? AdminAuth::ALLOWED_ADMIN_EMAIL);
+        $results = [];
+        if ($cid !== '') {
+            $results[] = $offers->syncFromSaas($cid, $cfg, $actorEmail, $apply);
+        } else {
+            foreach ($offers->listChannels(null, false) as $c) {
+                if (!empty($c['saas_catalog_url'])) {
+                    $results[] = $offers->syncFromSaas((string)$c['channel_id'], $cfg, $actorEmail, $apply);
+                }
+            }
+        }
+        $sendJson(200, [
+            'ok' => true,
+            'results' => $results,
+            'state' => AdminConfigStore::publicState($cfg, $store, $logistics, $offers),
         ]);
     }
 

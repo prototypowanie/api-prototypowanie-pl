@@ -165,7 +165,8 @@ HTML;
     <div id="toast" class="status-toast"></div>
 
     <div class="tabs">
-      <button class="tab active" data-tab="providers" type="button">Operatorzy płatności</button>
+      <button class="tab active" data-tab="offers" type="button">Oferty i ceny SaaS</button>
+      <button class="tab" data-tab="providers" type="button">Operatorzy płatności</button>
       <button class="tab" data-tab="tests" type="button">Testy endpointów płatności</button>
       <button class="tab" data-tab="routing" type="button">Geo-routing</button>
       <button class="tab" data-tab="shipments" type="button">Wysyłki i kurierzy</button>
@@ -174,7 +175,61 @@ HTML;
       <button class="tab" data-tab="intents" type="button">Intencje i kanały</button>
     </div>
 
-    <section id="tab-providers" class="panel active">
+    <section id="tab-offers" class="panel active">
+      <div class="card">
+        <h2>Centralny Rejestr Ofert i Cen SaaS (<span class="mono">api.prototypowanie.pl/api.php?op=offers/channel</span>)</h2>
+        <p class="sub" style="margin-bottom:12px;">Zmiana ceny w tym panelu natychmiast aktualizuje endpoint publiczny <span class="mono">?op=offers/channel</span> pobierany na żywo przez podpięte kanały <span class="mono">pay.*</span> i cienkiego klienta <span class="mono">/client/payment-form.js</span>.</p>
+        <div class="row2" style="margin-bottom:12px;">
+          <div class="field"><label>Szukaj kanału / domeny / planu</label><input id="offerSearch" type="search" placeholder="np. pay-personauth, onitok, local-box..."></div>
+          <div class="field"><label>Filtr waluty</label><select id="offerCurrencyFilter"><option value="">Wszystkie</option><option value="PLN">PLN</option><option value="EUR">EUR</option><option value="USD">USD</option></select></div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+          <button class="btn" id="syncDriftBtn" type="button">Sprawdź drift ze stron SaaS</button>
+          <button class="btn primary" id="syncApplyBtn" type="button">Synchronizuj ceny ze stron SaaS (apply)</button>
+          <button class="btn" id="exportRegistryBtn" type="button">Eksportuj SSOT JSON</button>
+        </div>
+        <div id="offersSummary" class="mono" style="color:var(--muted);margin-bottom:10px;"></div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead><tr><th>Kanał / Domena</th><th>Źródło SaaS</th><th>Plany i ceny netto</th><th>Status</th><th>Akcja</th></tr></thead>
+            <tbody id="offersBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Edytuj / dodaj cenę oferty w rejestrze</h2>
+        <div class="row2">
+          <div class="field"><label>channel_id</label><input id="offChannelId" placeholder="pay-personauth-com"></div>
+          <div class="field"><label>plan_id</label><input id="offPlanId" placeholder="pro"></div>
+          <div class="field"><label>Nazwa planu</label><input id="offName" placeholder="PersonAuth Pro"></div>
+          <div class="field"><label>Cena netto (grosze/centy)</label><input id="offNetMinor" type="number" min="0" placeholder="19900"></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label>Waluta</label><select id="offCurrency"><option value="PLN">PLN</option><option value="EUR">EUR</option><option value="USD">USD</option></select></div>
+          <div class="field"><label>Tryb</label><select id="offMode"><option value="payment">payment</option><option value="subscription">subscription</option></select></div>
+          <div class="field"><label>Okres</label><select id="offInterval"><option value="one_time">one_time</option><option value="month">month</option><option value="year">year</option></select></div>
+          <div class="field"><label>saas_catalog_url (opcjonalnie)</label><input id="offSaasUrl" placeholder="https://pay.personauth.com/api.php?op=catalog"></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label>Opis PL (sub_pl)</label><input id="offSubPl" placeholder="Krótki opis oferty"></div>
+          <div class="field" style="display:flex;align-items:end;padding-bottom:6px;"><label class="check" style="margin:0;"><input id="offActive" type="checkbox" checked> Aktywna w publicznym API</label></div>
+        </div>
+        <button class="btn primary" id="saveOfferBtn" type="button">Zapisz ofertę i opublikuj natychmiast w API</button>
+      </div>
+
+      <div class="card">
+        <h2>Historia zmian cen (<span class="mono">offer_audit_log</span>)</h2>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead><tr><th>Czas</th><th>Akcja</th><th>Kanał / Plan</th><th>Aktor</th></tr></thead>
+            <tbody id="offersAuditBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-providers" class="panel">
       <div class="card">
         <p class="sub" style="margin-bottom:12px;">Sekrety nie są zwracane z serwera (widoczna tylko maska <span class="mono">••••1234</span>). Puste pole zachowuje aktualny sekret.</p>
         <div id="providersGrid" class="grid"></div>
@@ -696,9 +751,75 @@ HTML;
       }).join('');
     }
 
+    function renderOffers() {
+      var list = STATE.offers_channels || [];
+      var q = (document.getElementById('offerSearch').value || '').trim().toLowerCase();
+      var cf = (document.getElementById('offerCurrencyFilter').value || '').toUpperCase();
+      var filtered = list.filter(function (ch) {
+        if (cf && ch.currency !== cf) return false;
+        if (!q) return true;
+        return (ch.channel_id + ' ' + ch.domain + ' ' + ch.brand + ' ' + (ch.plans || []).map(function (p) { return p.id + ' ' + p.name; }).join(' ')).toLowerCase().indexOf(q) >= 0;
+      });
+      var totalPlans = filtered.reduce(function (acc, c) { return acc + (c.plans || []).length; }, 0);
+      document.getElementById('offersSummary').textContent = 'Kanałów: ' + filtered.length + ' / ' + list.length + ' | Planów: ' + totalPlans;
+
+      var ob = document.getElementById('offersBody');
+      ob.innerHTML = filtered.map(function (ch) {
+        var plansHtml = (ch.plans || []).map(function (p) {
+          var badge = p.active ? '' : ' <span class="pill err">NIEAKTYWNY</span>';
+          return '<div style="margin-bottom:5px;"><strong>' + esc(p.name) + '</strong> <span class="mono">(' + esc(p.id) + ')</span> &mdash; <strong>'
+            + (Number(p.net_minor || 0) / 100).toFixed(2) + ' ' + esc(p.currency) + '</strong> '
+            + '<span class="sub">[' + esc(p.mode) + '/' + esc(p.interval) + ' r' + esc(p.revision) + ']</span>' + badge + ' '
+            + '<button class="btn sm" data-edit-offer="' + esc(ch.channel_id) + '|' + esc(p.id) + '" type="button">Edytuj</button></div>';
+        }).join('') || '<span class="sub">brak planów</span>';
+        return '<tr><td><strong>' + esc(ch.brand) + '</strong><div class="mono">' + esc(ch.channel_id) + '</div><div class="mono">' + esc(ch.domain) + '</div></td>'
+          + '<td class="mono">' + esc(ch.saas_catalog_url || '-') + '</td>'
+          + '<td>' + plansHtml + '</td>'
+          + '<td><span class="pill ' + (ch.sync_status === 'unreachable' ? 'err' : (ch.sync_status === 'drift' || ch.sync_status === 'admin-override' ? 'warn' : 'ok')) + '">' + esc(ch.sync_status) + '</span>'
+          + (ch.last_synced_at ? '<div class="mono">' + esc(ch.last_synced_at) + '</div>' : '') + '</td>'
+          + '<td><button class="btn sm" data-sync-offer="' + esc(ch.channel_id) + '" type="button">Sync SaaS</button></td></tr>';
+      }).join('') || '<tr><td colspan="5" class="sub">Brak dopasowanych ofert.</td></tr>';
+
+      ob.querySelectorAll('[data-edit-offer]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var parts = btn.getAttribute('data-edit-offer').split('|');
+          var ch = list.find(function (c) { return c.channel_id === parts[0]; });
+          var pl = ch && (ch.plans || []).find(function (p) { return p.id === parts[1]; });
+          if (!ch || !pl) return;
+          document.getElementById('offChannelId').value = ch.channel_id;
+          document.getElementById('offPlanId').value = pl.id;
+          document.getElementById('offName').value = pl.name;
+          document.getElementById('offNetMinor').value = String(pl.net_minor);
+          document.getElementById('offCurrency').value = pl.currency || 'PLN';
+          document.getElementById('offMode').value = pl.mode || 'payment';
+          document.getElementById('offInterval').value = pl.interval || 'one_time';
+          document.getElementById('offSaasUrl').value = ch.saas_catalog_url || '';
+          document.getElementById('offSubPl').value = pl.sub_pl || '';
+          document.getElementById('offActive').checked = Boolean(pl.active);
+          document.getElementById('offNetMinor').focus();
+        });
+      });
+
+      ob.querySelectorAll('[data-sync-offer]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var cid = btn.getAttribute('data-sync-offer');
+          api('admin/offers/sync-from-saas', 'POST', {channel_id: cid, apply: true}).then(function (res) {
+            applyState(res.state);
+            var r0 = (res.results || [])[0] || {};
+            showToast('Sync ' + cid + ': status=' + (r0.status || '-') + ', applied=' + (r0.applied || 0), Boolean(r0.ok));
+          }).catch(function (e) { showToast(e.message, false); });
+        });
+      });
+
+      document.getElementById('offersAuditBody').innerHTML = (STATE.offers_audit || []).map(function (a) {
+        return '<tr><td class="mono">' + esc(a.created_at) + '</td><td class="mono">' + esc(a.action) + '</td><td class="mono">' + esc(a.channel_id) + (a.plan_id ? '/' + esc(a.plan_id) : '') + '</td><td>' + esc(a.actor) + '</td></tr>';
+      }).join('') || '<tr><td colspan="4" class="sub">Brak wpisów audytu.</td></tr>';
+    }
+
     function applyState(st) {
       STATE = st;
       DRAFT_REGIONS = JSON.parse(JSON.stringify(st.routing.rules.regions || []));
+      renderOffers();
       renderProviders();
       renderShipping();
       renderMarketplaces();
@@ -864,6 +985,50 @@ HTML;
       api('admin/routing/reset', 'POST', {})
         .then(function (res) { applyState(res.state); showToast('Przywrócono domyślne reguły geo-routingu.', true); })
         .catch(function (e) { showToast(e.message, false); });
+    });
+
+    document.getElementById('offerSearch').addEventListener('input', function () { if (STATE) renderOffers(); });
+    document.getElementById('offerCurrencyFilter').addEventListener('change', function () { if (STATE) renderOffers(); });
+
+    document.getElementById('saveOfferBtn').addEventListener('click', function () {
+      var cid = document.getElementById('offChannelId').value.trim();
+      var pid = document.getElementById('offPlanId').value.trim();
+      var saas = document.getElementById('offSaasUrl').value.trim();
+      var payload = {
+        channel_id: cid,
+        plan: {
+          id: pid,
+          name: document.getElementById('offName').value.trim(),
+          net_minor: Number(document.getElementById('offNetMinor').value || 0),
+          currency: document.getElementById('offCurrency').value,
+          mode: document.getElementById('offMode').value,
+          interval: document.getElementById('offInterval').value,
+          sub_pl: document.getElementById('offSubPl').value.trim(),
+          active: Boolean(document.getElementById('offActive').checked)
+        }
+      };
+      if (saas !== '') payload.channel = {saas_catalog_url: saas};
+      api('admin/offers/upsert', 'POST', payload)
+        .then(function (res) { applyState(res.state); showToast('Zapisano ofertę ' + cid + '/' + pid + ' — widoczna od razu w ?op=offers/channel.', true); })
+        .catch(function (e) { showToast(e.message, false); });
+    });
+
+    document.getElementById('syncDriftBtn').addEventListener('click', function () {
+      api('admin/offers/sync-from-saas', 'POST', {apply: false})
+        .then(function (res) { applyState(res.state); showToast('Sprawdzono drift dla ' + (res.results || []).length + ' kanałów.', true); })
+        .catch(function (e) { showToast(e.message, false); });
+    });
+
+    document.getElementById('syncApplyBtn').addEventListener('click', function () {
+      api('admin/offers/sync-from-saas', 'POST', {apply: true})
+        .then(function (res) { applyState(res.state); showToast('Zsynchronizowano oferty z ' + (res.results || []).length + ' kanałów.', true); })
+        .catch(function (e) { showToast(e.message, false); });
+    });
+
+    document.getElementById('exportRegistryBtn').addEventListener('click', function () {
+      api('admin/offers/export-registry', 'GET').then(function (res) {
+        showToast('Eksport SSOT OK: ' + res.channels_count + ' kanałów, sha256=' + String(res.sha256).slice(0, 12), true);
+      }).catch(function (e) { showToast(e.message, false); });
     });
 
     api('admin/state', 'GET')
