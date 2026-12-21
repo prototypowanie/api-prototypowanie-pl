@@ -8,7 +8,11 @@ $libDir = getenv('PROTOTYPOWANIE_ROUTER_LIB_DIR') ?: (is_dir(dirname(__DIR__) . 
 
 require_once $libDir . '/RouterConfig.php';
 require_once $libDir . '/GeoRouter.php';
+require_once $libDir . '/CompanyCacheStore.php';
+require_once $libDir . '/CompanyLookupRouter.php';
 
+use Prototypowanie\PayRouter\CompanyCacheStore;
+use Prototypowanie\PayRouter\CompanyLookupRouter;
 use Prototypowanie\PayRouter\GeoRouter;
 use Prototypowanie\PayRouter\RouterConfig;
 
@@ -23,6 +27,17 @@ try {
     $cfg = RouterConfig::load();
     $rules = GeoRouter::loadRules($cfg);
     $channels = RouterConfig::registry($cfg);
+    $companyCache = new CompanyCacheStore((string)$cfg['company_db_path']);
+    $companyProviders = CompanyLookupRouter::providerStatuses($cfg, $companyCache);
+
+    $companyRows = '';
+    foreach ($companyProviders as $cp) {
+        $cpId = $h((string)($cp['id'] ?? ''));
+        $cpState = !empty($cp['enabled']) && !empty($cp['configured']) ? 'READY' : (!empty($cp['enabled']) ? 'NO_KEY' : 'DISABLED');
+        $cpQuota = ((int)($cp['daily_limit'] ?? 0) > 0) ? ((int)$cp['day_count'] . ' / ' . (int)$cp['daily_limit']) : 'unlimited';
+        $cpCircuit = !empty($cp['circuit_open']) ? 'OPEN' : 'CLOSED';
+        $companyRows .= "<tr><td class=\"mono\">{$cpId}</td><td>{$cpState}</td><td class=\"mono\">{$cpQuota}</td><td class=\"mono\">{$cpCircuit}</td></tr>";
+    }
 
     $regionRows = '';
     foreach ($rules['regions'] as $r) {
@@ -81,8 +96,17 @@ try {
       <a class="btn" href="/api.php?op=healthz">/api.php?op=healthz</a>
       <a class="btn" href="/api.php?op=openapi">/api.php?op=openapi</a>
       <a class="btn" href="/api.php?op=channels">/api.php?op=channels</a>
+      <a class="btn" href="/api.php?op=company/providers">/api.php?op=company/providers</a>
       <a class="btn" href="/api.php?op=route&amp;country=PL&amp;mode=subscription">/api.php?op=route (PL)</a>
       <a class="btn" href="/api.php?op=route&amp;country=DE&amp;mode=subscription&amp;vat_id=DE123456789">/api.php?op=route (DE)</a>
+    </div>
+
+    <div class="card">
+      <h2>Centralny router danych firmowych (NIP / VAT-UE / KRS)</h2>
+      <table>
+        <thead><tr><th>Provider</th><th>Status</th><th>Limit dzienny</th><th>Circuit Breaker</th></tr></thead>
+        <tbody>{$companyRows}</tbody>
+      </table>
     </div>
 
     <div class="card">

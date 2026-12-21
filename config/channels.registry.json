@@ -181,6 +181,30 @@
         {"id": "dockuri-fleet", "name": "Dockuri Registry Fleet", "mode": "subscription", "interval": "year", "net_minor": 199000, "currency": "PLN"}
       ],
       "managed": "scaffold"
+    },
+    {
+      "channel_id": "pay-prototypowanie-pl",
+      "org": "prototypowanie",
+      "repo": "pay",
+      "domain": "pay.prototypowanie.pl",
+      "parent_domain": "prototypowanie.pl",
+      "brand": "Prototypowanie",
+      "personauth_client_id": "pay-prototypowanie-pl",
+      "currency": "PLN",
+      "modes": ["subscription", "payment"],
+      "managed": "runtime"
+    },
+    {
+      "channel_id": "user-onitok-com",
+      "org": "onitok-com",
+      "repo": "user",
+      "domain": "user.onitok.com",
+      "parent_domain": "onitok.com",
+      "brand": "Onitok User",
+      "personauth_client_id": "user-onitok-com",
+      "currency": "PLN",
+      "modes": ["company-lookup", "checkout-merchant"],
+      "managed": "portal-client"
     }
   ]
 }
