@@ -12,6 +12,8 @@ use RuntimeException;
 final class AdminConfigStore
 {
     public const ALLOWED_PROVIDERS = ['przelewy24', 'tpay', 'payu', 'stripe', 'paypal', 'bank_transfer', 'sandbox'];
+    public const ALLOWED_SHIPPING_PROVIDERS = ['inpost', 'dpd', 'dhl', 'ups', 'fedex', 'orlen_paczka', 'poczta_polska'];
+    public const ALLOWED_MARKETPLACES = ['allegro', 'ebay', 'amazon', 'empik', 'kaufland', 'etsy', 'woocommerce'];
     public const ALLOWED_CURRENCIES = ['PLN', 'EUR', 'USD'];
 
     private const PROVIDER_SCHEMA = [
@@ -67,6 +69,26 @@ final class AdminConfigStore
         'krs_api' => ['label' => 'KRS Odpis Aktualny', 'secrets' => [], 'fields' => [], 'booleans' => ['enabled']],
     ];
 
+    private const SHIPPING_SCHEMA = [
+        'inpost' => ['label' => 'InPost ShipX (Paczkomaty + Kurier)', 'secrets' => ['api_token'], 'fields' => ['organization_id', 'default_service'], 'booleans' => ['enabled', 'sandbox']],
+        'dpd' => ['label' => 'DPD Polska WebServices', 'secrets' => ['password'], 'fields' => ['fid', 'login'], 'booleans' => ['enabled', 'sandbox']],
+        'dhl' => ['label' => 'DHL Parcel PL', 'secrets' => ['password'], 'fields' => ['sap_id', 'username'], 'booleans' => ['enabled', 'sandbox']],
+        'ups' => ['label' => 'UPS Developer API', 'secrets' => ['client_secret'], 'fields' => ['account_number', 'client_id'], 'booleans' => ['enabled', 'sandbox']],
+        'fedex' => ['label' => 'FedEx Ship API', 'secrets' => ['client_secret'], 'fields' => ['account_number', 'client_id'], 'booleans' => ['enabled', 'sandbox']],
+        'orlen_paczka' => ['label' => 'ORLEN Paczka', 'secrets' => ['partner_key'], 'fields' => ['partner_id'], 'booleans' => ['enabled', 'sandbox']],
+        'poczta_polska' => ['label' => 'Poczta Polska Elektroniczny Nadawca', 'secrets' => ['password'], 'fields' => ['username', 'card_number'], 'booleans' => ['enabled', 'sandbox']],
+    ];
+
+    private const MARKETPLACE_SCHEMA = [
+        'allegro' => ['label' => 'Allegro REST API', 'secrets' => ['client_secret', 'refresh_token'], 'fields' => ['client_id'], 'booleans' => ['enabled', 'sandbox']],
+        'ebay' => ['label' => 'eBay Fulfillment / OAuth2', 'secrets' => ['client_secret', 'refresh_token'], 'fields' => ['client_id', 'marketplace_id'], 'booleans' => ['enabled', 'sandbox']],
+        'amazon' => ['label' => 'Amazon SP-API (LWA)', 'secrets' => ['lwa_client_secret', 'refresh_token'], 'fields' => ['seller_id', 'marketplace_id', 'lwa_client_id', 'region'], 'booleans' => ['enabled', 'sandbox']],
+        'empik' => ['label' => 'Empik Place (Mirakl API)', 'secrets' => ['api_key'], 'fields' => ['base_url', 'shop_id'], 'booleans' => ['enabled']],
+        'kaufland' => ['label' => 'Kaufland Global Marketplace', 'secrets' => ['secret_key'], 'fields' => ['storefront', 'client_key'], 'booleans' => ['enabled']],
+        'etsy' => ['label' => 'Etsy Open API v3', 'secrets' => ['api_key', 'shared_secret'], 'fields' => ['shop_id'], 'booleans' => ['enabled']],
+        'woocommerce' => ['label' => 'WooCommerce REST v3', 'secrets' => ['consumer_key', 'consumer_secret'], 'fields' => ['store_url'], 'booleans' => ['enabled']],
+    ];
+
     public static function maskSecret(string $val): array
     {
         $trimmed = trim($val);
@@ -78,11 +100,11 @@ final class AdminConfigStore
         return ['configured' => true, 'masked' => $masked];
     }
 
-    public static function publicState(array $cfg, RouterStore $store): array
+    private static function buildMaskedSection(array $schema, array $sectionCfg, ?callable $configuredFn = null): array
     {
-        $providersOut = [];
-        foreach (self::PROVIDER_SCHEMA as $id => $meta) {
-            $cur = (array)($cfg['providers'][$id] ?? []);
+        $out = [];
+        foreach ($schema as $id => $meta) {
+            $cur = (array)($sectionCfg[$id] ?? []);
             $secrets = [];
             foreach ($meta['secrets'] as $sf) {
                 $secrets[$sf] = self::maskSecret((string)($cur[$sf] ?? ''));
@@ -95,39 +117,43 @@ final class AdminConfigStore
             foreach ($meta['booleans'] as $bf) {
                 $booleans[$bf] = !empty($cur[$bf]);
             }
-            $providersOut[$id] = [
+            $row = [
                 'id' => $id,
                 'label' => $meta['label'],
-                'configured' => RouterConfig::providerConfigured($id, $cfg),
                 'secrets' => $secrets,
                 'fields' => $fields,
                 'booleans' => $booleans,
             ];
+            if ($configuredFn !== null) {
+                $row['configured'] = (bool)$configuredFn($id);
+            }
+            $out[$id] = $row;
         }
+        return $out;
+    }
 
-        $companyOut = [];
-        foreach (self::COMPANY_SCHEMA as $id => $meta) {
-            $cur = (array)($cfg['company_providers'][$id] ?? []);
-            $secrets = [];
-            foreach ($meta['secrets'] as $sf) {
-                $secrets[$sf] = self::maskSecret((string)($cur[$sf] ?? ''));
-            }
-            $fields = [];
-            foreach ($meta['fields'] as $ff) {
-                $fields[$ff] = (string)($cur[$ff] ?? '');
-            }
-            $booleans = [];
-            foreach ($meta['booleans'] as $bf) {
-                $booleans[$bf] = !empty($cur[$bf]);
-            }
-            $companyOut[$id] = [
-                'id' => $id,
-                'label' => $meta['label'],
-                'secrets' => $secrets,
-                'fields' => $fields,
-                'booleans' => $booleans,
-            ];
-        }
+    public static function publicState(array $cfg, RouterStore $store, ?LogisticsStore $logistics = null): array
+    {
+        $logStore = $logistics ?? new LogisticsStore((string)$cfg['db_path']);
+        $providersOut = self::buildMaskedSection(
+            self::PROVIDER_SCHEMA,
+            (array)($cfg['providers'] ?? []),
+            static fn(string $id): bool => RouterConfig::providerConfigured($id, $cfg)
+        );
+        $companyOut = self::buildMaskedSection(
+            self::COMPANY_SCHEMA,
+            (array)($cfg['company_providers'] ?? [])
+        );
+        $shippingOut = self::buildMaskedSection(
+            self::SHIPPING_SCHEMA,
+            (array)($cfg['shipping_providers'] ?? []),
+            static fn(string $id): bool => RouterConfig::shippingProviderConfigured($id, $cfg)
+        );
+        $marketplacesOut = self::buildMaskedSection(
+            self::MARKETPLACE_SCHEMA,
+            (array)($cfg['marketplaces'] ?? []),
+            static fn(string $id): bool => RouterConfig::marketplaceConfigured($id, $cfg)
+        );
 
         $rules = GeoRouter::loadRules($cfg);
         $overrideFile = (string)($cfg['routing_rules_override_file'] ?? '');
@@ -153,6 +179,8 @@ final class AdminConfigStore
             'config_file_writable' => self::isConfigWritable((string)($cfg['config_file'] ?? '')),
             'providers' => $providersOut,
             'company_providers' => $companyOut,
+            'shipping_providers' => $shippingOut,
+            'marketplaces' => $marketplacesOut,
             'routing' => [
                 'override_active' => $overrideFile !== '' && is_file($overrideFile),
                 'rules' => $rules,
@@ -160,6 +188,8 @@ final class AdminConfigStore
             ],
             'channels' => $channels,
             'intents' => $store->listRecentIntents(50),
+            'shipments' => $logStore->listShipments(50),
+            'marketplace_orders' => $logStore->listMarketplaceOrders(50),
         ];
     }
 
@@ -255,6 +285,75 @@ final class AdminConfigStore
             $rawCfg['company_providers'] = $existingCompany;
         }
 
+        $rendered = "<?php\n\ndeclare(strict_types=1);\n\nreturn " . var_export($rawCfg, true) . ";\n";
+        self::atomicWriteWithBackup($file, $rendered);
+        if (function_exists('opcache_invalidate')) {
+            @opcache_invalidate($file, true);
+        }
+        return RouterConfig::load();
+    }
+
+    public static function saveShippingProviders(array $cfg, array $shippingInput): array
+    {
+        return self::saveConfigSection($cfg, 'shipping_providers', self::SHIPPING_SCHEMA, $shippingInput);
+    }
+
+    public static function saveMarketplaces(array $cfg, array $marketplacesInput): array
+    {
+        return self::saveConfigSection($cfg, 'marketplaces', self::MARKETPLACE_SCHEMA, $marketplacesInput);
+    }
+
+    private static function saveConfigSection(array $cfg, string $sectionKey, array $schema, array $input): array
+    {
+        $file = (string)($cfg['config_file'] ?? '');
+        if ($file === '') {
+            throw new RuntimeException('Brak ścieżki pliku konfiguracyjnego api.config.php.', 500);
+        }
+        $rawCfg = is_file($file) ? (require $file) : [];
+        if (!is_array($rawCfg)) {
+            throw new RuntimeException('Uszkodzony plik api.config.php.', 500);
+        }
+        $existing = is_array($rawCfg[$sectionKey] ?? null) ? $rawCfg[$sectionKey] : [];
+        foreach ($schema as $id => $meta) {
+            if (!isset($input[$id]) || !is_array($input[$id])) {
+                continue;
+            }
+            $in = $input[$id];
+            $cur = is_array($existing[$id] ?? null) ? $existing[$id] : [];
+            $next = $cur;
+            foreach ($meta['fields'] as $ff) {
+                if (array_key_exists($ff, $in)) {
+                    $val = trim((string)$in[$ff]);
+                    if (in_array($ff, ['base_url', 'store_url'], true) && $val !== '') {
+                        $parts = parse_url($val);
+                        $sch = strtolower((string)($parts['scheme'] ?? ''));
+                        $host = strtolower((string)($parts['host'] ?? ''));
+                        $loopOk = !empty($cfg['allow_loopback_urls']) && $sch === 'http' && in_array($host, ['127.0.0.1', 'localhost'], true);
+                        if ($sch !== 'https' && !$loopOk) {
+                            throw new RuntimeException("Pole {$id}.{$ff} wymaga poprawnego adresu https://.", 422);
+                        }
+                    }
+                    $next[$ff] = $val;
+                }
+            }
+            foreach ($meta['booleans'] as $bf) {
+                if (array_key_exists($bf, $in)) {
+                    $next[$bf] = (bool)$in[$bf];
+                }
+            }
+            foreach ($meta['secrets'] as $sf) {
+                if (!empty($in['clear_' . $sf])) {
+                    $next[$sf] = '';
+                } elseif (array_key_exists($sf, $in)) {
+                    $val = trim((string)$in[$sf]);
+                    if ($val !== '') {
+                        $next[$sf] = $val;
+                    }
+                }
+            }
+            $existing[$id] = $next;
+        }
+        $rawCfg[$sectionKey] = $existing;
         $rendered = "<?php\n\ndeclare(strict_types=1);\n\nreturn " . var_export($rawCfg, true) . ";\n";
         self::atomicWriteWithBackup($file, $rendered);
         if (function_exists('opcache_invalidate')) {
