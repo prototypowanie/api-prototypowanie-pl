@@ -1401,9 +1401,10 @@ check: test
 | `502` Router | Router `api.prototypowanie.pl` niedostępny lub brak sekretu HMAC | Kanał działa w lokalnym trybie fallback geo-routingu; sprawdź `channel_secret` |
 """,
     )
+    ssot_org = f"org-{org.lower()}" if org and org[0].isdigit() else org.lower()
     ssot = {
         "schema": "wellmanifest.project-ssot/v1",
-        "id": f"{org.lower()}.{repo.lower()}",
+        "id": f"{ssot_org}.{repo.lower()}",
         "name": f"{brand} Payment Channel ({domain})",
         "version": "0.1.0",
         "purpose": f"Authenticated-only payment and subscription channel for {parent_domain} routing intents to https://api.prototypowanie.pl.",

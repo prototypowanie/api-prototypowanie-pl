@@ -487,6 +487,91 @@
         {"id": "nonflow-team", "name": "NonFlow Team", "mode": "subscription", "interval": "year", "net_minor": 129000, "currency": "PLN"}
       ],
       "managed": "scaffold"
+    },
+    {
+      "channel_id": "pay-pagevm-com",
+      "org": "pagevm",
+      "repo": "pay-pagevm-com",
+      "domain": "pay.pagevm.com",
+      "parent_domain": "pagevm.com",
+      "plesk_host": "plesk",
+      "brand": "PageVM",
+      "personauth_client_id": "pay-pagevm-com",
+      "currency": "PLN",
+      "modes": ["subscription", "payment"],
+      "plans": [
+        {"id": "pagevm-pro", "name": "PageVM Pro", "mode": "subscription", "interval": "month", "net_minor": 14900, "currency": "PLN"},
+        {"id": "pagevm-team", "name": "PageVM Team", "mode": "subscription", "interval": "year", "net_minor": 149000, "currency": "PLN"}
+      ],
+      "managed": "scaffold"
+    },
+    {
+      "channel_id": "pay-broadcaster-pl",
+      "org": "broadcaster-pl",
+      "repo": "pay-broadcaster-pl",
+      "domain": "pay.broadcaster.pl",
+      "parent_domain": "broadcaster.pl",
+      "plesk_host": "plesk",
+      "brand": "Broadcaster",
+      "personauth_client_id": "pay-broadcaster-pl",
+      "currency": "PLN",
+      "modes": ["subscription", "payment"],
+      "plans": [
+        {"id": "broadcaster-pro", "name": "Broadcaster Pro", "mode": "subscription", "interval": "month", "net_minor": 19900, "currency": "PLN"},
+        {"id": "broadcaster-studio", "name": "Broadcaster Studio", "mode": "subscription", "interval": "year", "net_minor": 199000, "currency": "PLN"}
+      ],
+      "managed": "scaffold"
+    },
+    {
+      "channel_id": "pay-biomatyk-pl",
+      "org": "biomatyk",
+      "repo": "pay-biomatyk-pl",
+      "domain": "pay.biomatyk.pl",
+      "parent_domain": "biomatyk.pl",
+      "plesk_host": "plesk",
+      "brand": "Biomatyk",
+      "personauth_client_id": "pay-biomatyk-pl",
+      "currency": "PLN",
+      "modes": ["subscription", "payment"],
+      "plans": [
+        {"id": "biomatyk-lab", "name": "Biomatyk Lab", "mode": "subscription", "interval": "month", "net_minor": 19900, "currency": "PLN"},
+        {"id": "biomatyk-org", "name": "Biomatyk Org", "mode": "subscription", "interval": "year", "net_minor": 199000, "currency": "PLN"}
+      ],
+      "managed": "scaffold"
+    },
+    {
+      "channel_id": "pay-quadarms-com",
+      "org": "quadarms",
+      "repo": "pay-quadarms-com",
+      "domain": "pay.quadarms.com",
+      "parent_domain": "quadarms.com",
+      "plesk_host": "plesk",
+      "brand": "QuadArms",
+      "personauth_client_id": "pay-quadarms-com",
+      "currency": "PLN",
+      "modes": ["payment", "subscription"],
+      "plans": [
+        {"id": "quadarms-kit", "name": "QuadArms Kit", "mode": "payment", "interval": "one_time", "net_minor": 49900, "currency": "PLN"},
+        {"id": "quadarms-support", "name": "QuadArms Support", "mode": "subscription", "interval": "month", "net_minor": 14900, "currency": "PLN"}
+      ],
+      "managed": "scaffold"
+    },
+    {
+      "channel_id": "pay-2usbc-com",
+      "org": "2usbc",
+      "repo": "pay-2usbc-com",
+      "domain": "pay.2usbc.com",
+      "parent_domain": "2usbc.com",
+      "plesk_host": "plesk",
+      "brand": "2USBC",
+      "personauth_client_id": "pay-2usbc-com",
+      "currency": "PLN",
+      "modes": ["payment", "subscription"],
+      "plans": [
+        {"id": "2usbc-device", "name": "2USBC Hardware", "mode": "payment", "interval": "one_time", "net_minor": 19900, "currency": "PLN"},
+        {"id": "2usbc-pro", "name": "2USBC Pro", "mode": "subscription", "interval": "month", "net_minor": 9900, "currency": "PLN"}
+      ],
+      "managed": "scaffold"
     }
   ]
 }

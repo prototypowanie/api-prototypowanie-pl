@@ -278,6 +278,12 @@ def _sync_cloudflaredns(
                 break
         time.sleep(3.0)
 
+    if expected_ip in resolved:
+        try:
+            subprocess.run(["resolvectl", "flush-caches"], capture_output=True, check=False, timeout=5)
+        except (FileNotFoundError, subprocess.SubprocessError):
+            pass
+
     return {
         "zone_domain": zone_domain,
         "actions": actions,
