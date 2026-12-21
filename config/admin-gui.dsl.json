@@ -1,0 +1,58 @@
+{
+  "schema": "wellmanifest.gui/dsl/v1",
+  "id": "prototypowanie.admin/panel",
+  "version": "1.0.0",
+  "placement": {
+    "home": "prototypowanie",
+    "shape": "runtime_service",
+    "adopt": "wellmanifest/gui",
+    "runtimeOwner": "prototypowanie"
+  },
+  "page": {
+    "kind": "panel",
+    "footerSelector": "footer.footer"
+  },
+  "urlState": {
+    "strategy": "layered",
+    "params": {
+      "tab": "tab",
+      "view": "view",
+      "item_view": "item_view",
+      "viewport": "viewport",
+      "chrome": ["currency", "filter", "last", "trail"]
+    }
+  },
+  "surfaces": [
+    {
+      "id": "offers",
+      "kind": "section",
+      "tab": "offers",
+      "toolbar": {
+        "selector": ".item-section-toolbar",
+        "titleSelector": ".panel-section-title",
+        "icon": "svg-inline"
+      },
+      "viewSwitch": {
+        "selector": ".item-view-switch",
+        "globalSelector": "#global-item-view",
+        "modes": ["table", "cards", "json"],
+        "defaults": {
+          "pc": "table",
+          "tablet": "cards",
+          "mobile": "cards"
+        },
+        "createControl": {
+          "placement": "primary-button-left",
+          "toolbarSelector": ".section-view-toolbar",
+          "buttonSelector": ".section-add-button",
+          "mode": "add"
+        }
+      },
+      "inlineGrid": {
+        "mode": "excel-inline",
+        "keyboard": ["Enter", "ArrowDown", "ArrowUp", "Escape", "Ctrl+S"],
+        "formats": ["csv-export", "tsv-paste", "json-gui"]
+      }
+    }
+  ]
+}

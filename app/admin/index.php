@@ -82,6 +82,10 @@ HTML;
     <h1>403 — Brak uprawnień administratora</h1>
     <p>Zalogowano jako <strong>{$actorEmail}</strong>. Jedynym uprawnionym kontem administratora dla tej strony jest <strong>{$h($allowedEmail)}</strong> z <strong>personauth.com</strong>.</p>
     <button class="btn" id="logoutBtn" type="button">Wyloguj i przełącz konto</button>
+    <footer class="footer">
+      <span>admin.prototypowanie.pl &bull; <span class="mono">wellmanifest.gui/dsl/v1</span> (adopt: <span class="mono">wellmanifest/gui</span>)</span>
+      <span class="mono">item_view: table (Excel) | cards | json</span>
+    </footer>
   </div>
   <script>
     document.getElementById('logoutBtn').addEventListener('click', function () {
@@ -147,6 +151,28 @@ HTML;
     th { color:var(--muted); font-size:0.73rem; text-transform:uppercase; }
     .preview-box { background:var(--card2); border:1px solid var(--border); border-radius:10px; padding:12px; margin-top:10px; font-size:0.84rem; overflow-x:auto; }
     pre.out { background:#060a16; border:1px solid var(--border); border-radius:10px; padding:12px; margin-top:12px; font-size:0.78rem; color:#cbd5e1; white-space:pre-wrap; word-break:break-word; max-height:360px; overflow:auto; }
+    /* wellmanifest/gui v1.5.0 panel toolbar + view-switch + Excel inline grid */
+    .item-section-toolbar { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:14px; padding-bottom:12px; border-bottom:1px solid var(--border); }
+    .panel-section-title { display:flex; align-items:center; gap:8px; font-size:1.15rem; font-weight:750; margin:0; }
+    .section-view-toolbar { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+    .section-add-button { background:linear-gradient(135deg,#0284c7,#2563eb); color:#fff; border:none; border-radius:9px; padding:8px 14px; font-weight:700; font-size:0.85rem; cursor:pointer; }
+    .item-view-switch { display:inline-flex; background:var(--card2); border:1px solid var(--border); border-radius:9px; padding:3px; gap:3px; }
+    .item-view-switch button { background:transparent; border:none; color:var(--muted); padding:6px 11px; border-radius:7px; font-size:0.82rem; font-weight:650; cursor:pointer; }
+    .item-view-switch button.active { background:rgba(56,189,248,.18); color:var(--text); }
+    .excel-wrap { overflow-x:auto; max-height:62vh; border:1px solid var(--border); border-radius:10px; background:#090e1d; }
+    .excel-grid th { position:sticky; top:0; background:#0f172f; z-index:2; white-space:nowrap; }
+    .excel-grid td { padding:4px 5px; vertical-align:middle; }
+    .excel-grid tr.dirty { background:rgba(251,191,36,.08); }
+    .excel-cell { width:100%; background:#0b1124; color:var(--text); border:1px solid transparent; border-radius:6px; padding:6px 7px; font-size:0.83rem; font-family:inherit; }
+    .excel-cell:hover { border-color:var(--border); }
+    .excel-cell:focus { outline:none; border-color:var(--acc); background:#0f1936; }
+    .excel-cell.changed { border-color:var(--warn); background:rgba(251,191,36,.1); }
+    .excel-num { text-align:right; font-variant-numeric:tabular-nums; font-weight:700; color:var(--ok); min-width:92px; }
+    .offers-cards-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(310px, 1fr)); gap:14px; }
+    .offer-card { background:var(--card2); border:1px solid var(--border); border-radius:12px; padding:14px; }
+    .json-gui-area { width:100%; min-height:380px; background:#060a16; color:#93c5fd; border:1px solid var(--border); border-radius:10px; padding:12px; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:0.8rem; line-height:1.45; }
+    footer.footer { margin-top:26px; padding-top:16px; border-top:1px solid var(--border); color:var(--muted); font-size:0.8rem; display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; }
+    @media (max-width:600px) { body { overflow-x:clip; } }
   </style>
 </head>
 <body>
@@ -177,28 +203,80 @@ HTML;
 
     <section id="tab-offers" class="panel active">
       <div class="card">
-        <h2>Centralny Rejestr Ofert i Cen SaaS (<span class="mono">api.prototypowanie.pl/api.php?op=offers/channel</span>)</h2>
-        <p class="sub" style="margin-bottom:12px;">Zmiana ceny w tym panelu natychmiast aktualizuje endpoint publiczny <span class="mono">?op=offers/channel</span> pobierany na żywo przez podpięte kanały <span class="mono">pay.*</span> i cienkiego klienta <span class="mono">/client/payment-form.js</span>.</p>
+        <div class="item-section-toolbar">
+          <h2 class="panel-section-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+            Centralny Rejestr Ofert i Cen SaaS
+          </h2>
+          <div class="section-view-toolbar">
+            <button class="section-add-button" id="toggleAddOfferBtn" type="button">+ Dodaj ofertę</button>
+            <div class="item-view-switch" id="global-item-view" role="group" aria-label="Tryb widoku ofert">
+              <button type="button" data-item-view="table" class="active">Tabela (Excel)</button>
+              <button type="button" data-item-view="cards">Karty</button>
+              <button type="button" data-item-view="json">JSON GUI</button>
+            </div>
+          </div>
+        </div>
+        <p class="sub" style="margin-bottom:12px;">Edytuj komórki bezpośrednio jak w Excelu (<span class="mono">Enter</span> / <span class="mono">&uarr;&darr;</span> nawigacja, <span class="mono">Esc</span> cofnięcie, <span class="mono">Ctrl+S</span> zapis zmienionych). Zapis aktualizuje natychmiast <span class="mono">?op=offers/channel</span> dla wszystkich kanałów <span class="mono">pay.*</span> i <span class="mono">/client/payment-form.js</span>.</p>
         <div class="row2" style="margin-bottom:12px;">
-          <div class="field"><label>Szukaj kanału / domeny / planu</label><input id="offerSearch" type="search" placeholder="np. pay-personauth, onitok, local-box..."></div>
+          <div class="field"><label>Szukaj kanału / domeny / planu</label><input id="offerSearch" type="search" placeholder="np. pay-onitok, pay-personauth, one, multi..."></div>
           <div class="field"><label>Filtr waluty</label><select id="offerCurrencyFilter"><option value="">Wszystkie</option><option value="PLN">PLN</option><option value="EUR">EUR</option><option value="USD">USD</option></select></div>
         </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center;">
+          <button class="btn primary" id="saveDirtyOffersBtn" type="button" disabled>Zapisz zmienione (0)</button>
+          <button class="btn" id="revertDirtyOffersBtn" type="button" disabled>Cofnij zmiany</button>
+          <button class="btn" id="exportCsvBtn" type="button">Eksport CSV (Excel)</button>
+          <button class="btn" id="toggleTsvPasteBtn" type="button">Wklej z Excela (TSV)</button>
           <button class="btn" id="syncDriftBtn" type="button">Sprawdź drift ze stron SaaS</button>
-          <button class="btn primary" id="syncApplyBtn" type="button">Synchronizuj ceny ze stron SaaS (apply)</button>
+          <button class="btn" id="syncApplyBtn" type="button">Sync SaaS (apply)</button>
           <button class="btn" id="exportRegistryBtn" type="button">Eksportuj SSOT JSON</button>
         </div>
+
+        <div id="tsvPasteBox" class="preview-box" style="display:none;margin-bottom:14px;">
+          <div class="sub" style="margin-bottom:6px;">Wklej wiersze skopiowane z Excela / Google Sheets (kolumny rozdzielone tabulatorem: <span class="mono">channel_id [TAB] plan_id [TAB] nazwa [TAB] cena_netto [TAB] waluta [TAB] tryb [TAB] okres</span>):</div>
+          <textarea id="tsvPasteInput" rows="4" style="width:100%;background:#060a16;color:#E2E8F0;border:1px solid var(--border);border-radius:8px;padding:8px;font-family:monospace;font-size:0.8rem;" placeholder="pay-onitok-com	one	Onitok One	199.00	PLN	subscription	month"></textarea>
+          <div style="display:flex;gap:8px;margin-top:8px;">
+            <button class="btn primary sm" id="applyTsvBtn" type="button">Zastosuj w tabeli (oznacz jako zmienione)</button>
+            <button class="btn sm" id="closeTsvBtn" type="button">Zamknij</button>
+          </div>
+        </div>
+
         <div id="offersSummary" class="mono" style="color:var(--muted);margin-bottom:10px;"></div>
-        <div style="overflow-x:auto;">
-          <table>
-            <thead><tr><th>Kanał / Domena</th><th>Źródło SaaS</th><th>Plany i ceny netto</th><th>Status</th><th>Akcja</th></tr></thead>
+
+        <div id="offersTableWrap" class="excel-wrap">
+          <table class="excel-grid">
+            <thead>
+              <tr>
+                <th>Kanał / Domena</th>
+                <th>Plan ID</th>
+                <th>Nazwa planu</th>
+                <th>Cena netto</th>
+                <th>Waluta</th>
+                <th>Tryb</th>
+                <th>Okres</th>
+                <th>Akt.</th>
+                <th>Status / Rew.</th>
+                <th>Akcje</th>
+              </tr>
+            </thead>
             <tbody id="offersBody"></tbody>
           </table>
         </div>
+
+        <div id="offersCardsWrap" class="offers-cards-grid" style="display:none;"></div>
+
+        <div id="offersJsonWrap" style="display:none;">
+          <p class="sub" style="margin-bottom:8px;">Deklaratywny edytor JSON GUI (edytujesz przefiltrowane plany i zapisujesz hurtowo do centralnego rejestru):</p>
+          <textarea id="offersJsonEditor" class="json-gui-area" spellcheck="false"></textarea>
+          <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+            <button class="btn primary" id="applyJsonGuiBtn" type="button">Zastosuj zmiany z JSON GUI</button>
+            <button class="btn" id="formatJsonGuiBtn" type="button">Formatuj / waliduj JSON</button>
+          </div>
+        </div>
       </div>
 
-      <div class="card">
-        <h2>Edytuj / dodaj cenę oferty w rejestrze</h2>
+      <div class="card" id="offerCreateCard" style="display:none;">
+        <h2>Dodaj / edytuj pojedynczą ofertę w rejestrze (<span class="mono">view=add</span>)</h2>
         <div class="row2">
           <div class="field"><label>channel_id</label><input id="offChannelId" placeholder="pay-personauth-com"></div>
           <div class="field"><label>plan_id</label><input id="offPlanId" placeholder="pro"></div>
@@ -756,56 +834,213 @@ HTML;
       }).join('');
     }
 
-    function renderOffers() {
-      var list = STATE.offers_channels || [];
+    var OFFER_VIEW = (new URLSearchParams(window.location.search).get('item_view') || (window.innerWidth < 860 ? 'cards' : 'table'));
+    if (['table', 'cards', 'json'].indexOf(OFFER_VIEW) < 0) OFFER_VIEW = 'table';
+    var DIRTY_OFFERS = {};
+
+    function syncGuiUrl(paramsObj, push) {
+      var u = new URL(window.location.href);
+      Object.keys(paramsObj).forEach(function (k) {
+        if (paramsObj[k] == null || paramsObj[k] === '') u.searchParams.delete(k);
+        else u.searchParams.set(k, String(paramsObj[k]));
+      });
+      if (push) history.pushState({}, '', u.toString());
+      else history.replaceState({}, '', u.toString());
+    }
+
+    function setOfferView(mode) {
+      OFFER_VIEW = mode;
+      document.querySelectorAll('#global-item-view button[data-item-view]').forEach(function (b) {
+        b.classList.toggle('active', b.getAttribute('data-item-view') === mode);
+      });
+      document.getElementById('offersTableWrap').style.display = mode === 'table' ? 'block' : 'none';
+      document.getElementById('offersCardsWrap').style.display = mode === 'cards' ? 'grid' : 'none';
+      document.getElementById('offersJsonWrap').style.display = mode === 'json' ? 'block' : 'none';
+      syncGuiUrl({ item_view: mode }, false);
+    }
+
+    function updateDirtyToolbar() {
+      var cnt = Object.keys(DIRTY_OFFERS).length;
+      var saveBtn = document.getElementById('saveDirtyOffersBtn');
+      var revBtn = document.getElementById('revertDirtyOffersBtn');
+      if (saveBtn) {
+        saveBtn.textContent = 'Zapisz zmienione (' + cnt + ')';
+        saveBtn.disabled = cnt === 0;
+      }
+      if (revBtn) revBtn.disabled = cnt === 0;
+    }
+
+    function filteredOfferChannels() {
+      var list = (STATE && STATE.offers_channels) || [];
       var q = (document.getElementById('offerSearch').value || '').trim().toLowerCase();
       var cf = (document.getElementById('offerCurrencyFilter').value || '').toUpperCase();
-      var filtered = list.filter(function (ch) {
+      return list.filter(function (ch) {
         if (cf && ch.currency !== cf) return false;
         if (!q) return true;
         return (ch.channel_id + ' ' + ch.domain + ' ' + ch.brand + ' ' + (ch.plans || []).map(function (p) { return p.id + ' ' + p.name; }).join(' ')).toLowerCase().indexOf(q) >= 0;
       });
-      var totalPlans = filtered.reduce(function (acc, c) { return acc + (c.plans || []).length; }, 0);
-      document.getElementById('offersSummary').textContent = 'Kanałów: ' + filtered.length + ' / ' + list.length + ' | Planów: ' + totalPlans;
+    }
 
+    function renderOffers() {
+      var list = (STATE && STATE.offers_channels) || [];
+      var filtered = filteredOfferChannels();
+      var flatRows = [];
+      filtered.forEach(function (ch) {
+        (ch.plans || []).forEach(function (p) {
+          flatRows.push({ ch: ch, p: p, key: ch.channel_id + '|' + p.id });
+        });
+      });
+      document.getElementById('offersSummary').textContent = 'Kanałów: ' + filtered.length + ' / ' + list.length + ' | Wierszy ofert: ' + flatRows.length + ' | Tryb: ' + OFFER_VIEW;
+
+      // 1. Excel-like inline spreadsheet table
       var ob = document.getElementById('offersBody');
-      ob.innerHTML = filtered.map(function (ch) {
-        var plansHtml = (ch.plans || []).map(function (p) {
-          var badge = p.active ? '' : ' <span class="pill err">NIEAKTYWNY</span>';
-          return '<div style="margin-bottom:5px;"><strong>' + esc(p.name) + '</strong> <span class="mono">(' + esc(p.id) + ')</span> &mdash; <strong>'
-            + (Number(p.net_minor || 0) / 100).toFixed(2) + ' ' + esc(p.currency) + '</strong> '
-            + '<span class="sub">[' + esc(p.mode) + '/' + esc(p.interval) + ' r' + esc(p.revision) + ']</span>' + badge + ' '
-            + '<button class="btn sm" data-edit-offer="' + esc(ch.channel_id) + '|' + esc(p.id) + '" type="button">Edytuj</button></div>';
-        }).join('') || '<span class="sub">brak planów</span>';
-        return '<tr><td><strong>' + esc(ch.brand) + '</strong><div class="mono">' + esc(ch.channel_id) + '</div><div class="mono">' + esc(ch.domain) + '</div></td>'
-          + '<td class="mono">' + esc(ch.saas_catalog_url || '-') + '</td>'
-          + '<td>' + plansHtml + '</td>'
-          + '<td><span class="pill ' + (ch.sync_status === 'unreachable' ? 'err' : (ch.sync_status === 'drift' || ch.sync_status === 'admin-override' ? 'warn' : 'ok')) + '">' + esc(ch.sync_status) + '</span>'
-          + (ch.last_synced_at ? '<div class="mono">' + esc(ch.last_synced_at) + '</div>' : '') + '</td>'
-          + '<td><button class="btn sm" data-sync-offer="' + esc(ch.channel_id) + '" type="button">Sync SaaS</button></td></tr>';
-      }).join('') || '<tr><td colspan="5" class="sub">Brak dopasowanych ofert.</td></tr>';
+      ob.innerHTML = flatRows.map(function (row, idx) {
+        var ch = row.ch, p = row.p, k = row.key;
+        var draft = DIRTY_OFFERS[k] || {};
+        var isDirty = Boolean(DIRTY_OFFERS[k]);
+        var nameVal = draft.name !== undefined ? draft.name : p.name;
+        var netVal = draft.net_minor !== undefined ? (Number(draft.net_minor) / 100).toFixed(2) : (Number(p.net_minor || 0) / 100).toFixed(2);
+        var currVal = draft.currency !== undefined ? draft.currency : (p.currency || 'PLN');
+        var modeVal = draft.mode !== undefined ? draft.mode : (p.mode || 'payment');
+        var intVal = draft.interval !== undefined ? draft.interval : (p.interval || 'one_time');
+        var actVal = draft.active !== undefined ? draft.active : Boolean(p.active);
+        return '<tr class="excel-row' + (isDirty ? ' dirty' : '') + '" data-row-idx="' + idx + '" data-offer-key="' + esc(k) + '">'
+          + '<td><strong>' + esc(ch.brand) + '</strong><div class="mono">' + esc(ch.channel_id) + '</div></td>'
+          + '<td class="mono">' + esc(p.id) + '</td>'
+          + '<td><input class="excel-cell" data-col="0" data-field="name" data-orig="' + esc(p.name) + '" value="' + esc(nameVal) + '"></td>'
+          + '<td><input class="excel-cell excel-num" data-col="1" data-field="net_price" type="number" step="0.01" min="0" data-orig="' + (Number(p.net_minor || 0) / 100).toFixed(2) + '" value="' + esc(netVal) + '"></td>'
+          + '<td><select class="excel-cell" data-col="2" data-field="currency">'
+            + ['PLN', 'EUR', 'USD'].map(function (c) { return '<option value="' + c + '"' + (currVal === c ? ' selected' : '') + '>' + c + '</option>'; }).join('')
+          + '</select></td>'
+          + '<td><select class="excel-cell" data-col="3" data-field="mode">'
+            + ['payment', 'subscription'].map(function (m) { return '<option value="' + m + '"' + (modeVal === m ? ' selected' : '') + '>' + m + '</option>'; }).join('')
+          + '</select></td>'
+          + '<td><select class="excel-cell" data-col="4" data-field="interval">'
+            + ['one_time', 'month', 'year'].map(function (iv) { return '<option value="' + iv + '"' + (intVal === iv ? ' selected' : '') + '>' + iv + '</option>'; }).join('')
+          + '</select></td>'
+          + '<td style="text-align:center;"><input type="checkbox" data-col="5" data-field="active"' + (actVal ? ' checked' : '') + '></td>'
+          + '<td><span class="pill ' + (ch.sync_status === 'unreachable' ? 'err' : (ch.sync_status === 'drift' || ch.sync_status === 'admin-override' ? 'warn' : 'ok')) + '">' + esc(ch.sync_status) + '</span> <span class="mono">r' + esc(p.revision) + '</span></td>'
+          + '<td style="white-space:nowrap;"><button class="btn sm primary" data-save-row="' + esc(k) + '" type="button">Zapisz</button> <button class="btn sm" data-sync-offer="' + esc(ch.channel_id) + '" type="button">Sync</button></td>'
+          + '</tr>';
+      }).join('') || '<tr><td colspan="10" class="sub">Brak dopasowanych ofert.</td></tr>';
 
-      ob.querySelectorAll('[data-edit-offer]').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          var parts = btn.getAttribute('data-edit-offer').split('|');
-          var ch = list.find(function (c) { return c.channel_id === parts[0]; });
-          var pl = ch && (ch.plans || []).find(function (p) { return p.id === parts[1]; });
-          if (!ch || !pl) return;
-          document.getElementById('offChannelId').value = ch.channel_id;
-          document.getElementById('offPlanId').value = pl.id;
-          document.getElementById('offName').value = pl.name;
-          document.getElementById('offNetMinor').value = String(pl.net_minor);
-          document.getElementById('offCurrency').value = pl.currency || 'PLN';
-          document.getElementById('offMode').value = pl.mode || 'payment';
-          document.getElementById('offInterval').value = pl.interval || 'one_time';
-          document.getElementById('offSaasUrl').value = ch.saas_catalog_url || '';
-          document.getElementById('offSubPl').value = pl.sub_pl || '';
-          document.getElementById('offActive').checked = Boolean(pl.active);
-          document.getElementById('offNetMinor').focus();
+      function recordRowEdit(tr) {
+        var k = tr.getAttribute('data-offer-key');
+        var parts = k.split('|');
+        var ch = list.find(function (c) { return c.channel_id === parts[0]; });
+        var p = ch && (ch.plans || []).find(function (x) { return x.id === parts[1]; });
+        if (!ch || !p) return;
+        var nameIn = tr.querySelector('[data-field="name"]');
+        var netIn = tr.querySelector('[data-field="net_price"]');
+        var currIn = tr.querySelector('[data-field="currency"]');
+        var modeIn = tr.querySelector('[data-field="mode"]');
+        var intIn = tr.querySelector('[data-field="interval"]');
+        var actIn = tr.querySelector('[data-field="active"]');
+        var netMinor = Math.round(Number(netIn.value || 0) * 100);
+        var changed = nameIn.value.trim() !== p.name
+          || netMinor !== Number(p.net_minor || 0)
+          || currIn.value !== (p.currency || 'PLN')
+          || modeIn.value !== (p.mode || 'payment')
+          || intIn.value !== (p.interval || 'one_time')
+          || Boolean(actIn.checked) !== Boolean(p.active);
+        if (changed) {
+          DIRTY_OFFERS[k] = {
+            channel_id: ch.channel_id,
+            id: p.id,
+            name: nameIn.value.trim(),
+            net_minor: netMinor,
+            currency: currIn.value,
+            mode: modeIn.value,
+            interval: intIn.value,
+            sub_pl: p.sub_pl || '',
+            active: Boolean(actIn.checked)
+          };
+          tr.classList.add('dirty');
+        } else {
+          delete DIRTY_OFFERS[k];
+          tr.classList.remove('dirty');
+        }
+        updateDirtyToolbar();
+      }
+
+      ob.querySelectorAll('tr.excel-row').forEach(function (tr) {
+        tr.querySelectorAll('input, select').forEach(function (el) {
+          el.addEventListener('change', function () {
+            el.classList.add('changed');
+            recordRowEdit(tr);
+          });
+          el.addEventListener('keydown', function (ev) {
+            var rIdx = Number(tr.getAttribute('data-row-idx'));
+            var col = el.getAttribute('data-col');
+            if (ev.key === 'Enter' || ev.key === 'ArrowDown') {
+              ev.preventDefault();
+              recordRowEdit(tr);
+              var next = ob.querySelector('tr[data-row-idx="' + (rIdx + 1) + '"] [data-col="' + col + '"]');
+              if (next) next.focus();
+            } else if (ev.key === 'ArrowUp') {
+              ev.preventDefault();
+              var prev = ob.querySelector('tr[data-row-idx="' + (rIdx - 1) + '"] [data-col="' + col + '"]');
+              if (prev) prev.focus();
+            } else if (ev.key === 'Escape' && el.hasAttribute('data-orig')) {
+              el.value = el.getAttribute('data-orig');
+              el.classList.remove('changed');
+              recordRowEdit(tr);
+            }
+          });
         });
       });
 
-      ob.querySelectorAll('[data-sync-offer]').forEach(function (btn) {
+      ob.querySelectorAll('[data-save-row]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var k = btn.getAttribute('data-save-row');
+          var tr = ob.querySelector('tr[data-offer-key="' + k + '"]');
+          if (tr) recordRowEdit(tr);
+          var parts = k.split('|');
+          var draft = DIRTY_OFFERS[k];
+          if (!draft) { showToast('Brak zmian w wierszu ' + k, true); return; }
+          api('admin/offers/upsert', 'POST', { channel_id: parts[0], plan: draft }).then(function (res) {
+            delete DIRTY_OFFERS[k];
+            updateDirtyToolbar();
+            applyState(res.state);
+            showToast('Zapisano ' + parts[0] + '/' + parts[1] + ' (' + (draft.net_minor / 100).toFixed(2) + ' ' + draft.currency + ')', true);
+          }).catch(function (e) { showToast(e.message, false); });
+        });
+      });
+
+      // 2. Cards view (wellmanifest/gui tablet/mobile default)
+      var cw = document.getElementById('offersCardsWrap');
+      cw.innerHTML = filtered.map(function (ch) {
+        var pls = (ch.plans || []).map(function (p) {
+          return '<div style="display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px dashed var(--border);">'
+            + '<div><strong>' + esc(p.name) + '</strong> <span class="mono">(' + esc(p.id) + ')</span></div>'
+            + '<div><strong>' + (Number(p.net_minor || 0) / 100).toFixed(2) + ' ' + esc(p.currency) + '</strong></div></div>';
+        }).join('') || '<div class="sub">brak planów</div>';
+        return '<div class="offer-card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">'
+          + '<strong>' + esc(ch.brand) + '</strong><span class="pill ' + (ch.sync_status === 'unreachable' ? 'err' : 'ok') + '">' + esc(ch.sync_status) + '</span></div>'
+          + '<div class="mono" style="margin-bottom:8px;">' + esc(ch.channel_id) + ' &bull; ' + esc(ch.domain) + '</div>'
+          + pls
+          + '<div style="margin-top:10px;display:flex;gap:8px;"><button class="btn sm" data-sync-offer="' + esc(ch.channel_id) + '" type="button">Sync SaaS</button></div></div>';
+      }).join('') || '<div class="sub">Brak dopasowanych ofert.</div>';
+
+      // 3. JSON GUI view
+      var je = document.getElementById('offersJsonEditor');
+      if (je) {
+        var jsonRows = flatRows.map(function (row) {
+          return {
+            channel_id: row.ch.channel_id,
+            plan_id: row.p.id,
+            name: row.p.name,
+            net_price: Number((Number(row.p.net_minor || 0) / 100).toFixed(2)),
+            currency: row.p.currency || 'PLN',
+            mode: row.p.mode || 'payment',
+            interval: row.p.interval || 'one_time',
+            active: Boolean(row.p.active)
+          };
+        });
+        je.value = JSON.stringify({ schema: 'wellmanifest.gui/offers-grid/v1', count: jsonRows.length, offers: jsonRows }, null, 2);
+      }
+
+      document.querySelectorAll('[data-sync-offer]').forEach(function (btn) {
         btn.addEventListener('click', function () {
           var cid = btn.getAttribute('data-sync-offer');
           api('admin/offers/sync-from-saas', 'POST', {channel_id: cid, apply: true}).then(function (res) {
@@ -828,6 +1063,8 @@ HTML;
         snipEl.textContent = '<span data-offer-price="' + selPid + '" data-offer-format="compact">...</span>\n'
           + '<script src="https://api.prototypowanie.pl/client/live-prices.js" data-channel="' + selCh.channel_id + '" defer><\/script>';
       }
+      setOfferView(OFFER_VIEW);
+      updateDirtyToolbar();
     }
 
     function applyState(st) {
@@ -1001,8 +1238,163 @@ HTML;
         .catch(function (e) { showToast(e.message, false); });
     });
 
-    document.getElementById('offerSearch').addEventListener('input', function () { if (STATE) renderOffers(); });
-    document.getElementById('offerCurrencyFilter').addEventListener('change', function () { if (STATE) renderOffers(); });
+    document.querySelectorAll('#global-item-view button[data-item-view]').forEach(function (b) {
+      b.addEventListener('click', function () { setOfferView(b.getAttribute('data-item-view')); });
+    });
+
+    document.getElementById('toggleAddOfferBtn').addEventListener('click', function () {
+      var card = document.getElementById('offerCreateCard');
+      var show = card.style.display === 'none';
+      card.style.display = show ? 'block' : 'none';
+      syncGuiUrl({ view: show ? 'add' : '' }, false);
+      if (show) document.getElementById('offChannelId').focus();
+    });
+
+    async function saveAllDirtyOffers() {
+      var keys = Object.keys(DIRTY_OFFERS);
+      if (!keys.length) return;
+      var saved = 0;
+      var lastState = null;
+      for (var i = 0; i < keys.length; i++) {
+        var k = keys[i];
+        var d = DIRTY_OFFERS[k];
+        var res = await api('admin/offers/upsert', 'POST', { channel_id: d.channel_id, plan: d });
+        lastState = res.state;
+        delete DIRTY_OFFERS[k];
+        saved++;
+      }
+      updateDirtyToolbar();
+      if (lastState) applyState(lastState);
+      showToast('Zapisano hurtowo ' + saved + ' zmienionych ofert do centralnego rejestru.', true);
+    }
+
+    document.getElementById('saveDirtyOffersBtn').addEventListener('click', function () {
+      saveAllDirtyOffers().catch(function (e) { showToast(e.message, false); });
+    });
+    document.getElementById('revertDirtyOffersBtn').addEventListener('click', function () {
+      DIRTY_OFFERS = {};
+      updateDirtyToolbar();
+      renderOffers();
+      showToast('Cofnięto niezapisane zmiany w tabeli.', true);
+    });
+    document.addEventListener('keydown', function (ev) {
+      if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 's' && Object.keys(DIRTY_OFFERS).length > 0) {
+        ev.preventDefault();
+        saveAllDirtyOffers().catch(function (e) { showToast(e.message, false); });
+      }
+    });
+
+    document.getElementById('exportCsvBtn').addEventListener('click', function () {
+      var lines = ['channel_id,domain,plan_id,name,net_price,currency,mode,interval,active'];
+      filteredOfferChannels().forEach(function (ch) {
+        (ch.plans || []).forEach(function (p) {
+          var row = [
+            ch.channel_id, ch.domain, p.id,
+            '"' + String(p.name || '').replace(/"/g, '""') + '"',
+            (Number(p.net_minor || 0) / 100).toFixed(2),
+            p.currency || 'PLN', p.mode || 'payment', p.interval || 'one_time', p.active ? '1' : '0'
+          ];
+          lines.push(row.join(','));
+        });
+      });
+      var blob = new Blob(['\\uFEFF' + lines.join('\\n')], { type: 'text/csv;charset=utf-8' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'prototypowanie-offers.csv';
+      a.click();
+      showToast('Wyeksportowano ' + (lines.length - 1) + ' wierszy do CSV (Excel).', true);
+    });
+
+    document.getElementById('toggleTsvPasteBtn').addEventListener('click', function () {
+      var box = document.getElementById('tsvPasteBox');
+      box.style.display = box.style.display === 'none' ? 'block' : 'none';
+    });
+    document.getElementById('closeTsvBtn').addEventListener('click', function () {
+      document.getElementById('tsvPasteBox').style.display = 'none';
+    });
+    document.getElementById('applyTsvBtn').addEventListener('click', function () {
+      var raw = (document.getElementById('tsvPasteInput').value || '').trim();
+      if (!raw) return;
+      var lines = raw.split(/\\r?\\n/);
+      var count = 0;
+      lines.forEach(function (ln) {
+        var cols = ln.split('\\t');
+        if (cols.length < 4) return;
+        var cid = cols[0].trim();
+        var pid = cols[1].trim();
+        if (!cid || !pid || cid === 'channel_id') return;
+        var netMinor = Math.round(Number(String(cols[3]).replace(',', '.').replace(/[^\d.]/g, '')) * 100);
+        DIRTY_OFFERS[cid + '|' + pid] = {
+          channel_id: cid,
+          id: pid,
+          name: cols[2].trim(),
+          net_minor: netMinor,
+          currency: (cols[4] || 'PLN').trim().toUpperCase(),
+          mode: (cols[5] || 'payment').trim(),
+          interval: (cols[6] || 'one_time').trim(),
+          active: true
+        };
+        count++;
+      });
+      document.getElementById('tsvPasteBox').style.display = 'none';
+      renderOffers();
+      showToast('Wczytano z Excela (TSV) ' + count + ' wierszy — kliknij „Zapisz zmienione”, aby opublikować.', true);
+    });
+
+    document.getElementById('formatJsonGuiBtn').addEventListener('click', function () {
+      try {
+        var parsed = JSON.parse(document.getElementById('offersJsonEditor').value);
+        document.getElementById('offersJsonEditor').value = JSON.stringify(parsed, null, 2);
+        showToast('JSON poprawny (' + ((parsed.offers || []).length) + ' pozycji).', true);
+      } catch (e) {
+        showToast('Błąd składni JSON: ' + e.message, false);
+      }
+    });
+    document.getElementById('applyJsonGuiBtn').addEventListener('click', async function () {
+      try {
+        var parsed = JSON.parse(document.getElementById('offersJsonEditor').value);
+        var items = Array.isArray(parsed.offers) ? parsed.offers : (Array.isArray(parsed) ? parsed : []);
+        if (!items.length) throw new Error('Brak tablicy offers w JSON.');
+        var lastState = null;
+        for (var i = 0; i < items.length; i++) {
+          var it = items[i];
+          var res = await api('admin/offers/upsert', 'POST', {
+            channel_id: it.channel_id,
+            plan: {
+              id: it.plan_id || it.id,
+              name: it.name,
+              net_minor: it.net_minor !== undefined ? Number(it.net_minor) : Math.round(Number(it.net_price || 0) * 100),
+              currency: it.currency || 'PLN',
+              mode: it.mode || 'payment',
+              interval: it.interval || 'one_time',
+              active: it.active !== false
+            }
+          });
+          lastState = res.state;
+        }
+        DIRTY_OFFERS = {};
+        if (lastState) applyState(lastState);
+        showToast('Zapisano ' + items.length + ' ofert z edytora JSON GUI.', true);
+      } catch (e) {
+        showToast('Błąd JSON GUI: ' + e.message, false);
+      }
+    });
+
+    document.getElementById('offerSearch').addEventListener('input', function () {
+      syncGuiUrl({ filter: document.getElementById('offerSearch').value.trim() }, false);
+      if (STATE) renderOffers();
+    });
+    document.getElementById('offerCurrencyFilter').addEventListener('change', function () {
+      syncGuiUrl({ currency: document.getElementById('offerCurrencyFilter').value }, false);
+      if (STATE) renderOffers();
+    });
+
+    (function restoreUrlChrome() {
+      var qs = new URLSearchParams(window.location.search);
+      if (qs.get('filter')) document.getElementById('offerSearch').value = qs.get('filter');
+      if (qs.get('currency')) document.getElementById('offerCurrencyFilter').value = qs.get('currency');
+      if (qs.get('view') === 'add') document.getElementById('offerCreateCard').style.display = 'block';
+    })();
 
     document.getElementById('saveOfferBtn').addEventListener('click', function () {
       var cid = document.getElementById('offChannelId').value.trim();
