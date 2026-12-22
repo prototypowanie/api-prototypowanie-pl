@@ -18,38 +18,32 @@
       ],
       "plans": [
         {
-          "id": "start",
-          "name": "Onitok Start (VM / Docker)",
-          "mode": "payment",
-          "interval": "one_time",
-          "net_minor": 490000,
-          "currency": "PLN"
-        },
-        {
-          "id": "local-box",
-          "name": "Onitok Local Box (Appliance)",
-          "mode": "payment",
-          "interval": "one_time",
-          "net_minor": 890000,
-          "currency": "PLN"
-        },
-        {
-          "id": "autonomous-pro",
-          "name": "Onitok Autonomous Pro",
-          "mode": "payment",
-          "interval": "one_time",
-          "net_minor": 1690000,
-          "currency": "PLN"
-        },
-        {
-          "id": "start-support",
-          "name": "Onitok Start — Wsparcie i aktualizacje",
+          "id": "one",
+          "name": "Onitok One",
           "mode": "subscription",
-          "interval": "year",
-          "net_minor": 240000,
+          "interval": "month",
+          "net_minor": 19900,
+          "currency": "PLN"
+        },
+        {
+          "id": "multi",
+          "name": "Onitok Multi Mesh",
+          "mode": "subscription",
+          "interval": "month",
+          "net_minor": 49900,
+          "currency": "PLN",
+          "featured": true
+        },
+        {
+          "id": "hardware-only",
+          "name": "Sprzęt onitok.net (nano / pi / orin)",
+          "mode": "payment",
+          "interval": "one_time",
+          "net_minor": 0,
           "currency": "PLN"
         }
       ],
+      "saas_catalog_url": "https://user.onitok.com/api.php?op=catalog",
       "managed": "existing-custom"
     },
     {
@@ -474,40 +468,32 @@
         "checkout-merchant"
       ],
       "managed": "portal-client",
+      "saas_catalog_url": "https://user.onitok.com/api.php?op=catalog",
       "plans": [
         {
-          "id": "start",
-          "name": "Start (VM / Docker)",
-          "mode": "payment",
-          "interval": "one_time",
-          "net_minor": 490000,
+          "id": "one",
+          "name": "Onitok One",
+          "mode": "subscription",
+          "interval": "month",
+          "net_minor": 19900,
           "currency": "PLN"
         },
         {
-          "id": "local-box",
-          "name": "Local Box (Appliance)",
-          "mode": "payment",
-          "interval": "one_time",
-          "net_minor": 890000,
+          "id": "multi",
+          "name": "Onitok Multi Mesh",
+          "mode": "subscription",
+          "interval": "month",
+          "net_minor": 49900,
           "currency": "PLN",
           "featured": true
         },
         {
-          "id": "autonomous-pro",
-          "name": "Autonomous Pro (Cluster)",
-          "mode": "payment",
-          "interval": "one_time",
-          "net_minor": 1690000,
-          "currency": "PLN"
-        },
-        {
-          "id": "msp",
-          "name": "MSP / Enterprise Multi-Tenant",
+          "id": "hardware-only",
+          "name": "Sprzęt onitok.net (nano / pi / orin)",
           "mode": "payment",
           "interval": "one_time",
           "net_minor": 0,
-          "currency": "PLN",
-          "quote_only": true
+          "currency": "PLN"
         }
       ]
     },
